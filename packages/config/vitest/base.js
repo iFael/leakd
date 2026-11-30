@@ -15,7 +15,8 @@ export function createTestConfig({ minimumCoverage = DEFAULT_MINIMUM_COVERAGE } 
       coverage: {
         provider: "v8",
         include: ["src/**/*.{ts,tsx}"],
-        exclude: ["src/**/*.test.{ts,tsx}"],
+        // Arquivos index só reexportam; não têm lógica para testar.
+        exclude: ["src/**/*.test.{ts,tsx}", "src/**/index.ts"],
         reporter: ["text", "html"],
         thresholds: {
           lines: minimumCoverage,

@@ -1,0 +1,4 @@
+{
+  "extends": "@leakd/config/typescript/base.json",
+  "include": ["src", "vitest.config.ts"]
+}
