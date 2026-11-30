@@ -5,6 +5,7 @@ import globals from "globals";
 import typescript from "typescript-eslint";
 
 import { boundaryRules } from "./boundaries.js";
+import { reactRules } from "./react.js";
 
 const MAX_FUNCTION_LINES = 40;
 const MAX_FILE_LINES = 300;
@@ -49,7 +50,14 @@ const typescriptRules = {
 
 export const baseConfig = typescript.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/coverage/**", "**/.turbo/**"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**",
+      "**/coverage/**",
+      "**/.turbo/**",
+      "**/next-env.d.ts",
+    ],
   },
   javascript.configs.recommended,
   {
@@ -66,5 +74,6 @@ export const baseConfig = typescript.config(
     rules: codeQualityRules,
   },
   ...boundaryRules,
+  ...reactRules,
   prettier,
 );
