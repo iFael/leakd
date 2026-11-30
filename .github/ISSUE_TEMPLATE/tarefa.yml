@@ -1,0 +1,13 @@
+name: Tarefa ou melhoria
+description: Algo para construir ou melhorar no Leakd
+body:
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que precisa ser feito
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Por que
