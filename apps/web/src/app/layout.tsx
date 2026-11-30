@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(environment.NEXT_PUBLIC_SITE_URL),
-  title: "Leakd",
+  title: { default: "Leakd", template: "%s · Leakd" },
   description:
     "O Leakd verifica o seu app, encontra dados sensíveis expostos e mostra como corrigir.",
 };
