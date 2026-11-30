@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { ScreenPlaceholder } from "@/shared/screen-placeholder/screen-placeholder";
+import { findAnalysis } from "@/features/analysis/example-analysis";
+import { FindingScreen } from "@/features/finding/finding-screen";
+import { locateFinding } from "@/features/finding/locate-finding";
 
 export const metadata: Metadata = { title: "Resolver o problema" };
 
-export default function FindingPage(): ReactElement {
-  return (
-    <ScreenPlaceholder
-      title="Resolver o problema"
-      description="O que é, por que importa e como corrigir, com um texto pronto para colar na sua IA."
-    />
-  );
+interface FindingPageProps {
+  readonly params: Promise<{ readonly id: string; readonly problema: string }>;
+}
+
+export default async function FindingPage({ params }: FindingPageProps): Promise<ReactElement> {
+  const { id, problema } = await params;
+  const analysis = findAnalysis(id) ?? notFound();
+  const located = locateFinding(analysis, problema) ?? notFound();
+  return <FindingScreen analysisId={analysis.id} located={located} />;
 }
