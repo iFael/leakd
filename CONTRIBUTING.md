@@ -6,7 +6,7 @@ Estas regras valem para todas as pessoas e para assistentes de IA. Várias delas
 
 - **`dev`** é a base de tudo. Toda branch nova nasce dela.
 - **`main`** é produção. Ninguém cria branch a partir dela e ninguém abre Pull Request para ela.
-- Ninguém envia commits direto para `dev` ou `main`. As duas só mudam por Pull Request aprovado.
+- Ninguém envia commits direto para `dev` ou `main`. As duas só mudam por Pull Request.
 
 ### Criando uma branch
 
@@ -38,8 +38,9 @@ Regra exata, conferida automaticamente: `^(feat|fix|refactor|docs|test|chore)/[a
 - **PR sem descrição.** O campo de descrição fica vazio; o nome da branch já diz o que foi feito.
 - O PR só entra depois de:
   - passar em todas as verificações automáticas (nome da branch, destino do PR, busca de segredos e, quando existirem, testes e lint);
-  - ser aprovado por outra pessoa, porque ninguém aprova o próprio PR;
+  - ser liberado pelo dono do projeto;
   - ter todas as conversas resolvidas.
+- **No merge, a mensagem do commit é só o nome da branch** e a descrição estendida fica vazia. O GitHub já preenche assim.
 - PRs pequenos e com um assunto só. Fica mais fácil revisar.
 
 ## 3. Commits
