@@ -1,0 +1,16 @@
+.card {
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-100);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-line);
+  font-weight: 600;
+}
