@@ -20,6 +20,8 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 
 ## Código
 
+Siga sempre os [padrões de código](docs/padroes-de-codigo.md). Resumo:
+
 - Código limpo e legível por qualquer pessoa. Organização por funcionalidade, funções pequenas e nomes claros. TypeScript estrito.
 - O motor de análise é separado da interface. Cada plataforma (banco, hospedagem, repositório) é um conector independente. O Leakd não pode depender de nenhuma plataforma específica.
 - Interface só com os tokens e componentes do guia de identidade.

@@ -23,6 +23,7 @@ Em desenvolvimento. Acompanhe em [Etapas do projeto](docs/etapas.md).
 ## Documentação
 
 - [Etapas do projeto](docs/etapas.md)
+- [Padrões de código](docs/padroes-de-codigo.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Como contribuir](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
