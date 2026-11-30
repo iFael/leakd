@@ -35,7 +35,7 @@ Regra exata, conferida automaticamente: `^(feat|fix|refactor|docs|test|chore)/[a
 
 - **Sempre para a `dev`.** Um PR para a `main` é recusado automaticamente.
 - O título do PR é o próprio nome da branch, por exemplo `feat/tela-de-login`.
-- Preencha o modelo do PR: o que mudou, por que mudou e como testar.
+- **PR sem descrição.** O campo de descrição fica vazio; o nome da branch já diz o que foi feito.
 - O PR só entra depois de:
   - passar em todas as verificações automáticas (nome da branch, destino do PR, busca de segredos e, quando existirem, testes e lint);
   - ser aprovado por outra pessoa, porque ninguém aprova o próprio PR;
