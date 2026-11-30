@@ -18,10 +18,11 @@ Funciona com qualquer app, feito com IA ou não, hospedado em qualquer plataform
 
 ## Status
 
-Em desenvolvimento.
+Em desenvolvimento. Acompanhe em [Etapas do projeto](docs/etapas.md).
 
 ## Documentação
 
+- [Etapas do projeto](docs/etapas.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Como contribuir](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
