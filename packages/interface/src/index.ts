@@ -6,6 +6,11 @@ export { Logo } from "./logo/logo";
 export type { LogoProps } from "./logo/logo";
 export { Score } from "./score/score";
 export type { ScoreProps, ScoreSize } from "./score/score";
+export { SeverityIndicator } from "./severity-indicator/severity-indicator";
+export type {
+  SeverityIndicatorProps,
+  SeverityLevel,
+} from "./severity-indicator/severity-indicator";
 export { StatusIndicator } from "./status-indicator/status-indicator";
 export type { Status, StatusIndicatorProps } from "./status-indicator/status-indicator";
 export { TextField } from "./text-field/text-field";

@@ -29,6 +29,9 @@ importers:
       '@leakd/interface':
         specifier: workspace:*
         version: link:../../packages/interface
+      '@leakd/motor':
+        specifier: workspace:*
+        version: link:../../packages/motor
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

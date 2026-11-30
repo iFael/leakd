@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { ScreenPlaceholder } from "@/shared/screen-placeholder/screen-placeholder";
+import { AnalysisScreen } from "@/features/analysis/analysis-screen";
+import { findAnalysis } from "@/features/analysis/example-analysis";
 
 export const metadata: Metadata = { title: "Resultado da análise" };
 
-export default function AnalysisPage(): ReactElement {
-  return (
-    <ScreenPlaceholder
-      title="Resultado da análise"
-      description="A nota de 0 a 100 e os problemas encontrados, do mais grave ao mais leve."
-    />
-  );
+interface AnalysisPageProps {
+  readonly params: Promise<{ readonly id: string }>;
+}
+
+export default async function AnalysisPage({ params }: AnalysisPageProps): Promise<ReactElement> {
+  const { id } = await params;
+  const analysis = findAnalysis(id) ?? notFound();
+  return <AnalysisScreen analysis={analysis} />;
 }
