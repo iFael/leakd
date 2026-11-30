@@ -6,6 +6,8 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { connection } from "next/server";
 import type { ReactElement, ReactNode } from "react";
 
+import { environment } from "@/shared/environment/environment";
+
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -14,6 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(environment.NEXT_PUBLIC_SITE_URL),
   title: "Leakd",
   description:
     "O Leakd verifica o seu app, encontra dados sensíveis expostos e mostra como corrigir.",
