@@ -4,14 +4,14 @@ Documento vivo. Descreve como o sistema será organizado. Muda por Pull Request,
 
 ## Partes do sistema
 
-| Parte | O que faz |
-|---|---|
-| **App web** | As telas: entrar, verificar, resultado, resolver, Meus apps, planos e configurações |
-| **Motor de análise** | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas |
-| **Conectores** | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo |
-| **Executores isolados** | Rodam as análises fora do app, em ambiente separado e descartável |
-| **Servidor MCP** | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot |
-| **CLI (`npx leakd`)** | Roda a análise no computador da pessoa e envia só o resultado |
+| Parte                   | O que faz                                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| **App web**             | As telas: entrar, verificar, resultado, resolver, Meus apps, planos e configurações             |
+| **Motor de análise**    | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas    |
+| **Conectores**          | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo |
+| **Executores isolados** | Rodam as análises fora do app, em ambiente separado e descartável                               |
+| **Servidor MCP**        | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot                       |
+| **CLI (`npx leakd`)**   | Roda a análise no computador da pessoa e envia só o resultado                                   |
 
 ## Três jeitos de verificar (todos chegam ao mesmo painel)
 
