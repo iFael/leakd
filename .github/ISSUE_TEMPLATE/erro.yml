@@ -1,0 +1,17 @@
+name: Erro
+description: Algo que não está funcionando como deveria (não use para falhas de segurança)
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
