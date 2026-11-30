@@ -1,0 +1,17 @@
+.score {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.large {
+  font-size: 128px;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+}
+
+.medium {
+  font-size: var(--text-h2-size);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
