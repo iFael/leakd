@@ -4,15 +4,18 @@
   "private": true,
   "exports": {
     "./typescript/base.json": "./typescript/base.json",
-    "./eslint": "./eslint/base.js"
+    "./eslint": "./eslint/base.js",
+    "./vitest": "./vitest/base.js"
   },
   "type": "module",
   "dependencies": {
     "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-unicorn": "80.0.0",
     "globals": "17.14.0",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }
