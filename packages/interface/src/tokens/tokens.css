@@ -1,0 +1,115 @@
+/*
+ * Tokens do guia de identidade do Leakd (Cadeado Cristal).
+ * Toda cor, fonte, espaçamento e raio da interface vem daqui.
+ * O tema escuro é o padrão; o claro é para documentos e relatórios impressos.
+ */
+
+:root,
+[data-theme="dark"] {
+  --color-bg-000: #0a0e17;
+  --color-bg-100: #111726;
+  --color-bg-200: #1a2234;
+  --color-line: #263044;
+  --color-ink: #f2f6fb;
+  --color-ink-muted: #9aa6ba;
+  --color-brand: #2ee6ff;
+  --color-brand-glow: #2ee6ff59;
+  --color-on-brand: #04121c;
+
+  --color-status-secure: #3ddc97;
+  --color-status-secure-bg: #0e2a21;
+  --color-status-warning: #ffc861;
+  --color-status-warning-bg: #2e2210;
+  --color-status-danger: #ff6b6b;
+  --color-status-danger-bg: #321416;
+  --color-status-scanning: #2ee6ff;
+  --color-status-scanning-bg: #0b2a33;
+  --color-status-idle: #b8c3d6;
+  --color-status-idle-bg: #1c2433;
+
+  --color-severity-critical: var(--color-status-danger);
+  --color-severity-high: #ff8a3d;
+  --color-severity-high-bg: #31190d;
+  --color-severity-medium: var(--color-status-warning);
+  --color-severity-low: #8ab4ff;
+  --color-severity-low-bg: #14213a;
+  --color-severity-info: var(--color-status-idle);
+
+  --shadow-glow-brand: 0 0 32px rgba(46, 230, 255, 0.28);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+[data-theme="light"] {
+  --color-bg-000: #f2f4f7;
+  --color-bg-100: #ffffff;
+  --color-bg-200: #e6eaf0;
+  --color-line: #cfd6e0;
+  --color-ink: #0a0e17;
+  --color-ink-muted: #4a5568;
+  --color-brand: #035fc2;
+  --color-brand-glow: #035fc22e;
+  --color-on-brand: #ffffff;
+
+  --color-status-secure: #046c4e;
+  --color-status-secure-bg: #e2f5ec;
+  --color-status-warning: #8a5100;
+  --color-status-warning-bg: #fbf0dc;
+  --color-status-danger: #c41c1c;
+  --color-status-danger-bg: #fce6e6;
+  --color-status-scanning: #035fc2;
+  --color-status-scanning-bg: #e1f0fd;
+  --color-status-idle: #4f5d75;
+  --color-status-idle-bg: #e6eaf0;
+
+  --color-severity-high: #a33f06;
+  --color-severity-high-bg: #fcebdf;
+  --color-severity-low: #2457c5;
+  --color-severity-low-bg: #e3ecfb;
+
+  --shadow-glow-brand: 0 4px 16px rgba(3, 95, 194, 0.16);
+  --shadow-card: 0 1px 3px rgba(10, 14, 23, 0.08);
+}
+
+:root {
+  /* As fontes (Inter e JetBrains Mono) são carregadas pelo app, que preenche estas variáveis. */
+  --font-sans: var(--font-inter, Inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-display-l-size: 44px;
+  --text-display-l-line: 48px;
+  --text-score-size: 56px;
+  --text-score-line: 56px;
+  --text-h1-size: 32px;
+  --text-h1-line: 38px;
+  --text-h2-size: 24px;
+  --text-h2-line: 30px;
+  --text-h3-size: 18px;
+  --text-h3-line: 24px;
+  --text-body-l-size: 17px;
+  --text-body-l-line: 26px;
+  --text-body-size: 15px;
+  --text-body-line: 22px;
+  --text-small-size: 13px;
+  --text-small-line: 18px;
+  --text-label-size: 12px;
+  --text-label-line: 16px;
+  --text-code-size: 13px;
+  --text-code-line: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --focus-ring: 0 0 0 3px var(--color-brand-glow);
+}
