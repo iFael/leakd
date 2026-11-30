@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Uma biblioteca só entra depois de publicada há pelo menos 1 dia (em minutos).
+# Por quê: versões maliciosas costumam ser descobertas e removidas nas primeiras horas.
+minimumReleaseAge: 1440
+
+# Nenhuma biblioteca roda scripts de instalação, a menos que seja liberada aqui.
+onlyBuiltDependencies: []
+
+engineStrict: true
+savePrefix: ''
