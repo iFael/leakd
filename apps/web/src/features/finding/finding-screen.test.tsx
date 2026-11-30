@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { EXAMPLE_ANALYSIS } from "@/features/analysis/example-analysis";
+
+import { FindingScreen } from "./finding-screen";
+import { locateFinding } from "./locate-finding";
+
+afterEach(cleanup);
+
+function renderFinding(findingId: string): void {
+  const located = locateFinding(EXAMPLE_ANALYSIS, findingId);
+  if (!located) {
+    throw new Error(`The example analysis should have the finding ${findingId}.`);
+  }
+  render(<FindingScreen analysisId={EXAMPLE_ANALYSIS.id} located={located} />);
+}
+
+describe("FindingScreen", () => {
+  it("explains the finding and where it sits in the list", () => {
+    renderFinding("chave-exposta");
+
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Uma chave secreta do seu sistema aparece no código do site",
+    );
+    expect(screen.getByText("· problema 2 de 3")).toBeTruthy();
+    expect(screen.getByText("Grave")).toBeTruthy();
+  });
+
+  it("links back to the result", () => {
+    renderFinding("banco-aberto");
+
+    expect(screen.getByRole("link", { name: "← Voltar ao resultado" }).getAttribute("href")).toBe(
+      "/analises/exemplo",
+    );
+  });
+});
