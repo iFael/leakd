@@ -1,6 +1,5 @@
 <p align="center">
-  <strong>LEAKD</strong><br>
-  <em>AQUI, NÃO.</em>
+  <strong>LEAKD</strong>
 </p>
 
 <p align="center">
