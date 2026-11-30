@@ -1,0 +1,64 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-8);
+}
+
+.header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.navigationLink {
+  color: var(--color-ink-muted);
+  font-size: var(--text-body-size);
+  font-weight: 500;
+}
+
+.navigationLink:hover,
+.navigationLink[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+.accountLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-bg-200);
+  color: var(--color-ink-muted);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+}
+
+.navigationLink:focus-visible,
+.accountLink:focus-visible,
+.header > a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6) var(--space-16);
+}
