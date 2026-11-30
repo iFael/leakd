@@ -1,6 +1,31 @@
-# Arquitetura (planejada)
+# Arquitetura
 
-Documento vivo. Descreve como o sistema será organizado. Muda por Pull Request, como o código.
+Documento vivo. Descreve como o sistema está e como será organizado. Muda por Pull Request, como o código.
+
+## Como está no código hoje
+
+O repositório é um monorepo (pnpm + Turborepo): várias partes independentes no mesmo lugar, cada uma com seu `package.json`, seus testes e seu README.
+
+| Pasta                 | Parte                                              | Pode usar                          |
+| --------------------- | -------------------------------------------------- | ---------------------------------- |
+| `packages/motor`      | Verificações e nota de 0 a 100                     | Nada                               |
+| `packages/conectores` | Contrato que toda plataforma segue                 | Só os **tipos** do `motor`         |
+| `packages/interface`  | Cores, fontes e componentes do guia de identidade  | Nada                               |
+| `packages/config`     | Regras compartilhadas de TypeScript, lint e testes | Nada                               |
+| `apps/web`            | O site, em Next.js                                 | `interface`, `motor`, `conectores` |
+
+A coluna "Pode usar" é conferida pelo lint: se uma parte usar outra que não pode, o Pull Request não passa.
+
+### Segurança do site
+
+- **Cabeçalhos de segurança** em todas as páginas (`apps/web/src/shared/security`): HSTS, proteção contra o site ser aberto dentro de outro e uma política de conteúdo (CSP) que só deixa rodar os scripts do próprio Leakd. Cada resposta ganha uma chave nova (`nonce`), criada em `apps/web/src/proxy.ts`.
+- **Configuração conferida ao subir** (`apps/web/src/shared/environment`): se faltar alguma variável ou ela estiver errada, o site nem sobe e diz qual é. A lista de variáveis fica em `apps/web/.env.example`.
+
+### Onde roda
+
+- **Vercel**, a partir da pasta `apps/web`, com Node 26.
+- Todo Pull Request gera uma prévia privada, que só abre com login.
+- A `main` é a produção.
 
 ## Partes do sistema
 
