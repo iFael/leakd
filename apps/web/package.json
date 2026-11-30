@@ -10,7 +10,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --coverage"
   },
   "dependencies": {
     "@leakd/interface": "workspace:*",
@@ -22,6 +23,8 @@
     "@leakd/config": "workspace:*",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "vitest": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2"
   }
 }
