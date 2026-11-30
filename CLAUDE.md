@@ -11,6 +11,7 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 5. A entrega é sempre um Pull Request para a `dev`, com o nome da branch como título. Nunca abra PR para a `main`.
 6. Nunca escreva descrição no PR nem na branch. O PR vai só com o título (nome da branch) e o corpo vazio.
 7. No merge, a mensagem do commit é só o nome da branch, sem descrição estendida. O merge só acontece quando o dono do projeto liberar.
+8. Todo commit sai com o perfil do Git do dono do projeto. Nunca com o perfil do assistente e sem linhas de coautoria (`Co-Authored-By`).
 
 ## Segurança
 
