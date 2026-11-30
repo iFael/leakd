@@ -39,7 +39,7 @@ A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explica
 | 12  | Variáveis de ambiente validadas | O app não sobe se faltar alguma                                    |
 | 13  | Prévia de cada PR na Vercel     | Cada PR gera um link privado para testar                           |
 
-### Fase 5. Fechamento
+### Fase 5. Fechamento ✅
 
 | #   | Entrega                   | Pronto quando                                                     |
 | --- | ------------------------- | ----------------------------------------------------------------- |
