@@ -1,0 +1,21 @@
+{
+  "name": "@leakd/conectores",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@leakd/motor": "workspace:*"
+  },
+  "devDependencies": {
+    "@leakd/config": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}
