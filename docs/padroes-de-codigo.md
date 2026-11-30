@@ -48,11 +48,13 @@ Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR.
 ```
 apps/web/src/
 ├── app/                Rotas (só montam a tela, sem regra de negócio)
-├── funcionalidades/
-│   ├── verificacao/    Tudo da verificação: componentes, ações, testes
-│   └── resultado/
-└── compartilhado/      Só o que é usado por 3 ou mais funcionalidades
+├── features/           Uma pasta por funcionalidade
+│   ├── scan/           Tudo da verificação: componentes, ações, testes
+│   └── result/
+└── shared/             Só o que é usado por 3 ou mais funcionalidades
 ```
+
+Os nomes das pastas seguem a regra do código: em inglês (`features` = funcionalidades, `shared` = compartilhado).
 
 Agrupar por funcionalidade, nunca por tipo de arquivo (nada de uma pasta `components/` gigante com tudo misturado).
 
