@@ -4,12 +4,13 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 
 ## Git
 
-1. Nunca altere as branches `dev` e `main` remotas: nada de push, force push, merge ou reset nelas.
+1. Nunca envie nada direto para as branches `dev` e `main` remotas: nada de push, force push ou reset nelas. Elas só mudam por Pull Request.
 2. Mantenha `dev` e `main` locais sincronizadas com `git fetch` e `git pull --ff-only`. Se o `pull --ff-only` falhar, pare e avise.
 3. Nunca faça commit direto na `dev` ou na `main` locais.
 4. Todo trabalho começa numa branch nova criada a partir de `origin/dev`, com nome em minúsculo no formato `tipo/descricao-curta` (veja o CONTRIBUTING).
-5. A entrega é sempre um Pull Request para a `dev`, com o nome da branch como título. Nunca abra PR para a `main`. O merge é feito por uma pessoa.
+5. A entrega é sempre um Pull Request para a `dev`, com o nome da branch como título. Nunca abra PR para a `main`.
 6. Nunca escreva descrição no PR nem na branch. O PR vai só com o título (nome da branch) e o corpo vazio.
+7. No merge, a mensagem do commit é só o nome da branch, sem descrição estendida. O merge só acontece quando o dono do projeto liberar.
 
 ## Segurança
 
