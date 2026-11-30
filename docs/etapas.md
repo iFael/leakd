@@ -1,6 +1,6 @@
 # Etapas do projeto
 
-O projeto avança em etapas. Uma etapa só termina depois de uma revisão completa em busca de falhas, vulnerabilidades e erros, e da confirmação do dono do projeto.
+O projeto avança em etapas, e cada etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explicado ao dono do projeto. Uma etapa só termina depois de uma revisão completa em busca de falhas, vulnerabilidades e erros, e da confirmação do dono do projeto.
 
 | Etapa | O que entrega | Status |
 |---|---|---|
