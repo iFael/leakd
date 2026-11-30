@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
-import { ScreenPlaceholder } from "@/shared/screen-placeholder/screen-placeholder";
+import { ConnectPlatformScreen } from "@/features/connect-platform/connect-platform-screen";
+import { findPlatform } from "@/shared/platforms/platforms";
 
 export const metadata: Metadata = { title: "Conectar plataforma" };
 
-export default function ConnectPlatformPage(): ReactElement {
-  return (
-    <ScreenPlaceholder
-      title="Conectar plataforma"
-      description="Conecte onde o seu app está, só com permissão de leitura."
-    />
-  );
+const DEFAULT_PLATFORM = "GitHub";
+
+interface ConnectPlatformPageProps {
+  readonly searchParams: Promise<{ readonly plataforma?: string | string[] }>;
+}
+
+export default async function ConnectPlatformPage({
+  searchParams,
+}: ConnectPlatformPageProps): Promise<ReactElement> {
+  const { plataforma } = await searchParams;
+  const platform = findPlatform(typeof plataforma === "string" ? plataforma : undefined);
+  return <ConnectPlatformScreen platform={platform ?? DEFAULT_PLATFORM} />;
 }

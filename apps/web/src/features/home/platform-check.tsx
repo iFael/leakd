@@ -5,12 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { ROUTES } from "@/shared/routes/routes";
+import { ALL_PLATFORMS, FEATURED_PLATFORMS, filterPlatforms } from "@/shared/platforms/platforms";
+import { connectPlatformPath } from "@/shared/routes/routes";
 
 import styles from "./home-screen.module.css";
-import { FEATURED_PLATFORMS, OTHER_PLATFORMS, filterPlatforms } from "./platforms";
-
-const ALL_PLATFORMS = [...FEATURED_PLATFORMS, ...OTHER_PLATFORMS];
 
 /** Caminho 2: conectar a plataforma onde o código ou o app está. */
 export function PlatformCheck(): ReactElement {
@@ -57,7 +55,7 @@ function PlatformList({ platforms }: { readonly platforms: readonly string[] }):
     <ul className={styles.platforms}>
       {platforms.map((platform) => (
         <li key={platform}>
-          <Link className={styles.platform} href={ROUTES.connectPlatform}>
+          <Link className={styles.platform} href={connectPlatformPath(platform)}>
             <span className={styles.platformInitial} aria-hidden="true">
               {platform.charAt(0)}
             </span>
