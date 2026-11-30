@@ -123,7 +123,7 @@ Baseado no OWASP ASVS e no OWASP Top 10.
 
 - Só cores, fontes, espaçamentos e componentes do pacote `interface`, que segue o guia de identidade. Proibido cor ou tamanho escrito direto na tela.
 - Acessibilidade nível **WCAG AA**: contraste, navegação por teclado, textos alternativos e rótulos em campos.
-- Funciona do celular (390 px) ao computador.
+- Foco atual: **app web no computador**. A versão para celular fica para depois; até lá, o layout não pode quebrar em telas menores, mas não é otimizado para elas.
 - Textos simples, para quem não é técnico. Nunca prometer "100% seguro".
 
 ## 9. Testes

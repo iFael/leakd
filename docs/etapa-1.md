@@ -25,6 +25,7 @@
 ## O que não entra
 
 - Telas do protótipo (Etapa 2).
+- Versão para celular (fica para depois; o foco é o app web no computador).
 - Login e banco de dados (Etapa 3).
 - Verificações reais de segurança (Etapa 4).
 - Conectores reais (Etapa 5).
