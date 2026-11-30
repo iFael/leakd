@@ -64,6 +64,8 @@ Fase por fase, em PRs pequenos para a `dev`, um assunto por PR. Cada PR só entr
 | --------------------------- | ----------------------------------------------------- |
 | Idioma dos nomes no código  | Inglês no código, português nos textos para o usuário |
 | Prévia de cada PR na Vercel | Ligada já nesta etapa, com acesso só por login        |
+| Versão do Node na Vercel    | Node 26, marcado no `package.json` do app web         |
+| Validação das variáveis     | Zod; o site não sobe se faltar alguma                 |
 
 ## Como saber que a etapa terminou
 
