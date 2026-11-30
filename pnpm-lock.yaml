@@ -24,6 +24,22 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/conectores:
+    dependencies:
+      '@leakd/motor':
+        specifier: workspace:*
+        version: link:../motor
+    devDependencies:
+      '@leakd/config':
+        specifier: workspace:*
+        version: link:../config
+      '@vitest/coverage-v8':
+        specifier: 5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@vitest/coverage-v8@5.1.2)(vite@8.4.0(yaml@2.9.1))
+
   packages/config:
     dependencies:
       '@eslint/js':
