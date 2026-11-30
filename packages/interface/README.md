@@ -8,6 +8,8 @@ As cores, fontes, espaçamentos e componentes do guia de identidade do Leakd (Ca
 - `Button`: botão. `variant="primary"` para a ação principal (uma por tela) e `"secondary"` para o resto.
 - `TextField`: campo de texto com rótulo obrigatório e mensagem de erro acessível.
 - `Card`: cartão, com título opcional.
+- `Score`: a nota de 0 a 100 em destaque (`size="large"` no resultado, `"medium"` nas listas). Sem nota, mostra "—".
+- `StatusIndicator`: bolinha com o nome do status (Protegido, Atenção, Vazando, Em análise, Não monitorado). A cor nunca aparece sem o texto.
 
 ## Como usar
 
