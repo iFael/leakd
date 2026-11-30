@@ -1,0 +1,47 @@
+name: regras-do-pr
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  regras:
+    name: regras-do-pr
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir destino, nome da branch e título
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          erro=0
+          padrao='^(feat|fix|refactor|docs|test|chore)/[a-z0-9]+(-[a-z0-9]+)*$'
+
+          if [ "$BASE" = "main" ]; then
+            echo "::error::PR para a main não é permitido. Abra o PR para a dev."
+            erro=1
+          elif [ "$BASE" != "dev" ]; then
+            echo "::error::O destino do PR deve ser a dev (recebido: $BASE)."
+            erro=1
+          fi
+
+          case "$HEAD" in
+            dependabot/*) echo "Branch do Dependabot: nome liberado." ;;
+            *)
+              if ! printf '%s' "$HEAD" | grep -Eq "$padrao"; then
+                echo "::error::Nome de branch inválido: '$HEAD'. Use minúsculo no formato tipo/descricao-curta (ex.: feat/tela-de-login)."
+                erro=1
+              fi
+              if [ "$TITLE" != "$HEAD" ]; then
+                echo "::error::O título do PR deve ser o nome da branch: '$HEAD'."
+                erro=1
+              fi
+              ;;
+          esac
+
+          if [ "$erro" -ne 0 ]; then exit 1; fi
+          echo "Tudo certo: PR para a dev, nome e título dentro do padrão."
