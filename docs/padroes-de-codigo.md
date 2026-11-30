@@ -66,7 +66,7 @@ Agrupar por funcionalidade, nunca por tipo de arquivo (nada de uma pasta `compon
 
 ## 4. Nomes
 
-- **Código em inglês**, textos para o usuário em português. (Decisão pendente de confirmação.)
+- **Código em inglês**, textos para o usuário em português.
 - Nomes completos e claros: `calculateScore`, não `calcScr`. Sem abreviações, exceto as universais (`id`, `url`, `api`).
 - `camelCase` para variáveis e funções, `PascalCase` para tipos e componentes, `UPPER_SNAKE_CASE` para constantes fixas, `kebab-case` para nomes de arquivo.
 - Booleanos começam com `is`, `has`, `can` ou `should`.

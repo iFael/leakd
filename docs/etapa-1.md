@@ -18,7 +18,7 @@
 | 10 | Cabeçalhos de segurança | CSP, HSTS e os demais do padrão, conferidos por teste |
 | 11 | Variáveis de ambiente validadas | O app não sobe se faltar alguma |
 | 12 | Verificação automática `qualidade` | Roda em todo PR e vira obrigatória na proteção da `dev` |
-| 13 | Prévia de cada PR na Vercel | Cada PR gera um link privado para testar (decisão pendente) |
+| 13 | Prévia de cada PR na Vercel | Cada PR gera um link privado para testar |
 | 14 | Documentação atualizada | README de cada pacote, arquitetura e CONTRIBUTING com os comandos |
 | 15 | Revisão completa da etapa | Falhas, vulnerabilidades e erros procurados e corrigidos |
 
@@ -34,12 +34,12 @@
 
 Em PRs pequenos para a `dev`, um assunto por PR, na ordem da tabela. Cada PR só entra com todas as verificações automáticas aprovadas.
 
-## Decisões pendentes
+## Decisões tomadas
 
-| Decisão | Recomendação |
+| Decisão | Escolha |
 |---|---|
 | Idioma dos nomes no código | Inglês no código, português nos textos para o usuário |
-| Prévia de cada PR na Vercel | Ligar já nesta etapa |
+| Prévia de cada PR na Vercel | Ligada já nesta etapa, com acesso só por login |
 
 ## Como saber que a etapa terminou
 
