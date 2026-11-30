@@ -14,8 +14,9 @@ Respondemos o quanto antes, combinamos a correção com você e damos o crédito
 
 ## O que fazemos para proteger o código
 
-- `dev` e `main` protegidas: nada entra sem Pull Request aprovado.
+- `dev` protegida: só recebe código por Pull Request, com as verificações automáticas aprovadas. `main` travada até o primeiro lançamento.
 - Busca automática de senhas e chaves vazadas em todo Pull Request.
 - Bloqueio de envio de segredos conhecidos (proteção de push do GitHub).
-- Alertas e atualizações automáticas de dependências com falhas conhecidas.
+- Alertas de dependências com falhas conhecidas. As correções entram por Pull Request, como qualquer mudança.
+- Ferramentas das verificações automáticas fixadas em versões exatas, para ninguém trocar o código delas por baixo.
 - Nenhum segredo fica no repositório. Eles ficam em variáveis de ambiente e no cofre de segredos da hospedagem.
