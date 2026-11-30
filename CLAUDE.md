@@ -1,0 +1,23 @@
+# Regras para assistentes de IA neste repositório
+
+Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pergunte antes de agir.
+
+## Git
+
+1. Nunca altere as branches `dev` e `main` remotas: nada de push, force push, merge ou reset nelas.
+2. Mantenha `dev` e `main` locais sincronizadas com `git fetch` e `git pull --ff-only`. Se o `pull --ff-only` falhar, pare e avise.
+3. Nunca faça commit direto na `dev` ou na `main` locais.
+4. Todo trabalho começa numa branch nova criada a partir de `origin/dev`, com nome em minúsculo no formato `tipo/descricao-curta` (veja o CONTRIBUTING).
+5. A entrega é sempre um Pull Request para a `dev`, com o nome da branch como título. Nunca abra PR para a `main`. O merge é feito por uma pessoa.
+
+## Segurança
+
+- Nunca escreva senhas, chaves, tokens ou dados pessoais no código, nos commits ou nos PRs. O repositório é público.
+- Nunca desative uma verificação automática, um teste ou uma regra de proteção para fazer algo passar.
+
+## Código
+
+- Código limpo e legível por qualquer pessoa. Organização por funcionalidade, funções pequenas e nomes claros. TypeScript estrito.
+- O motor de análise é separado da interface. Cada plataforma (banco, hospedagem, repositório) é um conector independente. O Leakd não pode depender de nenhuma plataforma específica.
+- Interface só com os tokens e componentes do guia de identidade.
+- Textos para o usuário em português simples, para quem não é técnico. Nunca prometa "100% seguro".
