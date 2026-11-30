@@ -20,14 +20,14 @@ git checkout -b feat/tela-de-login
 
 Tudo em **minúsculo**, sem acento e sem espaço, no formato `tipo/descricao-curta`. O nome já é a descrição do que a branch faz.
 
-| Tipo | Quando usar | Exemplo |
-|---|---|---|
-| `feat/` | Funcionalidade nova | `feat/tela-de-login` |
-| `fix/` | Correção de erro | `fix/nota-errada-no-resultado` |
-| `refactor/` | Melhoria de código sem mudar comportamento | `refactor/separar-conectores` |
-| `docs/` | Documentação | `docs/regras-de-branch` |
-| `test/` | Testes | `test/motor-de-analise` |
-| `chore/` | Configuração, dependências, manutenção | `chore/atualizar-dependencias` |
+| Tipo        | Quando usar                                | Exemplo                        |
+| ----------- | ------------------------------------------ | ------------------------------ |
+| `feat/`     | Funcionalidade nova                        | `feat/tela-de-login`           |
+| `fix/`      | Correção de erro                           | `fix/nota-errada-no-resultado` |
+| `refactor/` | Melhoria de código sem mudar comportamento | `refactor/separar-conectores`  |
+| `docs/`     | Documentação                               | `docs/regras-de-branch`        |
+| `test/`     | Testes                                     | `test/motor-de-analise`        |
+| `chore/`    | Configuração, dependências, manutenção     | `chore/atualizar-dependencias` |
 
 Regra exata, conferida automaticamente: `^(feat|fix|refactor|docs|test|chore)/[a-z0-9]+(-[a-z0-9]+)*$`
 
