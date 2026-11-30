@@ -5,7 +5,7 @@ O projeto avança em etapas, e cada etapa é dividida em fases. Antes de cada fa
 | Etapa                                     | O que entrega                                                                                                    | Status                     |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | **0. Fundação**                           | Marca, protótipo das telas, decisões do produto, repositório, regras e segurança do repositório, domínio         | ✅ Concluída em 30/11/2026 |
-| **1. Base técnica** ([plano](etapa-1.md)) | Projeto em TypeScript estrito, estrutura de pastas, lint, formatação, testes e componentes do guia de identidade | 🔵 Em andamento            |
+| **1. Base técnica** ([plano](etapa-1.md)) | Projeto em TypeScript estrito, estrutura de pastas, lint, formatação, testes e componentes do guia de identidade | ✅ Concluída em 30/11/2026 |
 | **2. Telas no código**                    | Todas as telas do protótipo funcionando no código, com dados de exemplo                                          | Não iniciada               |
 | **3. Contas**                             | Login (Google, GitHub e e-mail) e banco de dados                                                                 | Não iniciada               |
 | **4. Motor de análise**                   | Lista de verificações da primeira versão e análise pelo link do app                                              | Não iniciada               |
