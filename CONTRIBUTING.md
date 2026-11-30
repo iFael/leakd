@@ -43,6 +43,32 @@ Regra exata, conferida automaticamente: `^(feat|fix|refactor|docs|test|chore)/[a
 - **No merge, a mensagem do commit é só o nome da branch** e a descrição estendida fica vazia. O GitHub já preenche assim.
 - PRs pequenos e com um assunto só. Fica mais fácil revisar.
 
+### Antes de abrir o PR
+
+Rode na raiz, na ordem:
+
+```bash
+pnpm format
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+É o mesmo que a verificação `qualidade` faz. Se passar no seu computador, passa no PR.
+
+### Quando a `dev` andar
+
+Se a `dev` recebeu coisas novas depois que você criou a branch, traga a sua branch para cima dela com **rebase**:
+
+```bash
+git fetch origin
+git rebase origin/dev
+git push --force-with-lease
+```
+
+**Nunca use o botão "Update branch" do GitHub.** Ele cria commits "Merge branch 'dev' into …", que sujam o histórico. O `--force-with-lease` só pode ser usado na sua própria branch, nunca na `dev` ou na `main`.
+
 ## 3. Commits
 
 Mensagens em português, no formato `tipo: o que mudou`:

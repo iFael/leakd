@@ -6,14 +6,14 @@
 
 A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explicado ao dono do projeto. Uma fase só começa quando a anterior está pronta.
 
-### Fase 1. Estrutura do repositório
+### Fase 1. Estrutura do repositório ✅
 
 | #   | Entrega                          | Pronto quando                                    |
 | --- | -------------------------------- | ------------------------------------------------ |
 | 1   | Monorepo com pnpm e Turborepo    | `pnpm install` e `pnpm build` funcionam do zero  |
 | 2   | Versão do Node e do pnpm fixadas | `.nvmrc`, `engines` e `packageManager` definidos |
 
-### Fase 2. Regras automáticas
+### Fase 2. Regras automáticas ✅
 
 | #   | Entrega                                          | Pronto quando                                                        |
 | --- | ------------------------------------------------ | -------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explica
 | 5   | Testes com Vitest                                | Testes rodando, com cobertura medida                                 |
 | 6   | Verificação automática `qualidade`               | Roda em todo PR e vira obrigatória na proteção da `dev`              |
 
-### Fase 3. Pacotes
+### Fase 3. Pacotes ✅
 
 | #   | Entrega               | Pronto quando                                                                                                 |
 | --- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explica
 | 8   | `packages/conectores` | Esqueleto com o contrato que todo conector segue, sem conectores reais                                        |
 | 9   | `packages/interface`  | Cores, fontes e espaçamentos do guia de identidade, e os componentes básicos: botão, campo, cartão            |
 
-### Fase 4. App web
+### Fase 4. App web ✅
 
 | #   | Entrega                         | Pronto quando                                                      |
 | --- | ------------------------------- | ------------------------------------------------------------------ |
