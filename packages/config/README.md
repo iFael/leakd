@@ -5,6 +5,8 @@ Configurações compartilhadas por todas as partes do Leakd, para que todas siga
 ## O que tem aqui
 
 - `typescript/base.json`: TypeScript em modo estrito, com as regras extras dos [padrões de código](../../docs/padroes-de-codigo.md).
+- `eslint/base.js`: regras de lint de todo o repositório (tamanho de funções e arquivos, nomes, proibição de `any`, `eval` e `console`).
+- `eslint/boundaries.js`: as fronteiras entre as partes ("quem pode usar quem").
 
 ## Como usar
 
@@ -21,4 +23,4 @@ E no `package.json` da parte, o script `"typecheck": "tsc --noEmit"`.
 
 ## Como testar
 
-Na raiz do repositório: `pnpm typecheck`.
+Na raiz do repositório: `pnpm typecheck`, `pnpm lint` e `pnpm format:check`.

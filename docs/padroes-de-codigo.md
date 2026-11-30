@@ -34,12 +34,12 @@ Mais tarde entram `apps/cli` (`npx leakd`) e `apps/mcp`, reaproveitando o mesmo 
 
 ### Quem pode usar quem
 
-| Parte | Pode usar | Não pode usar |
-|---|---|---|
-| `apps/*` | qualquer pacote | outro app |
-| `packages/motor` | só bibliotecas puras | `interface`, `conectores`, `apps`, Next.js, React |
-| `packages/conectores` | `motor` (só os tipos) | `interface`, `apps` |
-| `packages/interface` | React e o guia de identidade | `motor`, `conectores`, regra de negócio |
+| Parte                 | Pode usar                    | Não pode usar                                     |
+| --------------------- | ---------------------------- | ------------------------------------------------- |
+| `apps/*`              | qualquer pacote              | outro app                                         |
+| `packages/motor`      | só bibliotecas puras         | `interface`, `conectores`, `apps`, Next.js, React |
+| `packages/conectores` | `motor` (só os tipos)        | `interface`, `apps`                               |
+| `packages/interface`  | React e o guia de identidade | `motor`, `conectores`, regra de negócio           |
 
 Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR.
 
@@ -95,28 +95,33 @@ Agrupar por funcionalidade, nunca por tipo de arquivo (nada de uma pasta `compon
 Baseado no OWASP ASVS e no OWASP Top 10.
 
 **Segredos**
+
 - Nunca no código, em commits ou em PRs. Só em variáveis de ambiente e no cofre da hospedagem.
 - Variáveis de ambiente validadas na inicialização. Faltou uma, o app não sobe.
 - Só variável com prefixo `NEXT_PUBLIC_` vai para o navegador, e nunca pode ser segredo.
 - Código que mexe com segredo fica em módulo só de servidor (`server-only`).
 
 **Entrada e saída**
+
 - Toda entrada validada no servidor, mesmo que já tenha sido validada na tela.
 - Proibido `dangerouslySetInnerHTML`, `eval` e `new Function`.
 - Cabeçalhos de segurança em todas as respostas: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e proteção contra o site ser aberto dentro de outro (frame).
 
 **Análise de apps de terceiros** (vale a partir da Etapa 4)
+
 - O motor nunca acessa endereços internos ou privados (proteção contra SSRF).
 - Só analisa o que a pessoa provou que é dela.
 - Só leitura, com limite de tempo e de volume em cada verificação.
 
 **Dependências**
+
 - Arquivo de versões travadas (`pnpm-lock.yaml`) sempre no repositório. Instalação no CI com versões congeladas.
 - Toda dependência nova precisa de motivo no PR: é mantida, é popular, não tem falha conhecida, e não dava para resolver sem ela.
 - Auditoria de dependências roda em todo PR. Falha grave ou crítica bloqueia.
 - Ferramentas do CI fixadas por versão exata (já em vigor).
 
 **Princípio do menor privilégio**
+
 - Cada parte só tem o acesso que precisa. Conectores pedem só permissão de leitura.
 
 ## 8. Interface
@@ -138,11 +143,11 @@ Baseado no OWASP ASVS e no OWASP Top 10.
 
 Nenhum PR entra na `dev` sem passar em todas:
 
-| Verificação | O que confere |
-|---|---|
-| `regras-do-pr` | Destino, nome da branch e título (já existe) |
-| `segredos` | Senhas e chaves vazadas (já existe) |
-| `qualidade` | Tipos, lint, formatação, testes, cobertura mínima, build e auditoria de dependências (Etapa 1) |
+| Verificação    | O que confere                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `regras-do-pr` | Destino, nome da branch e título (já existe)                                                   |
+| `segredos`     | Senhas e chaves vazadas (já existe)                                                            |
+| `qualidade`    | Tipos, lint, formatação, testes, cobertura mínima, build e auditoria de dependências (Etapa 1) |
 
 ## 11. Revisão
 
