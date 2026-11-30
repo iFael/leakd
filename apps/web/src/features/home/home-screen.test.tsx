@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HomeScreen } from "./home-screen";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 afterEach(cleanup);
 
@@ -13,15 +15,28 @@ describe("HomeScreen", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Seu app está seguro?");
   });
 
-  it("links to every screen while the real flow does not exist", () => {
+  it("starts on the link path", () => {
     render(<HomeScreen />);
 
-    const map = screen.getByRole("navigation", { name: "Todas as telas" });
-    const links = within(map).getAllByRole("link");
-
-    expect(links).toHaveLength(10);
-    expect(links.map((link) => link.getAttribute("href"))).toContain(
-      "/analises/exemplo/banco-aberto",
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: /Colar o link/ }).checked).toBe(
+      true,
     );
+    expect(screen.getByLabelText("Endereço do seu app")).toBeTruthy();
+  });
+
+  it("shows the platforms when that path is picked", () => {
+    render(<HomeScreen />);
+
+    fireEvent.click(screen.getByRole("radio", { name: /Conectar onde está o código/ }));
+
+    expect(screen.getByRole("heading", { name: "Onde está o seu app?" })).toBeTruthy();
+  });
+
+  it("shows the assistant setup when that path is picked", () => {
+    render(<HomeScreen />);
+
+    fireEvent.click(screen.getByRole("radio", { name: /No seu assistente de IA/ }));
+
+    expect(screen.getByRole("heading", { name: "Qual você usa?" })).toBeTruthy();
   });
 });
