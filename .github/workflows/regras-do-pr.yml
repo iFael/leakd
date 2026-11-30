@@ -29,19 +29,14 @@ jobs:
             erro=1
           fi
 
-          case "$HEAD" in
-            dependabot/*) echo "Branch do Dependabot: nome liberado." ;;
-            *)
-              if ! printf '%s' "$HEAD" | grep -Eq "$padrao"; then
-                echo "::error::Nome de branch inválido: '$HEAD'. Use minúsculo no formato tipo/descricao-curta (ex.: feat/tela-de-login)."
-                erro=1
-              fi
-              if [ "$TITLE" != "$HEAD" ]; then
-                echo "::error::O título do PR deve ser o nome da branch: '$HEAD'."
-                erro=1
-              fi
-              ;;
-          esac
+          if ! printf '%s' "$HEAD" | grep -Eq "$padrao"; then
+            echo "::error::Nome de branch inválido: '$HEAD'. Use minúsculo no formato tipo/descricao-curta (ex.: feat/tela-de-login)."
+            erro=1
+          fi
+          if [ "$TITLE" != "$HEAD" ]; then
+            echo "::error::O título do PR deve ser o nome da branch: '$HEAD'."
+            erro=1
+          fi
 
           if [ "$erro" -ne 0 ]; then exit 1; fi
           echo "Tudo certo: PR para a dev, nome e título dentro do padrão."
