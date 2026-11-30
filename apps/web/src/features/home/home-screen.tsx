@@ -1,11 +1,26 @@
-import { Button, Card, TextField } from "@leakd/interface";
+"use client";
+
+import { useState } from "react";
 import type { ReactElement } from "react";
 
+import { AssistantCheck } from "./assistant-check";
+import type { CheckPathId } from "./check-paths";
 import styles from "./home-screen.module.css";
-import { ScreenMap } from "./screen-map";
+import { LinkCheck } from "./link-check";
+import { PathPicker } from "./path-picker";
+import { PlatformCheck } from "./platform-check";
 
-/** Início: escolher como verificar o app. A versão completa chega na Fase 2. */
+const PANELS: Readonly<Record<CheckPathId, () => ReactElement>> = {
+  link: LinkCheck,
+  platform: PlatformCheck,
+  assistant: AssistantCheck,
+};
+
+/** Início: a pessoa escolhe como quer verificar o app. */
 export function HomeScreen(): ReactElement {
+  const [selectedPath, setSelectedPath] = useState<CheckPathId>("link");
+  const Panel = PANELS[selectedPath];
+
   return (
     <div className={styles.screen}>
       <header>
@@ -15,13 +30,10 @@ export function HomeScreen(): ReactElement {
           como resolver.
         </p>
       </header>
-      <Card title="Verificar pelo link">
-        <div className={styles.form}>
-          <TextField label="Link do seu app" type="url" placeholder="https://" disabled />
-          <Button disabled>Em breve</Button>
-        </div>
-      </Card>
-      <ScreenMap />
+      <PathPicker selectedPath={selectedPath} onSelect={setSelectedPath} />
+      <div className={styles.panel}>
+        <Panel />
+      </div>
     </div>
   );
 }
