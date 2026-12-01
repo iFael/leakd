@@ -2,18 +2,16 @@
 
 import { Button } from "@leakd/interface";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import type { AnalysisFinding } from "@/features/analysis/analysis";
+import { useDemoDelay } from "@/shared/demo-delay/use-demo-delay";
 import { analysisPath, findingPath } from "@/shared/routes/routes";
 
 import styles from "./finding-screen.module.css";
 
 /** Tempo do novo teste na demonstração. Na Etapa 4 o resultado vem do motor de verdade. */
 export const RECHECK_DURATION_IN_MS = 1600;
-
-type RecheckState = "waiting" | "checking" | "fixed";
 
 interface RecheckPanelProps {
   readonly analysisId: string;
@@ -23,34 +21,18 @@ interface RecheckPanelProps {
 
 /** Depois de arrumar, a pessoa pede um novo teste e segue para o próximo problema. */
 export function RecheckPanel(props: RecheckPanelProps): ReactElement {
-  const [state, setState] = useState<RecheckState>("waiting");
-
-  useEffect(() => {
-    if (state !== "checking") {
-      return;
-    }
-    const timer = setTimeout(() => {
-      setState("fixed");
-    }, RECHECK_DURATION_IN_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [state]);
+  const recheck = useDemoDelay(RECHECK_DURATION_IN_MS);
+  const isChecking = recheck.state === "waiting";
 
   return (
     <div className={styles.recheck} aria-live="polite">
-      {state === "fixed" ? (
+      {recheck.state === "done" ? (
         <FixedMessage {...props} />
       ) : (
         <>
           <span className={styles.muted}>Depois de arrumar, a gente testa de novo.</span>
-          <Button
-            disabled={state === "checking"}
-            onClick={() => {
-              setState("checking");
-            }}
-          >
-            {state === "checking" ? "Testando…" : "Já arrumei, testar de novo"}
+          <Button disabled={isChecking} onClick={recheck.start}>
+            {isChecking ? "Testando…" : "Já arrumei, testar de novo"}
           </Button>
         </>
       )}

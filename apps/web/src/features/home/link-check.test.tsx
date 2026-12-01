@@ -19,12 +19,12 @@ function submitAddress(address: string): void {
 }
 
 describe("LinkCheck", () => {
-  it("opens the analysis for a valid address", () => {
+  it("asks to prove ownership of a valid address", () => {
     render(<LinkCheck />);
 
     submitAddress("meuapp.com.br");
 
-    expect(push).toHaveBeenCalledWith("/analises/exemplo");
+    expect(push).toHaveBeenCalledWith("/provar?app=https%3A%2F%2Fmeuapp.com.br");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

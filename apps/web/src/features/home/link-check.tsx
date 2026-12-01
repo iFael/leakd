@@ -5,13 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactElement, SubmitEvent } from "react";
 
-import { analysisPath } from "@/shared/routes/routes";
+import { normalizeAppAddress } from "@/shared/app-address/app-address";
+import { proveOwnershipPath } from "@/shared/routes/routes";
 
-import { normalizeAppAddress } from "./app-address";
 import styles from "./home-screen.module.css";
-
-/** Enquanto o motor não roda de verdade (Etapa 4), todo link leva à análise de exemplo. */
-const EXAMPLE_ANALYSIS_ID = "exemplo";
 
 const INVALID_ADDRESS_MESSAGE = "Digite o endereço do seu app, como meuapp.com.br.";
 
@@ -23,12 +20,13 @@ export function LinkCheck(): ReactElement {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (normalizeAppAddress(typedAddress) === undefined) {
+    const address = normalizeAppAddress(typedAddress);
+    if (address === undefined) {
       setIsInvalid(true);
       return;
     }
     setIsInvalid(false);
-    router.push(analysisPath(EXAMPLE_ANALYSIS_ID));
+    router.push(proveOwnershipPath(address));
   }
 
   return (
