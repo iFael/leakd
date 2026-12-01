@@ -6,7 +6,40 @@ O site e o painel do Leakd, em Next.js.
 
 - `src/app/`: as rotas. Só montam a tela, sem regra de negócio.
 - `src/features/`: uma pasta por funcionalidade, com componentes e testes juntos.
-- `src/shared/`: só o que é usado por 3 ou mais funcionalidades.
+- `src/shared/`: só o que é usado por 2 ou mais funcionalidades.
+
+## Telas
+
+Por enquanto todas as telas usam dados de exemplo, guardados junto de cada funcionalidade. Login, banco e verificações de verdade entram nas próximas etapas.
+
+| Endereço                    | Tela                             | Pasta em `src/features/` |
+| --------------------------- | -------------------------------- | ------------------------ |
+| `/entrar`                   | Entrar ou criar conta            | `sign-in`                |
+| `/boas-vindas`              | Boas-vindas                      | `welcome`                |
+| `/`                         | Início: como você quer verificar | `home`                   |
+| `/provar`                   | Provar que o app é seu           | `prove-ownership`        |
+| `/conectar`                 | Conectar uma plataforma          | `connect-platform`       |
+| `/assistente`               | Verificar pelo assistente de IA  | `assistant-demo`         |
+| `/analises/[id]`            | Verificando e resultado          | `analysis`               |
+| `/analises/[id]/[problema]` | Resolver um problema             | `finding`                |
+| `/meus-apps`                | Meus apps                        | `my-apps`                |
+| `/planos`                   | Planos e pagamento               | `plans`                  |
+| `/configuracoes`            | Configurações                    | `settings`               |
+
+As molduras ficam em `account-shell` (telas antes de entrar, só com a logo) e `app-shell` (logo, menu e o link "Pular para o conteúdo").
+
+### Exemplos para ver cada estado
+
+| Endereço                   | O que mostra                      |
+| -------------------------- | --------------------------------- |
+| `/analises/exemplo`        | Análise com problemas graves      |
+| `/analises/loja-da-ana`    | Tudo certo: só avisos leves       |
+| `/analises/fora-do-ar`     | Erro: não conseguimos abrir o app |
+| `/meus-apps?exemplo=vazio` | Nenhum app vigiado ainda          |
+
+## Acessibilidade
+
+Toda tela precisa funcionar só com o teclado, com o anel de foco visível, e ter nomes que façam sentido para leitor de tela. Na Etapa 2 todas as telas foram conferidas com o axe (regras WCAG 2.1 AA) e os pontos encontrados foram corrigidos.
 
 ## Configuração
 

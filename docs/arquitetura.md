@@ -16,6 +16,10 @@ O repositório é um monorepo (pnpm + Turborepo): várias partes independentes n
 
 A coluna "Pode usar" é conferida pelo lint: se uma parte usar outra que não pode, o Pull Request não passa.
 
+### Telas
+
+As telas e seus endereços estão no [README do app web](../apps/web/README.md#telas). Cada tela é uma pasta em `apps/web/src/features/`; as rotas em `apps/web/src/app/` só montam a tela. O visual vem só do pacote `interface` (Tailwind com os tokens do guia), então dá para trocar o visual sem mexer nas telas.
+
 ### Segurança do site
 
 - **Cabeçalhos de segurança** em todas as páginas (`apps/web/src/shared/security`): HSTS, proteção contra o site ser aberto dentro de outro e uma política de conteúdo (CSP) que só deixa rodar os scripts do próprio Leakd. Cada resposta ganha uma chave nova (`nonce`), criada em `apps/web/src/proxy.ts`.
