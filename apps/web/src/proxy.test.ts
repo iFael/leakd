@@ -68,3 +68,17 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 });
+
+describe("proxy for someone already signed in", () => {
+  beforeEach(() => {
+    signedIn(true);
+  });
+
+  it("takes a signed-in person from the sign-in screen to the screen they wanted", async () => {
+    const response = await proxy(
+      new NextRequest("https://leakd.com.br/entrar?voltar=%2Fconfiguracoes"),
+    );
+
+    expect(response.headers.get("location")).toBe("https://leakd.com.br/configuracoes");
+  });
+});

@@ -3,7 +3,9 @@
   "globalEnv": [
     "NEXT_PUBLIC_SITE_URL",
     "NEXT_PUBLIC_SUPABASE_URL",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "VERCEL_ENV",
+    "VERCEL_BRANCH_URL"
   ],
   "tasks": {
     "build": {
