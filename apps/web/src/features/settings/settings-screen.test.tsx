@@ -6,6 +6,7 @@ import { SettingsScreen, SettingsUnavailable } from "./settings-screen";
 
 vi.mock("@/features/session/sign-out-action", () => ({ signOut: vi.fn() }));
 vi.mock("./account-actions", () => ({ saveAccountName: vi.fn() }));
+vi.mock("./delete-account-action", () => ({ deleteAccount: vi.fn() }));
 
 afterEach(cleanup);
 

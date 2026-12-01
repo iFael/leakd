@@ -20,16 +20,19 @@ const DIVIDER_CLASSES = [
 interface SignInScreenProps {
   /** A tela que a pessoa queria abrir antes de entrar, se havia uma. */
   readonly requestedPath?: string | undefined;
+  /** Aviso no topo, como "Sua conta foi excluída". */
+  readonly notice?: string | undefined;
 }
 
 /** Entrar (ou criar a conta no primeiro acesso), sem senha: pelo botão no e-mail, pelo GitHub ou pelo Google. */
-export function SignInScreen({ requestedPath }: SignInScreenProps): ReactElement {
+export function SignInScreen({ requestedPath, notice }: SignInScreenProps): ReactElement {
   // Trocar a chave recomeça o formulário do zero ("Usar outro e-mail").
   const [attempt, setAttempt] = useState(0);
   return (
     <SignInFlow
       key={attempt}
       requestedPath={requestedPath}
+      notice={notice}
       onRestart={() => {
         setAttempt((value) => value + 1);
       }}
@@ -41,7 +44,7 @@ interface SignInFlowProps extends SignInScreenProps {
   readonly onRestart: () => void;
 }
 
-function SignInFlow({ requestedPath, onRestart }: SignInFlowProps): ReactElement {
+function SignInFlow({ requestedPath, notice, onRestart }: SignInFlowProps): ReactElement {
   const [state, formAction, isPending] = useActionState(sendSignInLink, INITIAL_SIGN_IN_STATE);
 
   if (state.step === "checkEmail") {
@@ -52,6 +55,11 @@ function SignInFlow({ requestedPath, onRestart }: SignInFlowProps): ReactElement
 
   return (
     <section className="flex w-full max-w-[360px] flex-col gap-5 text-center">
+      {notice !== undefined && (
+        <p role="status" className="rounded-md border border-border px-4 py-3 text-small">
+          {notice}
+        </p>
+      )}
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Entrar no Leakd</h1>
       <EmailStep
         action={formAction}
