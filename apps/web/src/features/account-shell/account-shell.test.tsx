@@ -10,7 +10,7 @@ describe("AccountShell", () => {
   it("shows the logo and the screen content, without the menu", () => {
     render(<AccountShell>Entrar</AccountShell>);
 
-    expect(screen.getByText("leakd")).toBeTruthy();
+    expect(screen.getByRole("banner").textContent).toContain("leakd");
     expect(screen.getByRole("main").textContent).toBe("Entrar");
     expect(screen.queryByRole("navigation")).toBeNull();
   });
