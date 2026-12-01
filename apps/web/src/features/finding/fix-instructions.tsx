@@ -1,12 +1,11 @@
 "use client";
 
+import { Button } from "@leakd/interface";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { FixGuide } from "@/features/analysis/analysis";
 import { CopyButton } from "@/shared/copy-button/copy-button";
-
-import styles from "./finding-screen.module.css";
 
 interface FixInstructionsProps {
   readonly guide: FixGuide;
@@ -17,20 +16,23 @@ export function FixInstructions({ guide }: FixInstructionsProps): ReactElement {
   const [isManualOpen, setIsManualOpen] = useState(false);
 
   return (
-    <section className={styles.fix} aria-labelledby="como-resolver">
-      <h2 id="como-resolver" className={styles.sectionTitle}>
+    <section
+      className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6"
+      aria-labelledby="como-resolver"
+    >
+      <h2 id="como-resolver" className="text-h3 font-bold">
         Como resolver
       </h2>
-      <p className={styles.muted}>
+      <p className="text-small text-muted-foreground">
         Fez o app com IA? Copie a instrução abaixo e cole no seu assistente.
       </p>
-      <div className={styles.instruction}>
-        <p className={styles.instructionText}>{guide.aiInstruction}</p>
+      <div className="flex items-start gap-4 rounded-md border border-border bg-background p-4">
+        <p className="flex-1">{guide.aiInstruction}</p>
         <CopyButton text={guide.aiInstruction} description="a instrução para a IA" />
       </div>
-      <button
-        type="button"
-        className={styles.textButton}
+      <Button
+        variant="link"
+        className="self-start text-body font-normal"
         aria-expanded={isManualOpen}
         onClick={() => {
           setIsManualOpen(!isManualOpen);
@@ -39,11 +41,11 @@ export function FixInstructions({ guide }: FixInstructionsProps): ReactElement {
         {isManualOpen
           ? "Esconder o passo a passo"
           : "Prefere fazer você mesmo? Ver o passo a passo"}
-      </button>
+      </Button>
       {isManualOpen && (
-        <div className={styles.manual}>
-          <p className={styles.muted}>{guide.manualIntroduction}</p>
-          <pre className={styles.code}>
+        <div className="flex flex-col gap-3">
+          <p className="text-small text-muted-foreground">{guide.manualIntroduction}</p>
+          <pre className="overflow-x-auto rounded-md bg-background p-4 font-mono text-code">
             <code>{guide.manualCode}</code>
           </pre>
         </div>

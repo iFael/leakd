@@ -8,8 +8,6 @@ import type { AnalysisFinding } from "@/features/analysis/analysis";
 import { useDemoDelay } from "@/shared/demo-delay/use-demo-delay";
 import { analysisPath, findingPath } from "@/shared/routes/routes";
 
-import styles from "./finding-screen.module.css";
-
 /** Tempo do novo teste na demonstração. Na Etapa 4 o resultado vem do motor de verdade. */
 export const RECHECK_DURATION_IN_MS = 1600;
 
@@ -25,12 +23,17 @@ export function RecheckPanel(props: RecheckPanelProps): ReactElement {
   const isChecking = recheck.state === "waiting";
 
   return (
-    <div className={styles.recheck} aria-live="polite">
+    <div
+      className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
+      aria-live="polite"
+    >
       {recheck.state === "done" ? (
         <FixedMessage {...props} />
       ) : (
         <>
-          <span className={styles.muted}>Depois de arrumar, a gente testa de novo.</span>
+          <span className="text-small text-muted-foreground">
+            Depois de arrumar, a gente testa de novo.
+          </span>
           <Button disabled={isChecking} onClick={recheck.start}>
             {isChecking ? "Testando…" : "Já arrumei, testar de novo"}
           </Button>
@@ -48,12 +51,12 @@ function FixedMessage({
   const nextHref = nextFinding ? findingPath(analysisId, nextFinding.id) : analysisPath(analysisId);
   return (
     <>
-      <p className={styles.fixed}>
-        <strong>Resolvido.</strong> {fixedConfirmation}
+      <p>
+        <strong className="text-status-secure">Resolvido.</strong> {fixedConfirmation}
       </p>
-      <Link className={styles.nextLink} href={nextHref}>
-        {nextFinding ? "Próximo problema →" : "Voltar ao resultado →"}
-      </Link>
+      <Button asChild variant="link" className="self-start">
+        <Link href={nextHref}>{nextFinding ? "Próximo problema →" : "Voltar ao resultado →"}</Link>
+      </Button>
     </>
   );
 }

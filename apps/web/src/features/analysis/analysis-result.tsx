@@ -1,11 +1,17 @@
-import { Score, SeverityIndicator, StatusIndicator } from "@leakd/interface";
+import {
+  Button,
+  FOCUS_RING,
+  Score,
+  SeverityIndicator,
+  StatusIndicator,
+  cn,
+} from "@leakd/interface";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { findingPath } from "@/shared/routes/routes";
 
 import type { Analysis, AnalysisFinding } from "./analysis";
-import styles from "./analysis-screen.module.css";
 import { describeScore, scoreOf, sortBySeverity, summarizeFindings } from "./describe-analysis";
 import { PassedChecks } from "./passed-checks";
 
@@ -22,30 +28,31 @@ export function AnalysisResult({ analysis, onCheckAgain }: AnalysisResultProps):
   const firstFinding = findings[0];
 
   return (
-    <section className={styles.result}>
-      <p className={styles.meta}>
-        <strong>{analysis.appAddress}</strong> · verificado {analysis.checkedAt}
+    <section className="flex flex-col gap-6">
+      <p className="text-small text-muted-foreground">
+        <strong className="text-foreground">{analysis.appAddress}</strong> · verificado{" "}
+        {analysis.checkedAt}
       </p>
-      <h1 className={styles.visuallyHidden}>Resultado da análise</h1>
-      <div className={styles.scoreRow}>
+      <h1 className="sr-only">Resultado da análise</h1>
+      <div className="flex items-center gap-6">
         <Score value={score} />
-        <div className={styles.verdict}>
+        <div className="flex flex-col gap-2">
           <StatusIndicator status={verdict.status} label={verdict.label} />
-          <span className={styles.muted}>nota de 0 a 100</span>
+          <span className="text-small text-muted-foreground">nota de 0 a 100</span>
         </div>
       </div>
-      <p className={styles.summary}>{summarizeFindings(findings.length)}</p>
+      <p className="text-h3 font-bold">{summarizeFindings(findings.length)}</p>
       <FindingList analysisId={analysis.id} findings={findings} />
       <PassedChecks checks={analysis.passedChecks} />
-      <div className={styles.actions}>
+      <div className="flex gap-3">
         {firstFinding && (
-          <Link className={styles.primaryAction} href={findingPath(analysis.id, firstFinding.id)}>
-            Começar pelo primeiro
-          </Link>
+          <Button asChild>
+            <Link href={findingPath(analysis.id, firstFinding.id)}>Começar pelo primeiro</Link>
+          </Button>
         )}
-        <button type="button" className={styles.secondaryAction} onClick={onCheckAgain}>
+        <Button variant="secondary" onClick={onCheckAgain}>
           Verificar de novo
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -56,18 +63,26 @@ interface FindingListProps {
   readonly findings: readonly AnalysisFinding[];
 }
 
+const FINDING_CLASSES = cn(
+  "flex items-center gap-4 rounded-lg border border-border bg-surface p-4",
+  "hover:bg-surface-raised",
+  FOCUS_RING,
+);
+
 function FindingList({ analysisId, findings }: FindingListProps): ReactElement {
   return (
-    <ol className={styles.findings}>
+    <ol className="flex flex-col gap-3">
       {findings.map((finding, index) => (
         <li key={finding.id}>
-          <Link className={styles.finding} href={findingPath(analysisId, finding.id)}>
-            <span className={styles.findingNumber}>{String(index + 1).padStart(2, "0")}</span>
-            <span className={styles.findingText}>
-              <span className={styles.findingTitle}>{finding.title}</span>
+          <Link className={FINDING_CLASSES} href={findingPath(analysisId, finding.id)}>
+            <span className="font-mono text-small text-muted-foreground">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="flex flex-1 flex-col gap-1">
+              <span className="font-semibold">{finding.title}</span>
               <SeverityIndicator severity={finding.severity} />
             </span>
-            <span className={styles.findingAction}>Resolver →</span>
+            <span className="font-semibold text-primary">Resolver →</span>
           </Link>
         </li>
       ))}

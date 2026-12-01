@@ -3,21 +3,26 @@ import type { VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ButtonHTMLAttributes, ReactElement } from "react";
 import { cn } from "../utils/cn";
+import { FOCUS_RING } from "../utils/focus-ring";
 
 const buttonVariants = cva(
   [
     "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent",
     "px-4 py-2 font-sans text-body font-semibold no-underline",
-    "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
+    FOCUS_RING,
     "disabled:cursor-not-allowed disabled:opacity-50",
   ],
   {
     variants: {
-      /** "primary" é a ação principal da tela (só uma por tela); "secondary" é o resto. */
+      /**
+       * "primary" é a ação principal da tela (só uma por tela); "secondary" é o resto;
+       * "link" parece texto na cor da marca, para ações no meio de uma frase.
+       */
       variant: {
         primary: "bg-primary text-primary-foreground hover:not-disabled:shadow-glow",
         secondary:
           "border-border bg-transparent text-foreground hover:not-disabled:bg-surface-raised",
+        link: "rounded-sm border-0 bg-transparent p-0 text-[length:inherit] leading-[inherit] text-primary",
       },
     },
     defaultVariants: { variant: "primary" },
