@@ -31,3 +31,10 @@ export function filterPlatforms(platforms: readonly string[], query: string): st
   const normalizedQuery = query.trim().toLowerCase();
   return platforms.filter((platform) => platform.toLowerCase().includes(normalizedQuery));
 }
+
+export const ALL_PLATFORMS: readonly string[] = [...FEATURED_PLATFORMS, ...OTHER_PLATFORMS];
+
+/** Confere se o nome veio da nossa lista, para não mostrar na tela um texto qualquer da URL. */
+export function findPlatform(name: string | undefined): string | undefined {
+  return ALL_PLATFORMS.find((platform) => platform === name);
+}

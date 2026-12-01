@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { PlatformCheck } from "./platform-check";
-import { FEATURED_PLATFORMS, OTHER_PLATFORMS } from "./platforms";
+import { FEATURED_PLATFORMS, OTHER_PLATFORMS } from "@/shared/platforms/platforms";
 
 afterEach(cleanup);
 
@@ -16,7 +16,9 @@ describe("PlatformCheck", () => {
     render(<PlatformCheck />);
 
     expect(platformNames()).toEqual([...FEATURED_PLATFORMS]);
-    expect(screen.getAllByRole("link")[0]?.getAttribute("href")).toBe("/conectar");
+    expect(screen.getAllByRole("link")[0]?.getAttribute("href")).toBe(
+      "/conectar?plataforma=GitHub",
+    );
   });
 
   it("shows every platform and a search when asked", () => {
