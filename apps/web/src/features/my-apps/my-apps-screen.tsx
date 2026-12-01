@@ -2,6 +2,7 @@ import { Button, FOCUS_RING, Score, StatusIndicator, cn } from "@leakd/interface
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { CURRENT_PLAN } from "@/features/plans/plans";
 import { ROUTES, analysisPath } from "@/shared/routes/routes";
 
 import { summarizeApps } from "./example-apps";
@@ -28,7 +29,9 @@ export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
       </header>
       {apps.length > 0 ? <AppList apps={apps} /> : <EmptyApps />}
       <p className="flex justify-between gap-4 text-small text-muted-foreground">
-        <span>Plano Inicial · uma análise completa por projeto</span>
+        <span>
+          Plano {CURRENT_PLAN.name} · {CURRENT_PLAN.description}
+        </span>
         <Button asChild variant="link">
           <Link href={ROUTES.plans}>Ver planos</Link>
         </Button>

@@ -13,6 +13,7 @@ describe("SettingsScreen", () => {
     for (const section of ["Conta", "Avisos", "Conexões", "Plano"]) {
       expect(screen.getByRole("region", { name: section })).toBeTruthy();
     }
+    expect(screen.getByText("Plano Inicial")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Trocar plano" }).getAttribute("href")).toBe("/planos");
   });
 

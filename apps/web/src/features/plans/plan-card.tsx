@@ -1,7 +1,7 @@
 import { Button, cn } from "@leakd/interface";
 import type { ReactElement } from "react";
 
-import { CURRENT_PLAN_ID, isPriceDefined } from "./plans";
+import { CURRENT_PLAN, isPriceDefined } from "./plans";
 import type { Plan } from "./plans";
 
 interface PlanCardProps {
@@ -10,7 +10,7 @@ interface PlanCardProps {
 }
 
 export function PlanCard({ plan, onChoose }: PlanCardProps): ReactElement {
-  const isCurrent = plan.id === CURRENT_PLAN_ID;
+  const isCurrent = plan.id === CURRENT_PLAN.id;
 
   return (
     <article
