@@ -51,7 +51,7 @@ apps/web/src/
 ├── features/           Uma pasta por funcionalidade
 │   ├── scan/           Tudo da verificação: componentes, ações, testes
 │   └── result/
-└── shared/             Só o que é usado por 3 ou mais funcionalidades
+└── shared/             Só o que é usado por 2 ou mais funcionalidades
 ```
 
 Os nomes das pastas seguem a regra do código: em inglês (`features` = funcionalidades, `shared` = compartilhado).
