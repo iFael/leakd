@@ -24,5 +24,5 @@ Siga sempre os [padrões de código](docs/padroes-de-codigo.md). Resumo:
 
 - Código limpo e legível por qualquer pessoa. Organização por funcionalidade, funções pequenas e nomes claros. TypeScript estrito.
 - O motor de análise é separado da interface. Cada plataforma (banco, hospedagem, repositório) é um conector independente. O Leakd não pode depender de nenhuma plataforma específica.
-- Interface só com os tokens e componentes do guia de identidade.
+- Interface só com os tokens e componentes do guia de identidade. Estilo só com classes do Tailwind (sem `.module.css`). Componente novo segue o padrão do shadcn/ui, com o Radix por baixo.
 - Textos para o usuário em português simples, para quem não é técnico. Nunca prometa "100% seguro".
