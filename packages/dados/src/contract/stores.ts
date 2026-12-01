@@ -28,4 +28,6 @@ export interface AppStore {
 export interface AnalysisStore {
   /** As análises de um app, da mais nova para a mais antiga. */
   listAnalyses(appId: string): Promise<Result<readonly StoredAnalysis[]>>;
+  /** A análise mais nova de um app, ou null se ele ainda não foi verificado. */
+  getLatestAnalysis(appId: string): Promise<Result<StoredAnalysis | null>>;
 }

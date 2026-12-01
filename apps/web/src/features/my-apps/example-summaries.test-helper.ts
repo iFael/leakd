@@ -1,0 +1,32 @@
+import type { AppSummary } from "./app-summary";
+
+/** Linhas de exemplo para os testes da tela. */
+export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
+  {
+    id: "meuapp",
+    name: "meuapp.com.br",
+    source: "link · meuapp.com.br",
+    score: 52,
+    status: "danger",
+    lastCheck: "há 2 minutos",
+    analysisId: "analise-meuapp",
+  },
+  {
+    id: "agenda-pro",
+    name: "agenda-pro",
+    source: "link · agenda-pro.vercel.app",
+    score: 71,
+    status: "warning",
+    lastCheck: "ontem",
+    analysisId: "analise-agenda",
+  },
+  {
+    id: "portfolio",
+    name: "portfolio",
+    source: "link · portfolio.exemplo.com",
+    score: null,
+    status: "idle",
+    lastCheck: "nunca verificado",
+    analysisId: null,
+  },
+];
