@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
-
-import styles from "./severity-indicator.module.css";
+import { cn } from "../utils/cn";
 
 export type SeverityLevel = "critical" | "high" | "medium" | "low";
 
@@ -12,6 +11,13 @@ const SEVERITY_LABELS: Readonly<Record<SeverityLevel, string>> = {
   low: "Baixo",
 };
 
+const SEVERITY_DOT_COLORS: Readonly<Record<SeverityLevel, string>> = {
+  critical: "bg-severity-critical",
+  high: "bg-severity-high",
+  medium: "bg-severity-medium",
+  low: "bg-severity-low",
+};
+
 export interface SeverityIndicatorProps {
   readonly severity: SeverityLevel;
 }
@@ -19,8 +25,11 @@ export interface SeverityIndicatorProps {
 /** Bolinha com o nome da gravidade de um problema. A cor sempre vem com o texto. */
 export function SeverityIndicator({ severity }: SeverityIndicatorProps): ReactElement {
   return (
-    <span className={styles.indicator}>
-      <span className={[styles.dot, styles[severity]].join(" ")} aria-hidden="true" />
+    <span className="inline-flex items-center gap-2 text-small text-muted-foreground">
+      <span
+        className={cn("size-1.5 flex-none rounded-full", SEVERITY_DOT_COLORS[severity])}
+        aria-hidden="true"
+      />
       {SEVERITY_LABELS[severity]}
     </span>
   );

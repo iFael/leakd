@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { InputHTMLAttributes, ReactElement } from "react";
-
-import styles from "./text-field.module.css";
+import { Input } from "../input/input";
+import { Label } from "../label/label";
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   /** Rótulo visível. Obrigatório: todo campo precisa de rótulo (acessibilidade). */
@@ -10,25 +10,23 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   readonly errorMessage?: string;
 }
 
+/** Campo completo: rótulo, campo e mensagem de erro, já ligados para leitores de tela. */
 export function TextField({ label, errorMessage, ...inputProps }: TextFieldProps): ReactElement {
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const hasError = errorMessage !== undefined;
 
   return (
-    <div className={styles.field}>
-      <label className={styles.label} htmlFor={inputId}>
-        {label}
-      </label>
-      <input
+    <div className="flex flex-col gap-2 font-sans">
+      <Label htmlFor={inputId}>{label}</Label>
+      <Input
         id={inputId}
-        className={styles.input}
         aria-invalid={hasError}
         aria-describedby={hasError ? errorId : undefined}
         {...inputProps}
       />
       {hasError && (
-        <p id={errorId} className={styles.error} role="alert">
+        <p id={errorId} className="text-small text-status-danger" role="alert">
           {errorMessage}
         </p>
       )}
