@@ -1,15 +1,29 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/*
+ * Entrada de estilos do app: Tailwind + tokens do guia de identidade.
+ * O reset padrão do Tailwind (preflight) entra quando a última tela sair do .module.css.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@leakd/interface/tokens.css";
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--color-bg-000);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-body-size);
-  line-height: var(--text-body-line);
+/* O Tailwind também precisa ler as classes usadas nos componentes do pacote de interface. */
+@source "../../../../packages/interface/src";
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
 }
