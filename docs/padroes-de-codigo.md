@@ -34,12 +34,13 @@ Mais tarde entram `apps/cli` (`npx leakd`) e `apps/mcp`, reaproveitando o mesmo 
 
 ### Quem pode usar quem
 
-| Parte                 | Pode usar                    | Não pode usar                                     |
-| --------------------- | ---------------------------- | ------------------------------------------------- |
-| `apps/*`              | qualquer pacote              | outro app                                         |
-| `packages/motor`      | só bibliotecas puras         | `interface`, `conectores`, `apps`, Next.js, React |
-| `packages/conectores` | `motor` (só os tipos)        | `interface`, `apps`                               |
-| `packages/interface`  | React e o guia de identidade | `motor`, `conectores`, regra de negócio           |
+| Parte                 | Pode usar                    | Não pode usar                                              |
+| --------------------- | ---------------------------- | ---------------------------------------------------------- |
+| `apps/*`              | qualquer pacote              | outro app                                                  |
+| `packages/motor`      | só bibliotecas puras         | `interface`, `conectores`, `dados`, `apps`, Next.js, React |
+| `packages/conectores` | `motor` (só os tipos)        | `interface`, `dados`, `apps`                               |
+| `packages/dados`      | `motor` (só os tipos)        | `interface`, `conectores`, `apps`, Next.js, React          |
+| `packages/interface`  | React e o guia de identidade | `motor`, `conectores`, `dados`, regra de negócio           |
 
 Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR.
 
