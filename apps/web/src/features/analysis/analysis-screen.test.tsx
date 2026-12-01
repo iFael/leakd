@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AnalysisScreen } from "./analysis-screen";
 import { EXAMPLE_ANALYSIS } from "./example-analysis";
+import { UNREACHABLE_EXAMPLE_ANALYSIS } from "./find-analysis";
 import { SCANNING_STEPS, STEP_DURATION_IN_MS } from "./scanning-progress";
 
 beforeEach(() => {
@@ -40,5 +41,14 @@ describe("AnalysisScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Verificar de novo" }));
 
     expect(screen.getByRole("heading", { name: "Verificando seu app…" })).toBeTruthy();
+  });
+
+  it("explains when the app could not be opened", () => {
+    render(<AnalysisScreen analysis={UNREACHABLE_EXAMPLE_ANALYSIS} />);
+    finishScanning();
+
+    expect(
+      screen.getByRole("heading", { name: "Não conseguimos abrir portfolio.exemplo.com" }),
+    ).toBeTruthy();
   });
 });
