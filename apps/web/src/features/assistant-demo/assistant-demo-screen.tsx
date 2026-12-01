@@ -15,7 +15,7 @@ const ASSISTANT_MESSAGE_CLASSES = "flex flex-col items-start gap-2";
 /** Nota de exemplo depois que o assistente corrige tudo. */
 const SCORE_AFTER_FIXES = 94;
 
-/** Mostra como o Leakd aparece dentro do assistente de IA e no terminal (chega na Etapa 8). */
+/** Mostra como o Leakd aparece dentro do assistente de IA e no terminal (chega na Etapa 9). */
 export function AssistantDemoScreen(): ReactElement {
   return (
     <div className="flex w-full max-w-[1040px] flex-col gap-8">

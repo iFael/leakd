@@ -1,4 +1,4 @@
-/** Endereço do servidor que conecta os assistentes de IA ao Leakd (chega na Etapa 8). */
+/** Endereço do servidor que conecta os assistentes de IA ao Leakd (chega na Etapa 9). */
 export const LEAKD_MCP_ADDRESS = "https://mcp.leakd.com.br";
 
 export const TERMINAL_COMMAND = "npx leakd";
