@@ -2,6 +2,10 @@ import { z } from "zod";
 
 const environmentSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }),
+  // Endereço do projeto no Supabase. Pode ser http só no banco local de testes.
+  NEXT_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https?$/ }),
+  // Chave pública ("publishable"): feita para ir ao navegador; a trava fica no banco.
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_"),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
@@ -24,4 +28,6 @@ export function parseEnvironment(source: EnvironmentSource): Environment {
 // O Next só embute variáveis NEXT_PUBLIC_ quando são lidas pelo nome completo.
 export const environment: Environment = parseEnvironment({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 });

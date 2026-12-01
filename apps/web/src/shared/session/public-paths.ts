@@ -1,0 +1,16 @@
+import { ROUTES } from "@/shared/routes/routes";
+
+/** Telas que qualquer pessoa abre sem ter entrado. Todo o resto pede login. */
+const PUBLIC_PATHS: readonly string[] = [ROUTES.signIn, ROUTES.authCallback];
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+/** Para onde mandar quem ainda não entrou, guardando a tela que a pessoa queria abrir. */
+export function signInRedirectPath(requestedPath: string): string {
+  if (requestedPath === ROUTES.home) {
+    return ROUTES.signIn;
+  }
+  return `${ROUTES.signIn}?${new URLSearchParams({ voltar: requestedPath }).toString()}`;
+}
