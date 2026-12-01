@@ -91,5 +91,5 @@ fix: corrige cálculo da nota quando não há problemas
 - Nomes que explicam o que a coisa faz e funções pequenas.
 - Comentários só onde o porquê não é óbvio.
 - Organização por funcionalidade. O motor de análise fica separado das telas, e cada plataforma é um conector independente.
-- Visual só pelos tokens e componentes do guia de identidade. Nada de cor solta no código.
+- Visual só pelos tokens e componentes do guia de identidade, com classes do Tailwind. Nada de cor solta no código nem arquivo de CSS por tela.
 - Detalhes em [docs/arquitetura.md](docs/arquitetura.md).

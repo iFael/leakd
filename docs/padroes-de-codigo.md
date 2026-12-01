@@ -129,6 +129,24 @@ Baseado no OWASP ASVS e no OWASP Top 10.
 ## 8. Interface
 
 - Só cores, fontes, espaçamentos e componentes do pacote `interface`, que segue o guia de identidade. Proibido cor ou tamanho escrito direto na tela.
+
+**Estilo: Tailwind com os tokens do guia**
+
+- Todo o visual é feito com **classes do Tailwind** direto no componente. Não existe arquivo de CSS por tela (`.module.css`) nem `style` com cor ou tamanho.
+- As classes só usam os **tokens do guia**, definidos em `packages/interface/src/tokens/tokens.css`. As cores e tamanhos padrão do Tailwind estão desligados: `bg-primary`, `text-muted-foreground`, `text-h1` e `rounded-lg` existem; `bg-blue-500` e `text-2xl` não.
+- Valor fora da régua (`max-w-[720px]`, `tracking-[-0.02em]`) só para medidas de layout que não são cor nem tipografia.
+- Juntar classes condicionais sempre com a função `cn` do pacote `interface`, que também resolve conflitos (a última classe ganha).
+- Componente com variações (tamanho, tipo) usa `cva`, como no `Button`.
+- Conjunto longo de classes vira uma constante com nome no mesmo arquivo (`const FINDING_CLASSES = cn(...)`), para o JSX continuar legível.
+- Foco visível sempre com `FOCUS_RING`, do pacote `interface`.
+- A ordem das classes é arrumada automaticamente pelo Prettier (`prettier-plugin-tailwindcss`). Não ordenar à mão.
+
+**Componentes**
+
+- Componente novo de interface (botão, campo, menu, janela, barra de andamento...) segue o padrão do **shadcn/ui**: o código do componente fica no pacote `interface`, adaptado aos tokens do guia, com o **Radix** por baixo cuidando da acessibilidade (teclado, foco, leitores de tela).
+- Antes de criar um componente do zero, conferir se o shadcn/ui já tem um. Se tiver, partir dele.
+- Peça repetida em 2 ou mais telas vira componente: no pacote `interface` quando é do guia (botão, campo), em `apps/web/src/shared` quando é do app (link de voltar, caixa de comando).
+- Para um link com cara de botão, usar `<Button asChild>` em volta do `Link`, nunca copiar as classes do botão.
 - Acessibilidade nível **WCAG AA**: contraste, navegação por teclado, textos alternativos e rótulos em campos.
 - Foco atual: **app web no computador**. A versão para celular fica para depois; até lá, o layout não pode quebrar em telas menores, mas não é otimizado para elas.
 - Textos simples, para quem não é técnico. Nunca prometer "100% seguro".
