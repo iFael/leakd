@@ -1,6 +1,14 @@
+import { cva } from "class-variance-authority";
 import type { ReactElement } from "react";
 
-import styles from "./score.module.css";
+const scoreVariants = cva("font-extrabold text-foreground tabular-nums", {
+  variants: {
+    size: {
+      large: "text-[128px] leading-[0.85] tracking-[-0.06em]",
+      medium: "text-h2 leading-none tracking-[-0.04em]",
+    },
+  },
+});
 
 export type ScoreSize = "large" | "medium";
 
@@ -24,7 +32,7 @@ export function Score({ value, size = "large" }: ScoreProps): ReactElement {
   const accessibleName = hasValue ? `Nota ${shownValue} de 100` : "Ainda sem nota";
 
   return (
-    <span className={[styles.score, styles[size]].join(" ")} role="img" aria-label={accessibleName}>
+    <span className={scoreVariants({ size })} role="img" aria-label={accessibleName}>
       {shownValue}
     </span>
   );

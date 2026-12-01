@@ -1,20 +1,47 @@
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
 import type { ButtonHTMLAttributes, ReactElement } from "react";
+import { cn } from "../utils/cn";
 
-import styles from "./button.module.css";
+const buttonVariants = cva(
+  [
+    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent",
+    "px-4 py-2 font-sans text-body font-semibold no-underline",
+    "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+  ],
+  {
+    variants: {
+      /** "primary" é a ação principal da tela (só uma por tela); "secondary" é o resto. */
+      variant: {
+        primary: "bg-primary text-primary-foreground hover:not-disabled:shadow-glow",
+        secondary:
+          "border-border bg-transparent text-foreground hover:not-disabled:bg-surface-raised",
+      },
+    },
+    defaultVariants: { variant: "primary" },
+  },
+);
 
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** "primary" é a ação principal da tela (só uma por tela); "secondary" é o resto. */
   readonly variant?: ButtonVariant;
+  /** Aplica o visual do botão no filho (por exemplo um link), sem criar um <button>. */
+  readonly asChild?: boolean;
 }
 
 export function Button({
-  variant = "primary",
+  variant,
+  asChild: shouldUseChild = false,
   type = "button",
   className,
   ...buttonProps
 }: ButtonProps): ReactElement {
-  const classNames = [styles.button, styles[variant], className].filter(Boolean).join(" ");
+  const classNames = cn(buttonVariants({ variant }), className);
+  if (shouldUseChild) {
+    return <Slot.Root className={classNames} {...buttonProps} />;
+  }
   return <button type={type} className={classNames} {...buttonProps} />;
 }

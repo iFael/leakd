@@ -35,4 +35,16 @@ describe("Button", () => {
 
     expect(handleClick).not.toHaveBeenCalled();
   });
+
+  it("gives a link the look of a button with asChild", () => {
+    render(
+      <Button asChild variant="secondary">
+        <a href="/planos">Ver planos</a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Ver planos" });
+    expect(link.getAttribute("type")).toBeNull();
+    expect(link.className).toContain("border-border");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });
