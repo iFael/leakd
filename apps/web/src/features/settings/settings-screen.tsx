@@ -2,6 +2,7 @@ import { Button, Card, TextField } from "@leakd/interface";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { CURRENT_PLAN } from "@/features/plans/plans";
 import { ROUTES } from "@/shared/routes/routes";
 
 import { AlertSettings } from "./alert-settings";
@@ -37,8 +38,8 @@ function PlanSummary(): ReactElement {
     <Card title="Plano">
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="font-semibold">Plano Inicial</span>
-          <span className="text-small text-muted-foreground">Gratuito, sem cobrança.</span>
+          <span className="font-semibold">Plano {CURRENT_PLAN.name}</span>
+          <span className="text-small text-muted-foreground">{CURRENT_PLAN.description}</span>
         </div>
         <Button asChild variant="secondary">
           <Link href={ROUTES.plans}>Trocar plano</Link>
