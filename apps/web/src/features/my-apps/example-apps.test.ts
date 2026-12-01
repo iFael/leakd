@@ -14,4 +14,8 @@ describe("summarizeApps", () => {
   it("says when nothing needs attention", () => {
     expect(summarizeApps([warningApp])).toBe("1 app · nenhum precisa de atenção agora");
   });
+
+  it("says when there is no app yet", () => {
+    expect(summarizeApps([])).toBe("Nenhum app vigiado ainda");
+  });
 });

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Analysis } from "./analysis";
 import { AnalysisResult } from "./analysis-result";
 import { EXAMPLE_ANALYSIS } from "./example-analysis";
+import { SECURE_EXAMPLE_ANALYSIS } from "./example-secure-analysis";
 
 afterEach(cleanup);
 
@@ -46,12 +47,27 @@ describe("AnalysisResult", () => {
 
     expect(onCheckAgain).toHaveBeenCalledTimes(1);
   });
+});
 
-  it("hides the first-finding shortcut when nothing was found", () => {
+describe("AnalysisResult without serious problems", () => {
+  it("calms the person down when nothing was found", () => {
     const cleanAnalysis: Analysis = { ...EXAMPLE_ANALYSIS, findings: [] };
     render(<AnalysisResult analysis={cleanAnalysis} onCheckAgain={vi.fn()} />);
 
-    expect(screen.getByText("Não encontramos nenhum problema.")).toBeTruthy();
+    expect(screen.getByText("Nenhum problema grave em meuapp.com.br.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Começar pelo primeiro" })).toBeNull();
+  });
+
+  it("treats light problems as all clear and still lists them", () => {
+    render(<AnalysisResult analysis={SECURE_EXAMPLE_ANALYSIS} onCheckAgain={vi.fn()} />);
+
+    expect(screen.getByRole("img", { name: "Nota 96 de 100" })).toBeTruthy();
+    expect(screen.getByText("Nenhum problema grave em loja-da-ana.com.br.")).toBeTruthy();
+    expect(findingLinks()).toHaveLength(2);
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Pegar o selo de verificado (em breve)",
+      }).disabled,
+    ).toBe(true);
   });
 });
