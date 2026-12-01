@@ -7,7 +7,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Rótulo visível. Obrigatório: todo campo precisa de rótulo (acessibilidade). */
   readonly label: string;
   /** Mensagem de erro em português simples. Quando existe, o campo fica marcado como inválido. */
-  readonly errorMessage?: string;
+  readonly errorMessage?: string | undefined;
 }
 
 /** Campo completo: rótulo, campo e mensagem de erro, já ligados para leitores de tela. */

@@ -3,8 +3,13 @@ import type { ReactElement } from "react";
 
 import { SignInScreen } from "@/features/sign-in/sign-in-screen";
 
-export const metadata: Metadata = { title: "Entrar ou criar conta" };
+export const metadata: Metadata = { title: "Entrar" };
 
-export default function SignInPage(): ReactElement {
-  return <SignInScreen />;
+interface SignInPageProps {
+  readonly searchParams: Promise<{ readonly voltar?: string | string[] }>;
+}
+
+export default async function SignInPage({ searchParams }: SignInPageProps): Promise<ReactElement> {
+  const { voltar } = await searchParams;
+  return <SignInScreen requestedPath={typeof voltar === "string" ? voltar : undefined} />;
 }

@@ -1,73 +1,102 @@
 "use client";
 
-import { Button } from "@leakd/interface";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { ReactElement, SubmitEvent } from "react";
+import { Button, TextField } from "@leakd/interface";
+import { useActionState, useState } from "react";
+import type { ReactElement } from "react";
 
-import { EmailForm } from "./email-form";
-import { SIGN_IN_MODES, otherMode } from "./sign-in-modes";
-import type { SignInMode } from "./sign-in-modes";
+import { CheckEmail } from "./check-email";
+import { ProviderButtons } from "./provider-buttons";
+import { RequestedPathField } from "./requested-path-field";
+import { sendSignInLink } from "./sign-in-actions";
+import { INITIAL_SIGN_IN_STATE } from "./sign-in-state";
 
-/** Linha fina dos dois lados do texto "ou com e-mail". */
+/** Linha fina dos dois lados do "ou". */
 const DIVIDER_CLASSES = [
   "flex items-center gap-3 text-small text-muted-foreground",
   "before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border",
 ].join(" ");
 
-/** Entrar ou criar conta. Nada é enviado ainda: o login de verdade chega na Etapa 3. */
-export function SignInScreen(): ReactElement {
-  const router = useRouter();
-  const [mode, setMode] = useState<SignInMode>("signIn");
-  const texts = SIGN_IN_MODES[mode];
+interface SignInScreenProps {
+  /** A tela que a pessoa queria abrir antes de entrar, se havia uma. */
+  readonly requestedPath?: string | undefined;
+}
 
-  function continueToApp(): void {
-    router.push(texts.nextRoute);
-  }
+/** Entrar (ou criar a conta no primeiro acesso), sem senha: pelo botão no e-mail, pelo GitHub ou pelo Google. */
+export function SignInScreen({ requestedPath }: SignInScreenProps): ReactElement {
+  // Trocar a chave recomeça o formulário do zero ("Usar outro e-mail").
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <SignInFlow
+      key={attempt}
+      requestedPath={requestedPath}
+      onRestart={() => {
+        setAttempt((value) => value + 1);
+      }}
+    />
+  );
+}
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    continueToApp();
+interface SignInFlowProps extends SignInScreenProps {
+  readonly onRestart: () => void;
+}
+
+function SignInFlow({ requestedPath, onRestart }: SignInFlowProps): ReactElement {
+  const [state, formAction, isPending] = useActionState(sendSignInLink, INITIAL_SIGN_IN_STATE);
+
+  if (state.step === "checkEmail") {
+    return (
+      <CheckEmail email={state.email} requestedPath={requestedPath} onUseOtherEmail={onRestart} />
+    );
   }
 
   return (
-    <section className="flex w-full max-w-[400px] flex-col gap-4">
-      <h1 className="text-center text-h1 font-extrabold tracking-[-0.02em]">{texts.title}</h1>
-      <p className="text-center text-muted-foreground">{texts.subtitle}</p>
-      <ProviderButtons onContinue={continueToApp} />
-      <p className={DIVIDER_CLASSES}>ou com e-mail</p>
-      <EmailForm
-        isSignUp={mode === "signUp"}
-        submitLabel={texts.submitLabel}
-        onSubmit={handleSubmit}
+    <section className="flex w-full max-w-[360px] flex-col gap-5 text-center">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Entrar no Leakd</h1>
+      <EmailStep
+        action={formAction}
+        isPending={isPending}
+        errorMessage={state.errorMessage}
+        typedEmail={state.email}
+        requestedPath={requestedPath}
       />
-      <p className="text-center text-muted-foreground">
-        {texts.switchQuestion}{" "}
-        <Button
-          variant="link"
-          onClick={() => {
-            setMode(otherMode(mode));
-          }}
-        >
-          {texts.switchLabel}
-        </Button>
-      </p>
-      <p className="text-center text-small text-muted-foreground">
-        Ao continuar, você concorda com os Termos de uso e a Política de privacidade.
-      </p>
+      <p className={DIVIDER_CLASSES}>ou</p>
+      <ProviderButtons requestedPath={requestedPath} />
     </section>
   );
 }
 
-function ProviderButtons({ onContinue }: { readonly onContinue: () => void }): ReactElement {
+interface EmailStepProps extends SignInScreenProps {
+  readonly action: (formData: FormData) => void;
+  readonly isPending: boolean;
+  readonly errorMessage: string | undefined;
+  /** O e-mail já digitado, para não sumir do campo quando aparece um erro. */
+  readonly typedEmail: string | undefined;
+}
+
+/** O campo de e-mail e o botão Continuar. */
+function EmailStep({
+  action,
+  isPending,
+  errorMessage,
+  typedEmail,
+  requestedPath,
+}: EmailStepProps): ReactElement {
   return (
-    <div className="flex flex-col gap-3">
-      <Button variant="secondary" onClick={onContinue}>
-        Continuar com Google
+    <form action={action} className="flex flex-col gap-3 text-left">
+      <RequestedPathField requestedPath={requestedPath} />
+      <TextField
+        label="E-mail"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="voce@email.com"
+        defaultValue={typedEmail}
+        errorMessage={errorMessage}
+        required
+      />
+      <Button type="submit" disabled={isPending}>
+        {isPending ? "Enviando..." : "Continuar"}
       </Button>
-      <Button variant="secondary" onClick={onContinue}>
-        Continuar com GitHub
-      </Button>
-    </div>
+    </form>
   );
 }
