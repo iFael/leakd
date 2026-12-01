@@ -6,14 +6,15 @@ Documento vivo. Descreve como o sistema está e como será organizado. Muda por 
 
 O repositório é um monorepo (pnpm + Turborepo): várias partes independentes no mesmo lugar, cada uma com seu `package.json`, seus testes e seu README.
 
-| Pasta                 | Parte                                              | Pode usar                          |
-| --------------------- | -------------------------------------------------- | ---------------------------------- |
-| `packages/motor`      | Verificações e nota de 0 a 100                     | Nada                               |
-| `packages/conectores` | Contrato que toda plataforma segue                 | Só os **tipos** do `motor`         |
-| `packages/interface`  | Cores, fontes e componentes do guia de identidade  | Nada                               |
-| `packages/config`     | Regras compartilhadas de TypeScript, lint e testes | Nada                               |
-| `apps/web`            | O site, em Next.js                                 | `interface`, `motor`, `conectores` |
-| `supabase`            | Tabelas do banco, trava de acesso e seus testes    | Nada                               |
+| Pasta                 | Parte                                              | Pode usar                                   |
+| --------------------- | -------------------------------------------------- | ------------------------------------------- |
+| `packages/motor`      | Verificações e nota de 0 a 100                     | Nada                                        |
+| `packages/conectores` | Contrato que toda plataforma segue                 | Só os **tipos** do `motor`                  |
+| `packages/dados`      | Contrato de acesso a contas, apps e análises       | Só os **tipos** do `motor`                  |
+| `packages/interface`  | Cores, fontes e componentes do guia de identidade  | Nada                                        |
+| `packages/config`     | Regras compartilhadas de TypeScript, lint e testes | Nada                                        |
+| `apps/web`            | O site, em Next.js                                 | `interface`, `motor`, `conectores`, `dados` |
+| `supabase`            | Tabelas do banco, trava de acesso e seus testes    | Nada                                        |
 
 A coluna "Pode usar" é conferida pelo lint: se uma parte usar outra que não pode, o Pull Request não passa.
 
