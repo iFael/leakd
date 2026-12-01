@@ -5,6 +5,8 @@
 export const ROUTES = {
   home: "/",
   signIn: "/entrar",
+  /** Para onde o Google, o GitHub e os links do e-mail devolvem a pessoa. */
+  authCallback: "/auth/retorno",
   welcome: "/boas-vindas",
   proveOwnership: "/provar",
   connectPlatform: "/conectar",
