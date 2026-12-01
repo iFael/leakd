@@ -20,4 +20,17 @@ describe("Card", () => {
     expect(screen.getByText("Só o conteúdo")).toBeTruthy();
     expect(screen.queryByRole("heading")).toBeNull();
   });
+
+  it("uses a level 2 heading by default and level 3 when nested", () => {
+    render(
+      <>
+        <Card title="Conta">Nome</Card>
+        <Card title="Detalhe" headingLevel={3}>
+          Texto
+        </Card>
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Conta" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "Detalhe" })).toBeTruthy();
+  });
 });
