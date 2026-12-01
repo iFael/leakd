@@ -35,6 +35,8 @@ A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explica
 | 7   | Entrar com Google e GitHub | Os dois funcionam e criam a conta na primeira vez            |
 | 8   | Telas protegidas           | Quem não entrou vai para `/entrar`; "Sair da conta" funciona |
 
+Fase 2 concluída em 01/12/2026, testada na prática na prévia. Também entraram: o anti-robô da Cloudflare (Turnstile) no envio do e-mail de entrar, e quem já entrou não vê mais a tela de entrar.
+
 ### Fase 3. Dados de verdade nas telas
 
 | #   | Entrega                   | Pronto quando                               |
