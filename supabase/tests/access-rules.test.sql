@@ -1,0 +1,151 @@
+-- Testes da trava de acesso: cada pessoa só enxerga e muda o que é dela.
+-- Cada teste que tenta burlar a trava precisa falhar. Qualquer erro aqui para o PR.
+
+create schema tests;
+
+create function tests.assert(condition boolean, description text) returns void
+language plpgsql as $$
+begin
+  if condition is not true then
+    raise exception 'FALHOU: %', description;
+  end if;
+  raise notice 'ok: %', description;
+end;
+$$;
+
+-- Roda um comando como uma pessoa logada e confirma que o banco recusou.
+create function tests.assert_denied(person uuid, command text, description text) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(person::text, ''), true);
+  execute format('set local role %I', case when person is null then 'anon' else 'authenticated' end);
+  begin
+    execute command;
+  exception when insufficient_privilege or check_violation or foreign_key_violation then
+    reset role;
+    raise notice 'ok: %', description;
+    return;
+  end;
+  reset role;
+  raise exception 'FALHOU (deveria ter sido recusado): %', description;
+end;
+$$;
+
+-- Conta quantas linhas a pessoa enxerga com o comando.
+create function tests.count_as(person uuid, command text) returns bigint
+language plpgsql as $$
+declare
+  total bigint;
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(person::text, ''), true);
+  execute format('set local role %I', case when person is null then 'anon' else 'authenticated' end);
+  execute format('select count(*) from (%s) as visible', command) into total;
+  reset role;
+  return total;
+end;
+$$;
+
+grant usage on schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated;
+
+begin;
+
+-- Duas pessoas: Ana e Bruno, cada um com um app e uma análise.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'ana@exemplo.com', '{"full_name": "Ana Souza"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'bruno@exemplo.com', '{}');
+
+insert into public.apps (id, owner_id, name, address) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'Loja da Ana', 'https://loja-da-ana.com.br'),
+  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'App do Bruno', 'https://bruno.app');
+
+insert into public.analyses (app_id, owner_id, status, score) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'completed', 96),
+  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'completed', 52);
+
+-- A conta nasce sozinha, com o nome que veio do login.
+select tests.assert(
+  (select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Ana Souza',
+  'a conta é criada junto com o login');
+
+-- Cada um vê só o que é seu.
+select tests.assert(tests.count_as('00000000-0000-0000-0000-00000000000a', 'select * from public.profiles') = 1,
+  'Ana vê só a própria conta');
+select tests.assert(tests.count_as('00000000-0000-0000-0000-00000000000a', 'select * from public.apps') = 1,
+  'Ana vê só os próprios apps');
+select tests.assert(tests.count_as('00000000-0000-0000-0000-00000000000a', 'select * from public.analyses') = 1,
+  'Ana vê só as próprias análises');
+select tests.assert(
+  tests.count_as('00000000-0000-0000-0000-00000000000a',
+    'select * from public.apps where owner_id = ''00000000-0000-0000-0000-00000000000b''') = 0,
+  'Ana não acha os apps do Bruno nem procurando por eles');
+
+-- Quem não entrou não vê nada.
+select tests.assert_denied(null, 'select * from public.apps', 'quem não entrou não lê apps');
+select tests.assert_denied(null, 'select * from public.profiles', 'quem não entrou não lê contas');
+select tests.assert_denied(null, 'select * from public.analyses', 'quem não entrou não lê análises');
+
+-- Ninguém escreve em nome de outra pessoa.
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.apps (owner_id, name, address) values (''00000000-0000-0000-0000-00000000000b'', ''Falso'', ''https://falso.com'')',
+  'Ana não cadastra app no nome do Bruno');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.apps set owner_id = ''00000000-0000-0000-0000-00000000000b''',
+  'Ana não passa o próprio app para o Bruno');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.profiles set id = ''00000000-0000-0000-0000-00000000000c''',
+  'Ana não troca o dono da própria conta');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.analyses (app_id, owner_id, status) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000a'', ''scanning'')',
+  'só o motor cria análises, nunca a pessoa');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.analyses set score = 100',
+  'ninguém aumenta a própria nota');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'delete from public.profiles',
+  'a conta só é apagada pelo fluxo de excluir conta');
+
+-- Mexer no que é do outro não muda nada.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+update public.apps set name = 'Invadido' where owner_id = '00000000-0000-0000-0000-00000000000b';
+delete from public.apps where owner_id = '00000000-0000-0000-0000-00000000000b';
+update public.profiles set display_name = 'Invadido' where id = '00000000-0000-0000-0000-00000000000b';
+-- E o que é seu, a pessoa muda normalmente.
+insert into public.apps (name, address) values ('Blog da Ana', 'https://blog-da-ana.com.br');
+update public.profiles set has_seen_welcome = true;
+reset role;
+
+select tests.assert(
+  (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000b' and name = 'App do Bruno') = 1,
+  'o app do Bruno continua intacto');
+select tests.assert(
+  (select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = '',
+  'a conta do Bruno continua intacta');
+select tests.assert(
+  (select owner_id from public.apps where address = 'https://blog-da-ana.com.br') = '00000000-0000-0000-0000-00000000000a',
+  'o app novo fica no nome de quem cadastrou');
+select tests.assert(
+  (select has_seen_welcome from public.profiles where id = '00000000-0000-0000-0000-00000000000a'),
+  'a pessoa marca que já viu as boas-vindas');
+
+-- Nem o motor consegue ligar a análise de uma pessoa ao app de outra.
+do $$
+begin
+  insert into public.analyses (app_id, owner_id, status)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'scanning');
+  raise exception 'FALHOU (deveria ter sido recusado): análise do Bruno no app da Ana';
+exception when foreign_key_violation then
+  raise notice 'ok: a análise fica sempre presa ao app do mesmo dono';
+end;
+$$;
+
+-- Apagar o login apaga tudo da pessoa (LGPD).
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
+select tests.assert(
+  (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000a') = 0
+  and (select count(*) from public.analyses where owner_id = '00000000-0000-0000-0000-00000000000a') = 0
+  and (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 0,
+  'excluir o login apaga conta, apps e análises');
+
+rollback;
