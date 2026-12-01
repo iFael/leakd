@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { CURRENT_PLAN } from "@/features/plans/plans";
+import { signOut } from "@/features/session/sign-out-action";
 import { ROUTES } from "@/shared/routes/routes";
 
 import { AlertSettings } from "./alert-settings";
@@ -52,9 +53,11 @@ function PlanSummary(): ReactElement {
 function AccountActions(): ReactElement {
   return (
     <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
-      <Button asChild variant="secondary">
-        <Link href={ROUTES.signIn}>Sair da conta</Link>
-      </Button>
+      <form action={signOut}>
+        <Button type="submit" variant="secondary">
+          Sair da conta
+        </Button>
+      </form>
       <Button variant="link" className="text-status-danger" disabled>
         Excluir conta e dados (em breve)
       </Button>
