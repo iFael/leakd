@@ -1,10 +1,9 @@
 import { SeverityIndicator } from "@leakd/interface";
-import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { BackLink } from "@/shared/back-link/back-link";
 import { analysisPath } from "@/shared/routes/routes";
 
-import styles from "./finding-screen.module.css";
 import { FixInstructions } from "./fix-instructions";
 import type { LocatedFinding } from "./locate-finding";
 import { RecheckPanel } from "./recheck-panel";
@@ -19,18 +18,16 @@ export function FindingScreen({ analysisId, located }: FindingScreenProps): Reac
   const { finding, position, total } = located;
 
   return (
-    <article className={styles.screen}>
-      <Link className={styles.backLink} href={analysisPath(analysisId)}>
-        ← Voltar ao resultado
-      </Link>
-      <p className={styles.position}>
+    <article className="flex w-full max-w-[720px] flex-col gap-6">
+      <BackLink href={analysisPath(analysisId)} label="Voltar ao resultado" />
+      <p className="flex items-center gap-2 text-small text-muted-foreground">
         <SeverityIndicator severity={finding.severity} />
         <span>
           · problema {position} de {total}
         </span>
       </p>
-      <h1 className={styles.title}>{finding.title}</h1>
-      <p className={styles.explanation}>{finding.guide.explanation}</p>
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">{finding.title}</h1>
+      <p className="text-body-lg">{finding.guide.explanation}</p>
       <FixInstructions key={finding.id} guide={finding.guide} />
       <RecheckPanel
         key={finding.id}

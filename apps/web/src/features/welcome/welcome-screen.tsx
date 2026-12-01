@@ -1,13 +1,12 @@
 "use client";
 
-import { Button } from "@leakd/interface";
+import { Button, FOCUS_RING, Progress, cn } from "@leakd/interface";
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { ROUTES } from "@/shared/routes/routes";
 
-import styles from "./welcome-screen.module.css";
 import { WELCOME_STEPS } from "./welcome-steps";
 
 const LAST_STEP_INDEX = WELCOME_STEPS.length - 1;
@@ -18,21 +17,29 @@ export function WelcomeScreen(): ReactElement {
   const step = WELCOME_STEPS[stepIndex];
 
   return (
-    <section className={styles.screen} aria-live="polite">
-      <div className={styles.topRow}>
-        <p className={styles.greeting}>Olá! Boas-vindas ao Leakd.</p>
-        <Link className={styles.skipLink} href={ROUTES.home}>
+    <section className="flex w-full max-w-[560px] flex-col gap-4" aria-live="polite">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-muted-foreground">Olá! Boas-vindas ao Leakd.</p>
+        <Link
+          className={cn("rounded-sm text-muted-foreground hover:text-foreground", FOCUS_RING)}
+          href={ROUTES.home}
+        >
           Pular
         </Link>
       </div>
-      <progress className={styles.progress} max={WELCOME_STEPS.length} value={stepIndex + 1}>
-        Passo {stepIndex + 1} de {WELCOME_STEPS.length}
-      </progress>
-      <p className={styles.stepCount}>
+      <Progress
+        className="h-1"
+        tone="foreground"
+        label="Boas-vindas"
+        max={WELCOME_STEPS.length}
+        value={stepIndex + 1}
+        valueText={`Passo ${String(stepIndex + 1)} de ${String(WELCOME_STEPS.length)}`}
+      />
+      <p className="font-mono text-small text-muted-foreground">
         {stepIndex + 1} de {WELCOME_STEPS.length}
       </p>
-      <h1 className={styles.title}>{step?.title}</h1>
-      <p className={styles.text}>{step?.text}</p>
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">{step?.title}</h1>
+      <p className="text-body-lg">{step?.text}</p>
       <WelcomeActions stepIndex={stepIndex} onChangeStep={setStepIndex} />
     </section>
   );
@@ -45,7 +52,7 @@ interface WelcomeActionsProps {
 
 function WelcomeActions({ stepIndex, onChangeStep }: WelcomeActionsProps): ReactElement {
   return (
-    <div className={styles.actions}>
+    <div className="mt-4 flex gap-3">
       {stepIndex < LAST_STEP_INDEX ? (
         <Button
           onClick={() => {
@@ -55,9 +62,9 @@ function WelcomeActions({ stepIndex, onChangeStep }: WelcomeActionsProps): React
           Próximo
         </Button>
       ) : (
-        <Link className={styles.primaryLink} href={ROUTES.home}>
-          Verificar meu primeiro app
-        </Link>
+        <Button asChild>
+          <Link href={ROUTES.home}>Verificar meu primeiro app</Link>
+        </Button>
       )}
       {stepIndex > 0 && (
         <Button

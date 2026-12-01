@@ -8,6 +8,8 @@ export { Label } from "./label/label";
 export type { LabelProps } from "./label/label";
 export { Logo } from "./logo/logo";
 export type { LogoProps } from "./logo/logo";
+export { Progress } from "./progress/progress";
+export type { ProgressProps, ProgressTone } from "./progress/progress";
 export { Score } from "./score/score";
 export type { ScoreProps, ScoreSize } from "./score/score";
 export { SeverityIndicator } from "./severity-indicator/severity-indicator";
@@ -20,3 +22,4 @@ export type { Status, StatusIndicatorProps } from "./status-indicator/status-ind
 export { TextField } from "./text-field/text-field";
 export type { TextFieldProps } from "./text-field/text-field";
 export { cn } from "./utils/cn";
+export { FOCUS_RING } from "./utils/focus-ring";

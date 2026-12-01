@@ -1,13 +1,12 @@
 "use client";
 
-import { TextField } from "@leakd/interface";
+import { Button, TextField, cn } from "@leakd/interface";
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { analysisPath } from "@/shared/routes/routes";
 
-import styles from "./connect-platform-screen.module.css";
 import { EXAMPLE_PROJECTS, shortProjectName } from "./example-projects";
 import type { PlatformProject } from "./example-projects";
 
@@ -15,6 +14,13 @@ import type { PlatformProject } from "./example-projects";
 const EXAMPLE_ANALYSIS_ID = "exemplo";
 
 const [FIRST_PROJECT] = EXAMPLE_PROJECTS;
+
+const PROJECT_CLASSES = cn(
+  "grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1",
+  "rounded-md border border-border px-4 py-3",
+  "has-checked:border-foreground has-checked:bg-surface",
+  "has-focus-visible:ring-3 has-focus-visible:ring-ring",
+);
 
 /** Lista os projetos da conta conectada para a pessoa escolher qual verificar. */
 export function ProjectPicker(): ReactElement {
@@ -26,8 +32,8 @@ export function ProjectPicker(): ReactElement {
   );
 
   return (
-    <div className={styles.picker}>
-      <p className={styles.lead}>Conectado. Qual projeto você quer verificar?</p>
+    <div className="flex flex-col gap-6">
+      <p className="text-body-lg">Conectado. Qual projeto você quer verificar?</p>
       <TextField
         label="Buscar projeto"
         type="search"
@@ -38,11 +44,15 @@ export function ProjectPicker(): ReactElement {
       />
       <ProjectList projects={visibleProjects} selected={selected} onSelect={setSelected} />
       {selected && (
-        <div className={styles.actions}>
-          <Link className={styles.primaryLink} href={analysisPath(EXAMPLE_ANALYSIS_ID)}>
-            Verificar {shortProjectName(selected)}
-          </Link>
-          <span className={styles.muted}>Dá para adicionar outros projetos depois.</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button asChild>
+            <Link href={analysisPath(EXAMPLE_ANALYSIS_ID)}>
+              Verificar {shortProjectName(selected)}
+            </Link>
+          </Button>
+          <span className="text-small text-muted-foreground">
+            Dá para adicionar outros projetos depois.
+          </span>
         </div>
       )}
     </div>
@@ -57,11 +67,12 @@ interface ProjectListProps {
 
 function ProjectList({ projects, selected, onSelect }: ProjectListProps): ReactElement {
   return (
-    <fieldset className={styles.projects}>
-      <legend className={styles.visuallyHidden}>Projetos</legend>
+    <fieldset className="flex flex-col gap-2">
+      <legend className="sr-only">Projetos</legend>
       {projects.map((project) => (
-        <label key={project.name} className={styles.project}>
+        <label key={project.name} className={PROJECT_CLASSES}>
           <input
+            className="row-span-2 accent-primary"
             type="radio"
             name="project"
             checked={project === selected}
@@ -69,8 +80,8 @@ function ProjectList({ projects, selected, onSelect }: ProjectListProps): ReactE
               onSelect(project);
             }}
           />
-          <span className={styles.projectName}>{project.name}</span>
-          <span className={styles.muted}>{project.details}</span>
+          <span className="font-mono text-code">{project.name}</span>
+          <span className="text-small text-muted-foreground">{project.details}</span>
         </label>
       ))}
     </fieldset>

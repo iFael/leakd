@@ -1,32 +1,37 @@
 "use client";
 
-import { Button } from "@leakd/interface";
-import Link from "next/link";
+import { Button, FOCUS_RING, cn } from "@leakd/interface";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { CopyButton } from "@/shared/copy-button/copy-button";
-import { ROUTES } from "@/shared/routes/routes";
+import { CommandBox } from "@/shared/command-box/command-box";
 
 import { ASSISTANTS } from "./assistants";
 import type { Assistant } from "./assistants";
-import styles from "./home-screen.module.css";
+import { ExampleLink } from "./example-link";
 
 const [DEFAULT_ASSISTANT] = ASSISTANTS;
+
+const ASSISTANT_CLASSES = cn(
+  "cursor-pointer rounded-full border border-border px-4 py-2",
+  "text-small font-semibold text-muted-foreground",
+  "aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background",
+  FOCUS_RING,
+);
 
 /** Passo a passo para ligar o Leakd ao assistente de IA escolhido. */
 export function AssistantSetup(): ReactElement {
   const [selected, setSelected] = useState<Assistant | undefined>(DEFAULT_ASSISTANT);
 
   return (
-    <div className={styles.setup}>
-      <h2 className={styles.panelTitle}>Qual você usa?</h2>
-      <div className={styles.assistants} role="group" aria-label="Assistentes de IA">
+    <div className="flex flex-col gap-4">
+      <h2 className="font-semibold">Qual você usa?</h2>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Assistentes de IA">
         {ASSISTANTS.map((assistant) => (
           <button
             key={assistant.id}
             type="button"
-            className={styles.assistant}
+            className={ASSISTANT_CLASSES}
             aria-pressed={assistant.id === selected?.id}
             onClick={() => {
               setSelected(assistant);
@@ -37,26 +42,18 @@ export function AssistantSetup(): ReactElement {
         ))}
       </div>
       {selected && <AssistantSteps assistant={selected} />}
-      <Link className={styles.link} href={ROUTES.assistant}>
-        Ver como fica no assistente →
-      </Link>
+      <ExampleLink>Ver como fica no assistente →</ExampleLink>
     </div>
   );
 }
 
 function AssistantSteps({ assistant }: { readonly assistant: Assistant }): ReactElement {
   return (
-    <ol className={styles.steps}>
+    <ol className="flex list-decimal flex-col gap-4 rounded-lg border border-border py-6 pr-6 pl-12 [&>li>*]:mt-3">
       <li>
         {assistant.firstStep}
         {assistant.textToCopy && (
-          <div className={styles.command}>
-            <code className={styles.commandText}>{assistant.textToCopy}</code>
-            <CopyButton
-              text={assistant.textToCopy}
-              description={`o comando do ${assistant.name}`}
-            />
-          </div>
+          <CommandBox text={assistant.textToCopy} description={`o comando do ${assistant.name}`} />
         )}
         {assistant.oneClickLabel && (
           <Button variant="secondary" disabled>
@@ -67,7 +64,7 @@ function AssistantSteps({ assistant }: { readonly assistant: Assistant }): React
       <li>Entre na sua conta do Leakd quando o navegador abrir.</li>
       <li>
         No chat, escreva:{" "}
-        <q className={styles.prompt}>verifica a segurança do meu app com o Leakd</q>
+        <q className="text-primary">verifica a segurança do meu app com o Leakd</q>
       </li>
     </ol>
   );
