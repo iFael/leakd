@@ -19,6 +19,8 @@ export type {
 } from "./severity-indicator/severity-indicator";
 export { StatusIndicator } from "./status-indicator/status-indicator";
 export type { Status, StatusIndicatorProps } from "./status-indicator/status-indicator";
+export { Switch } from "./switch/switch";
+export type { SwitchProps } from "./switch/switch";
 export { TextField } from "./text-field/text-field";
 export type { TextFieldProps } from "./text-field/text-field";
 export { cn } from "./utils/cn";

@@ -1,0 +1,62 @@
+import { Button, Card, TextField } from "@leakd/interface";
+import Link from "next/link";
+import type { ReactElement } from "react";
+
+import { ROUTES } from "@/shared/routes/routes";
+
+import { AlertSettings } from "./alert-settings";
+import { ConnectionSettings } from "./connection-settings";
+import { EXAMPLE_ACCOUNT } from "./example-settings";
+
+/** Configurações: conta, avisos, plataformas conectadas, plano e saída. */
+export function SettingsScreen(): ReactElement {
+  return (
+    <div className="flex w-full max-w-[640px] flex-col gap-6">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Configurações</h1>
+      <Card title="Conta">
+        <div className="flex flex-col gap-4">
+          <TextField label="Nome" defaultValue={EXAMPLE_ACCOUNT.name} autoComplete="name" />
+          <TextField
+            label="E-mail"
+            type="email"
+            defaultValue={EXAMPLE_ACCOUNT.email}
+            autoComplete="email"
+          />
+        </div>
+      </Card>
+      <AlertSettings />
+      <ConnectionSettings />
+      <PlanSummary />
+      <AccountActions />
+    </div>
+  );
+}
+
+function PlanSummary(): ReactElement {
+  return (
+    <Card title="Plano">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold">Plano Inicial</span>
+          <span className="text-small text-muted-foreground">Gratuito, sem cobrança.</span>
+        </div>
+        <Button asChild variant="secondary">
+          <Link href={ROUTES.plans}>Trocar plano</Link>
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function AccountActions(): ReactElement {
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
+      <Button asChild variant="secondary">
+        <Link href={ROUTES.signIn}>Sair da conta</Link>
+      </Button>
+      <Button variant="link" className="text-status-danger" disabled>
+        Excluir conta e dados (em breve)
+      </Button>
+    </div>
+  );
+}

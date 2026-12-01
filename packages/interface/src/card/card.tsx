@@ -4,13 +4,16 @@ import { cn } from "../utils/cn";
 
 export interface CardProps {
   readonly title?: string;
+  /** Nível do título na página: 2 logo abaixo do título da tela, 3 dentro de outra seção. */
+  readonly headingLevel?: 2 | 3;
   readonly className?: string;
   readonly children: ReactNode;
 }
 
-export function Card({ title, className, children }: CardProps): ReactElement {
+export function Card({ title, headingLevel = 2, className, children }: CardProps): ReactElement {
   const titleId = useId();
   const hasTitle = title !== undefined;
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <section
@@ -21,9 +24,9 @@ export function Card({ title, className, children }: CardProps): ReactElement {
       aria-labelledby={hasTitle ? titleId : undefined}
     >
       {hasTitle && (
-        <h3 id={titleId} className="m-0 mb-4 text-h3 font-semibold">
+        <Heading id={titleId} className="mb-4 text-h3 font-semibold">
           {title}
-        </h3>
+        </Heading>
       )}
       {children}
     </section>
