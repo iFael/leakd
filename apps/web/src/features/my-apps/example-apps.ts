@@ -36,10 +36,10 @@ export const EXAMPLE_APPS: readonly MonitoredApp[] = [
     id: "loja-da-ana",
     name: "loja-da-ana",
     source: "GitHub · minha-conta/loja-da-ana",
-    score: 94,
+    score: 96,
     status: "secure",
     lastCheck: "há 3 dias",
-    analysisId: "exemplo",
+    analysisId: "loja-da-ana",
   },
   {
     id: "portfolio",
@@ -48,12 +48,15 @@ export const EXAMPLE_APPS: readonly MonitoredApp[] = [
     score: null,
     status: "idle",
     lastCheck: "há 2 meses",
-    analysisId: "exemplo",
+    analysisId: "fora-do-ar",
   },
 ];
 
 /** Resumo do topo da tela, como "4 apps · 1 precisa de atenção agora". */
 export function summarizeApps(apps: readonly MonitoredApp[]): string {
+  if (apps.length === 0) {
+    return "Nenhum app vigiado ainda";
+  }
   const appCount = apps.length === 1 ? "1 app" : `${String(apps.length)} apps`;
   const dangerCount = apps.filter((app) => app.status === "danger").length;
   if (dangerCount === 0) {
