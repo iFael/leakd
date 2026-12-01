@@ -1,18 +1,21 @@
 "use client";
 
 import { Button, FOCUS_RING, Progress, cn } from "@leakd/interface";
-import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { ROUTES } from "@/shared/routes/routes";
-
+import { finishWelcome, skipWelcome } from "./welcome-actions";
 import { WELCOME_STEPS } from "./welcome-steps";
 
 const LAST_STEP_INDEX = WELCOME_STEPS.length - 1;
 
-/** Boas-vindas: três passos curtos explicando como o Leakd funciona. */
-export function WelcomeScreen(): ReactElement {
+interface WelcomeScreenProps {
+  /** Para onde a pessoa ia antes das boas-vindas. "Pular" leva para lá. */
+  readonly destination: string;
+}
+
+/** Boas-vindas: três passos curtos explicando como o Leakd funciona. Só no primeiro acesso. */
+export function WelcomeScreen({ destination }: WelcomeScreenProps): ReactElement {
   const [stepIndex, setStepIndex] = useState(0);
   const step = WELCOME_STEPS[stepIndex];
 
@@ -20,12 +23,15 @@ export function WelcomeScreen(): ReactElement {
     <section className="flex w-full max-w-[560px] flex-col gap-4" aria-live="polite">
       <div className="flex items-baseline justify-between gap-4">
         <p className="text-muted-foreground">Olá! Boas-vindas ao Leakd.</p>
-        <Link
-          className={cn("rounded-sm text-muted-foreground hover:text-foreground", FOCUS_RING)}
-          href={ROUTES.home}
-        >
-          Pular
-        </Link>
+        <form action={skipWelcome}>
+          <input type="hidden" name="voltar" value={destination} />
+          <button
+            type="submit"
+            className={cn("rounded-sm text-muted-foreground hover:text-foreground", FOCUS_RING)}
+          >
+            Pular
+          </button>
+        </form>
       </div>
       <Progress
         className="h-1"
@@ -62,9 +68,9 @@ function WelcomeActions({ stepIndex, onChangeStep }: WelcomeActionsProps): React
           Próximo
         </Button>
       ) : (
-        <Button asChild>
-          <Link href={ROUTES.home}>Verificar meu primeiro app</Link>
-        </Button>
+        <form action={finishWelcome}>
+          <Button type="submit">Verificar meu primeiro app</Button>
+        </form>
       )}
       {stepIndex > 0 && (
         <Button
