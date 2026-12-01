@@ -9,6 +9,7 @@ import { ROUTES } from "@/shared/routes/routes";
 import { AccountSettings } from "./account-settings";
 import { AlertSettings } from "./alert-settings";
 import { ConnectionSettings } from "./connection-settings";
+import { DeleteAccount } from "./delete-account";
 
 interface SettingsScreenProps {
   readonly account: { readonly name: string; readonly email: string };
@@ -46,15 +47,13 @@ function PlanSummary(): ReactElement {
 
 function AccountActions(): ReactElement {
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-border pt-6">
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
       <form action={signOut}>
         <Button type="submit" variant="secondary">
           Sair da conta
         </Button>
       </form>
-      <Button variant="link" className="text-status-danger" disabled>
-        Excluir conta e dados (em breve)
-      </Button>
+      <DeleteAccount />
     </div>
   );
 }

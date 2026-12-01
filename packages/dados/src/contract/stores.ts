@@ -11,6 +11,8 @@ export interface AccountStore {
   getCurrentAccount(): Promise<Result<Account>>;
   updateDisplayName(displayName: string): Promise<Result<Account>>;
   markWelcomeAsSeen(): Promise<Result<Account>>;
+  /** Apaga o login e tudo que é da pessoa (LGPD). Não tem volta. */
+  deleteAccount(): Promise<Result<null>>;
 }
 
 export interface NewApp {

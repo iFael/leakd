@@ -110,3 +110,24 @@ describe("createAccountStore: changing", () => {
     });
   });
 });
+
+describe("createAccountStore: deleting", () => {
+  it("asks the database to delete the person's own account", async () => {
+    const { client, calls } = createFakeClient({ claims: ANA });
+
+    expect(await createAccountStore(client).deleteAccount()).toEqual({
+      isSuccess: true,
+      value: null,
+    });
+    expect(calls).toEqual([{ table: "rpc:delete_own_account", steps: [] }]);
+  });
+
+  it("tells when the account could not be deleted", async () => {
+    const { client } = createFakeClient({ answer: { data: null, error: new Error() } });
+
+    expect(await createAccountStore(client).deleteAccount()).toEqual({
+      isSuccess: false,
+      reason: ACCOUNT_ERRORS.unavailable,
+    });
+  });
+});

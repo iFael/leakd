@@ -61,6 +61,14 @@ async function changeProfile(client: LeakdClient, change: ProfileChange): Promis
   return toAccountResult(answer, person.value.email);
 }
 
+async function deleteAccount(client: LeakdClient): Promise<Result<null>> {
+  const { error } = await client.rpc("delete_own_account");
+  if (error !== null) {
+    return { isSuccess: false, reason: ACCOUNT_ERRORS.unavailable };
+  }
+  return { isSuccess: true, value: null };
+}
+
 /** A conta de quem entrou, guardada no Supabase. */
 export function createAccountStore(client: LeakdClient): AccountStore {
   return {
@@ -73,5 +81,6 @@ export function createAccountStore(client: LeakdClient): AccountStore {
       return changeProfile(client, { display_name: name });
     },
     markWelcomeAsSeen: () => changeProfile(client, { has_seen_welcome: true }),
+    deleteAccount: () => deleteAccount(client),
   };
 }
