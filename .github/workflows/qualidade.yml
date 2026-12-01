@@ -38,6 +38,8 @@ jobs:
         run: pnpm typecheck
       - name: Testes e cobertura mínima
         run: pnpm test
+      - name: Trava de acesso do banco (num banco descartável)
+        run: supabase/tests/run.sh
       - name: Build
         run: pnpm build
       - name: Auditoria de dependências (bloqueia falha grave ou crítica)
