@@ -57,6 +57,8 @@ export const baseConfig = typescript.config(
       "**/coverage/**",
       "**/.turbo/**",
       "**/next-env.d.ts",
+      // Arquivos gerados por ferramentas (ex.: tipos do banco) não são escritos à mão.
+      "**/*.generated.ts",
     ],
   },
   javascript.configs.recommended,
