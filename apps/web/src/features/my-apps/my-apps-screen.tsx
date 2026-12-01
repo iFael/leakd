@@ -4,29 +4,29 @@ import type { ReactElement } from "react";
 
 import { ROUTES, analysisPath } from "@/shared/routes/routes";
 
-import { EXAMPLE_APPS, summarizeApps } from "./example-apps";
+import { summarizeApps } from "./example-apps";
 import type { MonitoredApp } from "./example-apps";
 
+interface MyAppsScreenProps {
+  readonly apps: readonly MonitoredApp[];
+}
+
 /** Meus apps: todos os apps vigiados, com a nota e o estado de cada um. */
-export function MyAppsScreen(): ReactElement {
+export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
   return (
     <div className="flex w-full max-w-[960px] flex-col gap-6">
       <header className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Meus apps</h1>
-          <p className="text-small text-muted-foreground">{summarizeApps(EXAMPLE_APPS)}</p>
+          <p className="text-small text-muted-foreground">{summarizeApps(apps)}</p>
         </div>
-        <Button asChild>
-          <Link href={ROUTES.home}>+ Verificar novo app</Link>
-        </Button>
+        {apps.length > 0 && (
+          <Button asChild>
+            <Link href={ROUTES.home}>+ Verificar novo app</Link>
+          </Button>
+        )}
       </header>
-      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
-        {EXAMPLE_APPS.map((app) => (
-          <li key={app.id}>
-            <AppRow app={app} />
-          </li>
-        ))}
-      </ul>
+      {apps.length > 0 ? <AppList apps={apps} /> : <EmptyApps />}
       <p className="flex justify-between gap-4 text-small text-muted-foreground">
         <span>Plano Inicial · uma análise completa por projeto</span>
         <Button asChild variant="link">
@@ -42,6 +42,33 @@ const APP_ROW_CLASSES = cn(
   "hover:bg-surface",
   FOCUS_RING,
 );
+
+function AppList({ apps }: MyAppsScreenProps): ReactElement {
+  return (
+    <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+      {apps.map((app) => (
+        <li key={app.id}>
+          <AppRow app={app} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Ainda sem nenhum app: convida a verificar o primeiro. */
+function EmptyApps(): ReactElement {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-16 text-center">
+      <p className="text-h3 font-bold">Nenhum app por aqui ainda.</p>
+      <p className="text-muted-foreground">
+        Verifique o seu primeiro app. Leva poucos minutos e não muda nada nele.
+      </p>
+      <Button asChild className="mt-3">
+        <Link href={ROUTES.home}>Verificar meu primeiro app</Link>
+      </Button>
+    </div>
+  );
+}
 
 function AppRow({ app }: { readonly app: MonitoredApp }): ReactElement {
   return (

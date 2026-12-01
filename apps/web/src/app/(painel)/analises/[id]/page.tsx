@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 
 import { AnalysisScreen } from "@/features/analysis/analysis-screen";
-import { findAnalysis } from "@/features/analysis/example-analysis";
+import { findAnalysis } from "@/features/analysis/find-analysis";
 
 export const metadata: Metadata = { title: "Resultado da análise" };
 

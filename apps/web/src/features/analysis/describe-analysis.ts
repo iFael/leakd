@@ -1,5 +1,6 @@
 import type { Status } from "@leakd/interface";
 import { SEVERITIES, calculateScore } from "@leakd/motor";
+import type { Severity } from "@leakd/motor";
 
 import type { Analysis, AnalysisFinding } from "./analysis";
 
@@ -31,6 +32,13 @@ export function sortBySeverity(findings: readonly AnalysisFinding[]): AnalysisFi
 
 export function scoreOf(analysis: Analysis): number {
   return calculateScore(analysis.findings);
+}
+
+const SERIOUS_SEVERITIES: ReadonlySet<Severity> = new Set(["critical", "high"]);
+
+/** Tem algum problema crítico ou grave? Sem nenhum, o app está "tudo certo". */
+export function hasSeriousFindings(findings: readonly AnalysisFinding[]): boolean {
+  return findings.some((finding) => SERIOUS_SEVERITIES.has(finding.severity));
 }
 
 export function summarizeFindings(count: number): string {

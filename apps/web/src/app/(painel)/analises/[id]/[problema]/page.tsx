@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { findAnalysis } from "@/features/analysis/example-analysis";
+import { findAnalysis } from "@/features/analysis/find-analysis";
 import { FindingScreen } from "@/features/finding/finding-screen";
 import { locateFinding } from "@/features/finding/locate-finding";
 
@@ -14,7 +14,10 @@ interface FindingPageProps {
 
 export default async function FindingPage({ params }: FindingPageProps): Promise<ReactElement> {
   const { id, problema } = await params;
-  const analysis = findAnalysis(id) ?? notFound();
+  const analysis = findAnalysis(id);
+  if (analysis?.status !== "completed") {
+    notFound();
+  }
   const located = locateFinding(analysis, problema) ?? notFound();
   return <FindingScreen analysisId={analysis.id} located={located} />;
 }

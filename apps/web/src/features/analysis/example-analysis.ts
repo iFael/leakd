@@ -8,6 +8,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
   id: "exemplo",
   appAddress: "meuapp.com.br",
   checkedAt: "há 2 minutos",
+  status: "completed",
   findings: [
     {
       id: "banco-aberto",
@@ -71,8 +72,3 @@ export const EXAMPLE_ANALYSIS: Analysis = {
     "Bibliotecas atualizadas",
   ],
 };
-
-/** Por enquanto só existe a análise de exemplo. O banco de dados chega na Etapa 3. */
-export function findAnalysis(analysisId: string): Analysis | undefined {
-  return analysisId === EXAMPLE_ANALYSIS.id ? EXAMPLE_ANALYSIS : undefined;
-}

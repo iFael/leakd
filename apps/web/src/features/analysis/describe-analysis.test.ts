@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { describeScore, scoreOf, sortBySeverity, summarizeFindings } from "./describe-analysis";
+import {
+  describeScore,
+  hasSeriousFindings,
+  scoreOf,
+  sortBySeverity,
+  summarizeFindings,
+} from "./describe-analysis";
 import { EXAMPLE_ANALYSIS } from "./example-analysis";
+import { SECURE_EXAMPLE_ANALYSIS } from "./example-secure-analysis";
 
 describe("describeScore", () => {
   it.each([
@@ -51,5 +58,16 @@ describe("summarizeFindings", () => {
     [3, "Encontramos 3 problemas."],
   ])("summarizes %i findings", (count, summary) => {
     expect(summarizeFindings(count)).toBe(summary);
+  });
+});
+
+describe("hasSeriousFindings", () => {
+  it("is true when there is a critical or high problem", () => {
+    expect(hasSeriousFindings(EXAMPLE_ANALYSIS.findings)).toBe(true);
+  });
+
+  it("is false when only light problems are left", () => {
+    expect(hasSeriousFindings(SECURE_EXAMPLE_ANALYSIS.findings)).toBe(false);
+    expect(hasSeriousFindings([])).toBe(false);
   });
 });
