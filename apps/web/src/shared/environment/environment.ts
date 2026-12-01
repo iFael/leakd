@@ -6,6 +6,8 @@ const environmentSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   // Chave pública ("publishable"): feita para ir ao navegador; a trava fica no banco.
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_"),
+  // Chave do site do anti-robô (Cloudflare Turnstile): pública, vai ao navegador.
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
@@ -30,4 +32,5 @@ export const environment: Environment = parseEnvironment({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 });

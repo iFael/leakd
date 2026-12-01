@@ -49,4 +49,10 @@ describe("buildContentSecurityPolicy", () => {
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
   });
+
+  it("allows only the Cloudflare anti-robot frame inside the site", () => {
+    const policy = buildContentSecurityPolicy({ nonce: "abc123", isDevelopment: false });
+
+    expect(policy).toContain("frame-src https://challenges.cloudflare.com");
+  });
 });
