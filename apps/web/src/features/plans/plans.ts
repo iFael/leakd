@@ -12,19 +12,21 @@ export interface Plan {
 
 export const PRICE_TO_BE_DEFINED = "Valor em definição";
 
+const STARTER_PLAN: Plan = {
+  id: "starter",
+  name: "Inicial",
+  price: "R$ 0",
+  description: "Para conhecer o Leakd.",
+  features: [
+    "Uma análise completa por projeto",
+    "Nota e problemas em palavras simples",
+    "Instruções para corrigir",
+  ],
+  isHighlighted: false,
+};
+
 export const PLANS: readonly Plan[] = [
-  {
-    id: "starter",
-    name: "Inicial",
-    price: "R$ 0",
-    description: "Para conhecer o Leakd.",
-    features: [
-      "Uma análise completa por projeto",
-      "Nota e problemas em palavras simples",
-      "Instruções para corrigir",
-    ],
-    isHighlighted: false,
-  },
+  STARTER_PLAN,
   {
     id: "business",
     name: "Negócio",
@@ -59,4 +61,4 @@ export function isPriceDefined(plan: Plan): boolean {
 }
 
 /** Por enquanto todo mundo está no plano gratuito. */
-export const CURRENT_PLAN_ID: PlanId = "starter";
+export const CURRENT_PLAN: Plan = STARTER_PLAN;
