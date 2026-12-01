@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 
-import { SettingsScreen } from "@/features/settings/settings-screen";
+import { loadAccount } from "@/features/settings/load-account";
+import { SettingsScreen, SettingsUnavailable } from "@/features/settings/settings-screen";
 
 export const metadata: Metadata = { title: "Configurações" };
 
-export default function SettingsPage(): ReactElement {
-  return <SettingsScreen />;
+export default async function SettingsPage(): Promise<ReactElement> {
+  const account = await loadAccount();
+  if (!account.isSuccess) {
+    return <SettingsUnavailable />;
+  }
+  return (
+    <SettingsScreen account={{ name: account.value.displayName, email: account.value.email }} />
+  );
 }

@@ -2,24 +2,24 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { EXAMPLE_APPS } from "./example-apps";
-import { MyAppsScreen } from "./my-apps-screen";
+import { EXAMPLE_SUMMARIES } from "./example-summaries.test-helper";
+import { MyAppsScreen, MyAppsUnavailable } from "./my-apps-screen";
 
 afterEach(cleanup);
 
 describe("MyAppsScreen", () => {
   it("lists every app with its score and status", () => {
-    render(<MyAppsScreen apps={EXAMPLE_APPS} />);
+    render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);
 
-    expect(screen.getByText("4 apps · 1 precisa de atenção agora")).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByText("3 apps · 1 precisa de atenção agora")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("img", { name: "Nota 52 de 100" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "Ainda sem nota" })).toBeTruthy();
-    expect(screen.getByText("Não monitorado")).toBeTruthy();
+    expect(screen.getByText("nunca verificado")).toBeTruthy();
   });
 
   it("links to a new check and to the plans", () => {
-    render(<MyAppsScreen apps={EXAMPLE_APPS} />);
+    render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);
 
     expect(screen.getByText("Plano Inicial · Para conhecer o Leakd.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "+ Verificar novo app" }).getAttribute("href")).toBe(
@@ -28,15 +28,13 @@ describe("MyAppsScreen", () => {
     expect(screen.getByRole("link", { name: "Ver planos" }).getAttribute("href")).toBe("/planos");
   });
 
-  it("opens each example app in its own analysis", () => {
-    render(<MyAppsScreen apps={EXAMPLE_APPS} />);
+  it("opens the latest analysis, and only when there is one", () => {
+    render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);
 
-    expect(screen.getByRole("link", { name: /loja-da-ana/ }).getAttribute("href")).toBe(
-      "/analises/loja-da-ana",
+    expect(screen.getByRole("link", { name: /meuapp/ }).getAttribute("href")).toBe(
+      "/analises/analise-meuapp",
     );
-    expect(screen.getByRole("link", { name: /portfolio/ }).getAttribute("href")).toBe(
-      "/analises/fora-do-ar",
-    );
+    expect(screen.queryByRole("link", { name: /portfolio/ })).toBeNull();
   });
 
   it("invites the person to check the first app when there is none", () => {
@@ -48,5 +46,13 @@ describe("MyAppsScreen", () => {
     expect(
       screen.getByRole("link", { name: "Verificar meu primeiro app" }).getAttribute("href"),
     ).toBe("/");
+  });
+});
+
+describe("MyAppsUnavailable", () => {
+  it("warns that the apps could not be loaded", () => {
+    render(<MyAppsUnavailable />);
+
+    expect(screen.getByRole("alert").textContent).toContain("Não conseguimos carregar");
   });
 });
