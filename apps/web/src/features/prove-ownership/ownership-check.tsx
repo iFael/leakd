@@ -7,8 +7,6 @@ import type { ReactElement } from "react";
 import { useDemoDelay } from "@/shared/demo-delay/use-demo-delay";
 import { analysisPath } from "@/shared/routes/routes";
 
-import styles from "./prove-ownership-screen.module.css";
-
 /** Tempo da conferência na demonstração. Na Etapa 5 a conferência é de verdade. */
 export const OWNERSHIP_CHECK_DURATION_IN_MS = 1500;
 
@@ -26,12 +24,15 @@ export function OwnershipCheck(): ReactElement {
   const check = useDemoDelay(OWNERSHIP_CHECK_DURATION_IN_MS);
 
   return (
-    <div className={styles.check} aria-live="polite">
-      <span className={styles.muted}>{STATUS_TEXTS[check.state]}</span>
+    <div
+      className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
+      aria-live="polite"
+    >
+      <span className="text-small text-muted-foreground">{STATUS_TEXTS[check.state]}</span>
       {check.state === "done" ? (
-        <Link className={styles.primaryLink} href={analysisPath(EXAMPLE_ANALYSIS_ID)}>
-          Começar a verificação
-        </Link>
+        <Button asChild>
+          <Link href={analysisPath(EXAMPLE_ANALYSIS_ID)}>Começar a verificação</Link>
+        </Button>
       ) : (
         <Button disabled={check.state === "waiting"} onClick={check.start}>
           {check.state === "waiting" ? "Conferindo…" : "Já coloquei, conferir"}

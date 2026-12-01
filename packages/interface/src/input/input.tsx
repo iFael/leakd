@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactElement } from "react";
 import { cn } from "../utils/cn";
+import { FOCUS_RING } from "../utils/focus-ring";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
@@ -10,7 +11,8 @@ export function Input({ className, ...inputProps }: InputProps): ReactElement {
       className={cn(
         "rounded-md border border-border bg-surface-raised px-3 py-2",
         "font-[inherit] text-body text-foreground",
-        "focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
+        FOCUS_RING,
+        "focus-visible:border-primary",
         "aria-invalid:border-status-danger",
         className,
       )}

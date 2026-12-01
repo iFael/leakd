@@ -1,8 +1,6 @@
 import { Logo } from "@leakd/interface";
 import type { ReactElement, ReactNode } from "react";
 
-import styles from "./account-shell.module.css";
-
 interface AccountShellProps {
   readonly children: ReactNode;
 }
@@ -10,9 +8,9 @@ interface AccountShellProps {
 /** Moldura das telas de antes de entrar: só a logo, sem menu. */
 export function AccountShell({ children }: AccountShellProps): ReactElement {
   return (
-    <div className={styles.shell}>
+    <div className="flex min-h-screen flex-col items-center gap-12 px-6 py-16">
       <Logo />
-      <main className={styles.content}>{children}</main>
+      <main className="flex w-full justify-center">{children}</main>
     </div>
   );
 }

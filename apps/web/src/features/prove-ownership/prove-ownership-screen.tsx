@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { CopyButton } from "@/shared/copy-button/copy-button";
+import { BackLink } from "@/shared/back-link/back-link";
+import { CommandBox } from "@/shared/command-box/command-box";
 import { ROUTES } from "@/shared/routes/routes";
+import { SegmentedControl } from "@/shared/segmented-control/segmented-control";
 
 import { OwnershipCheck } from "./ownership-check";
 import { OWNERSHIP_METHODS } from "./ownership-methods";
-import type { OwnershipMethod } from "./ownership-methods";
-import styles from "./prove-ownership-screen.module.css";
+import type { OwnershipMethod, OwnershipMethodId } from "./ownership-methods";
 
 const [FIRST_METHOD] = OWNERSHIP_METHODS;
 
@@ -20,34 +20,25 @@ interface ProveOwnershipScreenProps {
 
 /** Provar que o app é seu antes de testá-lo por fora. */
 export function ProveOwnershipScreen({ appAddress }: ProveOwnershipScreenProps): ReactElement {
-  const [method, setMethod] = useState<OwnershipMethod | undefined>(FIRST_METHOD);
+  const [methodId, setMethodId] = useState<OwnershipMethodId | undefined>(FIRST_METHOD?.id);
+  const method = OWNERSHIP_METHODS.find((option) => option.id === methodId);
 
   return (
-    <section className={styles.screen}>
-      <Link className={styles.backLink} href={ROUTES.home}>
-        ← Voltar
-      </Link>
-      <p className={styles.muted}>{new URL(appAddress).host}</p>
-      <h1 className={styles.title}>Mostre que o app é seu</h1>
-      <p className={styles.lead}>
+    <section className="flex w-full max-w-[720px] flex-col gap-4">
+      <BackLink href={ROUTES.home} />
+      <p className="text-small text-muted-foreground">{new URL(appAddress).host}</p>
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Mostre que o app é seu</h1>
+      <p className="text-body-lg">
         A gente só testa apps de quem é dono. Escolha um dos jeitos abaixo. Leva um minuto e só
         precisa ser feito uma vez.
       </p>
-      <div className={styles.tabs} role="group" aria-label="Jeitos de provar">
-        {OWNERSHIP_METHODS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={styles.tab}
-            aria-pressed={option.id === method?.id}
-            onClick={() => {
-              setMethod(option);
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        className="mt-4"
+        label="Jeitos de provar"
+        options={OWNERSHIP_METHODS}
+        selectedId={methodId}
+        onSelect={setMethodId}
+      />
       {method && <MethodInstructions method={method} />}
       <OwnershipCheck />
     </section>
@@ -56,13 +47,10 @@ export function ProveOwnershipScreen({ appAddress }: ProveOwnershipScreenProps):
 
 function MethodInstructions({ method }: { readonly method: OwnershipMethod }): ReactElement {
   return (
-    <div className={styles.instructions}>
-      <p className={styles.instruction}>{method.instruction}</p>
-      <div className={styles.command}>
-        <code className={styles.commandText}>{method.textToCopy}</code>
-        <CopyButton text={method.textToCopy} description={method.label} />
-      </div>
-      <p className={styles.muted}>{method.tip}</p>
+    <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6">
+      <p className="leading-(--text-body-lg--line-height)">{method.instruction}</p>
+      <CommandBox className="bg-background" text={method.textToCopy} description={method.label} />
+      <p className="text-small text-muted-foreground">{method.tip}</p>
     </div>
   );
 }

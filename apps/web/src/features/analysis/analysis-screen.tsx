@@ -5,7 +5,6 @@ import type { ReactElement } from "react";
 
 import type { Analysis } from "./analysis";
 import { AnalysisResult } from "./analysis-result";
-import styles from "./analysis-screen.module.css";
 import { ScanningProgress } from "./scanning-progress";
 
 interface AnalysisScreenProps {
@@ -20,7 +19,7 @@ export function AnalysisScreen({ analysis }: AnalysisScreenProps): ReactElement 
   }, []);
 
   return (
-    <div className={styles.screen}>
+    <div className="flex w-full max-w-[820px] flex-col">
       {isScanning ? (
         <ScanningProgress onFinish={finishScanning} />
       ) : (

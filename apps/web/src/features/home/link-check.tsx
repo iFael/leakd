@@ -8,7 +8,8 @@ import type { ReactElement, SubmitEvent } from "react";
 import { normalizeAppAddress } from "@/shared/app-address/app-address";
 import { proveOwnershipPath } from "@/shared/routes/routes";
 
-import styles from "./home-screen.module.css";
+/** Desce o botão até a altura do campo: a linha do rótulo (18px) mais o espaço abaixo dele (8px). */
+const ALIGN_WITH_INPUT = "mt-6.5";
 
 const INVALID_ADDRESS_MESSAGE = "Digite o endereço do seu app, como meuapp.com.br.";
 
@@ -30,8 +31,8 @@ export function LinkCheck(): ReactElement {
   }
 
   return (
-    <form className={styles.linkForm} onSubmit={handleSubmit} noValidate>
-      <div className={styles.linkRow}>
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+      <div className="flex items-start gap-3 [&>:first-child]:flex-1">
         <TextField
           label="Endereço do seu app"
           name="address"
@@ -44,9 +45,11 @@ export function LinkCheck(): ReactElement {
           }}
           {...(isInvalid && { errorMessage: INVALID_ADDRESS_MESSAGE })}
         />
-        <Button type="submit">Verificar</Button>
+        <Button type="submit" className={ALIGN_WITH_INPUT}>
+          Verificar
+        </Button>
       </div>
-      <p className={styles.hint}>
+      <p className="text-small text-muted-foreground">
         Testamos por fora, do jeito que um invasor veria. Antes, pedimos uma prova rápida de que o
         app é seu.
       </p>

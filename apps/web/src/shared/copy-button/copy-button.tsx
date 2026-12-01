@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { FOCUS_RING, cn } from "@leakd/interface";
 import type { ReactElement } from "react";
-
-import styles from "./copy-button.module.css";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -35,7 +34,10 @@ export function CopyButton({ text, description }: CopyButtonProps): ReactElement
   return (
     <button
       type="button"
-      className={styles.button}
+      className={cn(
+        "shrink-0 cursor-pointer rounded-sm px-2 py-1 text-small font-semibold text-primary",
+        FOCUS_RING,
+      )}
       aria-label={`${LABELS[state]}: ${description}`}
       onClick={() => void copy()}
     >
