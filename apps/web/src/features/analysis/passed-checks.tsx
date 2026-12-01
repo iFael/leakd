@@ -1,9 +1,8 @@
 "use client";
 
+import { Button } from "@leakd/interface";
 import { useState } from "react";
 import type { ReactElement } from "react";
-
-import styles from "./analysis-screen.module.css";
 
 interface PassedChecksProps {
   readonly checks: readonly string[];
@@ -14,10 +13,10 @@ export function PassedChecks({ checks }: PassedChecksProps): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className={styles.passedChecks}>
-      <button
-        type="button"
-        className={styles.textButton}
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="link"
+        className="self-start text-body font-normal"
         aria-expanded={isOpen}
         onClick={() => {
           setIsOpen(!isOpen);
@@ -26,9 +25,9 @@ export function PassedChecks({ checks }: PassedChecksProps): ReactElement {
         {isOpen
           ? "Esconder o que está certo"
           : `Ver o que já está certo (${String(checks.length)})`}
-      </button>
+      </Button>
       {isOpen && (
-        <ul className={styles.passedList}>
+        <ul className="list-disc pl-6 text-muted-foreground">
           {checks.map((check) => (
             <li key={check}>{check}</li>
           ))}

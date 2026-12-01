@@ -1,8 +1,6 @@
 import { Button, TextField } from "@leakd/interface";
 import type { ReactElement, SubmitEvent } from "react";
 
-import styles from "./sign-in-screen.module.css";
-
 interface EmailFormProps {
   readonly isSignUp: boolean;
   readonly submitLabel: string;
@@ -12,7 +10,7 @@ interface EmailFormProps {
 /** Entrar ou criar conta com e-mail e senha. */
 export function EmailForm({ isSignUp, submitLabel, onSubmit }: EmailFormProps): ReactElement {
   return (
-    <form className={styles.form} onSubmit={onSubmit}>
+    <form className="flex flex-col gap-3" onSubmit={onSubmit}>
       {isSignUp && <TextField label="Seu nome" name="name" autoComplete="name" required />}
       <TextField
         label="E-mail"

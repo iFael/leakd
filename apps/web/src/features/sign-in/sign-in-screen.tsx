@@ -6,9 +6,14 @@ import { useState } from "react";
 import type { ReactElement, SubmitEvent } from "react";
 
 import { EmailForm } from "./email-form";
-import styles from "./sign-in-screen.module.css";
 import { SIGN_IN_MODES, otherMode } from "./sign-in-modes";
 import type { SignInMode } from "./sign-in-modes";
+
+/** Linha fina dos dois lados do texto "ou com e-mail". */
+const DIVIDER_CLASSES = [
+  "flex items-center gap-3 text-small text-muted-foreground",
+  "before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border",
+].join(" ");
 
 /** Entrar ou criar conta. Nada é enviado ainda: o login de verdade chega na Etapa 3. */
 export function SignInScreen(): ReactElement {
@@ -26,29 +31,28 @@ export function SignInScreen(): ReactElement {
   }
 
   return (
-    <section className={styles.screen}>
-      <h1 className={styles.title}>{texts.title}</h1>
-      <p className={styles.subtitle}>{texts.subtitle}</p>
+    <section className="flex w-full max-w-[400px] flex-col gap-4">
+      <h1 className="text-center text-h1 font-extrabold tracking-[-0.02em]">{texts.title}</h1>
+      <p className="text-center text-muted-foreground">{texts.subtitle}</p>
       <ProviderButtons onContinue={continueToApp} />
-      <p className={styles.divider}>ou com e-mail</p>
+      <p className={DIVIDER_CLASSES}>ou com e-mail</p>
       <EmailForm
         isSignUp={mode === "signUp"}
         submitLabel={texts.submitLabel}
         onSubmit={handleSubmit}
       />
-      <p className={styles.switch}>
+      <p className="text-center text-muted-foreground">
         {texts.switchQuestion}{" "}
-        <button
-          type="button"
-          className={styles.textButton}
+        <Button
+          variant="link"
           onClick={() => {
             setMode(otherMode(mode));
           }}
         >
           {texts.switchLabel}
-        </button>
+        </Button>
       </p>
-      <p className={styles.terms}>
+      <p className="text-center text-small text-muted-foreground">
         Ao continuar, você concorda com os Termos de uso e a Política de privacidade.
       </p>
     </section>
@@ -57,7 +61,7 @@ export function SignInScreen(): ReactElement {
 
 function ProviderButtons({ onContinue }: { readonly onContinue: () => void }): ReactElement {
   return (
-    <div className={styles.providers}>
+    <div className="flex flex-col gap-3">
       <Button variant="secondary" onClick={onContinue}>
         Continuar com Google
       </Button>

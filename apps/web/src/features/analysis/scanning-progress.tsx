@@ -1,9 +1,8 @@
 "use client";
 
+import { Progress } from "@leakd/interface";
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-
-import styles from "./analysis-screen.module.css";
 
 export const SCANNING_STEPS = [
   "Abrindo o app como um visitante qualquer",
@@ -16,6 +15,13 @@ export const SCANNING_STEPS = [
 
 /** Tempo de cada passo na demonstração. Na Etapa 4 o andamento vem do motor de verdade. */
 export const STEP_DURATION_IN_MS = 900;
+
+/** A bolinha de cada passo muda de cor: cinza esperando, azul rodando, verde pronto. */
+const STEP_CLASSES = [
+  "flex items-center gap-3 before:size-3 before:rounded-full before:bg-status-idle",
+  "data-[state=waiting]:text-muted-foreground",
+  "data-[state=running]:before:bg-status-scanning data-[state=done]:before:bg-status-secure",
+].join(" ");
 
 interface ScanningProgressProps {
   readonly onFinish: () => void;
@@ -40,17 +46,20 @@ export function ScanningProgress({ onFinish }: ScanningProgressProps): ReactElem
   }, [completedSteps, isFinished, onFinish]);
 
   return (
-    <section className={styles.scanning} aria-live="polite">
-      <h1 className={styles.title}>Verificando seu app…</h1>
-      <p className={styles.lead}>
+    <section className="flex flex-col gap-6" aria-live="polite">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Verificando seu app…</h1>
+      <p className="text-body-lg text-muted-foreground">
         Isso leva alguns minutos. Nada é alterado no seu app durante o teste.
       </p>
-      <progress className={styles.progress} max={SCANNING_STEPS.length} value={completedSteps}>
-        {completedSteps} de {SCANNING_STEPS.length} passos
-      </progress>
-      <ol className={styles.steps}>
+      <Progress
+        label="Andamento da análise"
+        max={SCANNING_STEPS.length}
+        value={completedSteps}
+        valueText={`${String(completedSteps)} de ${String(SCANNING_STEPS.length)} passos`}
+      />
+      <ol className="flex flex-col gap-3">
         {SCANNING_STEPS.map((step, index) => (
-          <li key={step} data-state={stepState(index, completedSteps)}>
+          <li key={step} className={STEP_CLASSES} data-state={stepState(index, completedSteps)}>
             {step}
           </li>
         ))}
