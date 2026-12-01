@@ -31,7 +31,7 @@ A etapa é dividida em fases. Antes de cada fase, o que vai ser feito é explica
 
 | #   | Entrega                    | Pronto quando                                                |
 | --- | -------------------------- | ------------------------------------------------------------ |
-| 6   | Entrar por e-mail          | A pessoa recebe um código no e-mail e entra, sem senha       |
+| 6   | Entrar por e-mail          | A pessoa recebe um botão no e-mail e entra, sem senha        |
 | 7   | Entrar com Google e GitHub | Os dois funcionam e criam a conta na primeira vez            |
 | 8   | Telas protegidas           | Quem não entrou vai para `/entrar`; "Sair da conta" funciona |
 

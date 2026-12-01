@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { buildContentSecurityPolicy } from "@/shared/security/security-headers";
+import { isPublicPath, signInRedirectPath } from "@/shared/session/public-paths";
+import { refreshSession } from "@/shared/session/refresh-session";
 
 const CONTENT_SECURITY_POLICY_HEADER = "Content-Security-Policy";
 
-/** Gera um nonce novo por resposta, para que só os scripts do próprio Leakd rodem. */
-export function proxy(request: NextRequest): NextResponse {
+/**
+ * Roda antes de toda tela: renova a sessão, manda para /entrar quem não entrou
+ * e gera um nonce novo por resposta, para que só os scripts do Leakd rodem.
+ */
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const contentSecurityPolicy = buildContentSecurityPolicy({
     nonce,
@@ -18,8 +23,26 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set(CONTENT_SECURITY_POLICY_HEADER, contentSecurityPolicy);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set(CONTENT_SECURITY_POLICY_HEADER, contentSecurityPolicy);
-  return response;
+  const { isSignedIn } = await refreshSession(request, response);
+
+  const pathname = request.nextUrl.pathname;
+  const finalResponse =
+    isSignedIn || isPublicPath(pathname) ? response : redirectToSignIn(request, response, pathname);
+  finalResponse.headers.set(CONTENT_SECURITY_POLICY_HEADER, contentSecurityPolicy);
+  return finalResponse;
+}
+
+/** Redireciona levando junto os cookies renovados, para a sessão não se perder. */
+function redirectToSignIn(
+  request: NextRequest,
+  sessionResponse: NextResponse,
+  pathname: string,
+): NextResponse {
+  const redirect = NextResponse.redirect(new URL(signInRedirectPath(pathname), request.url));
+  for (const cookie of sessionResponse.cookies.getAll()) {
+    redirect.cookies.set(cookie);
+  }
+  return redirect;
 }
 
 export const config = {
