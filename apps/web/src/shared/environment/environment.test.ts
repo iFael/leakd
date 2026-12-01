@@ -6,6 +6,7 @@ const VALID_SOURCE = {
   NEXT_PUBLIC_SITE_URL: "https://leakd.com.br",
   NEXT_PUBLIC_SUPABASE_URL: "https://projeto.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_exemplo",
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
 };
 
 describe("parseEnvironment", () => {

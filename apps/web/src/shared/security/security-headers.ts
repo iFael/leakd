@@ -4,6 +4,7 @@
  */
 
 const TWO_YEARS_IN_SECONDS = 63_072_000;
+const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 export interface Header {
   readonly key: string;
@@ -45,6 +46,8 @@ export function buildContentSecurityPolicy({
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
+    // O anti-robô da Cloudflare (Turnstile) roda num quadro próprio na tela de entrar.
+    `frame-src ${TURNSTILE_ORIGIN}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

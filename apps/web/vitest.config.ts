@@ -11,6 +11,7 @@ const TEST_ENVIRONMENT = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_testes",
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
 };
 
 export default mergeConfig(createTestConfig({ coverageInclude: COVERAGE_INCLUDE }), {

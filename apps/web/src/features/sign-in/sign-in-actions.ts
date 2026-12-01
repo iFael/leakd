@@ -8,7 +8,7 @@ import { afterSignInPath } from "@/shared/session/after-sign-in-path";
 import { siteOrigin } from "@/shared/session/site-origin";
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 
-import { describeSendError, readEmail, SIGN_IN_ERRORS } from "./sign-in-state";
+import { describeSendError, readCaptcha, readEmail, SIGN_IN_ERRORS } from "./sign-in-state";
 import type { SignInState } from "./sign-in-state";
 
 export type SignInProvider = "github" | "google";
@@ -39,9 +39,13 @@ export async function sendSignInLink(
     return { step: "askEmail", errorMessage: SIGN_IN_ERRORS.invalidEmail };
   }
   const supabase = await createSupabaseServerClient();
+  const captchaToken = readCaptcha(formData);
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: callbackUrl(readRequestedPath(formData)) },
+    options: {
+      emailRedirectTo: callbackUrl(readRequestedPath(formData)),
+      ...(captchaToken === undefined ? {} : { captchaToken }),
+    },
   });
   if (error !== null) {
     return { step: "askEmail", errorMessage: describeSendError(error.code), email };
