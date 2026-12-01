@@ -17,8 +17,16 @@ const ANALYSIS_ROW: AnalysisRow = {
 describe("toAccount and toMonitoredApp", () => {
   it("translate the database names into the contract", () => {
     expect(
-      toAccount({ id: "pessoa-1", display_name: "Ana", has_seen_welcome: true, created_at: "" }),
-    ).toEqual({ id: "pessoa-1", displayName: "Ana", hasSeenWelcome: true });
+      toAccount(
+        { id: "pessoa-1", display_name: "Ana", has_seen_welcome: true, created_at: "" },
+        "ana@exemplo.com",
+      ),
+    ).toEqual({
+      id: "pessoa-1",
+      displayName: "Ana",
+      email: "ana@exemplo.com",
+      hasSeenWelcome: true,
+    });
 
     expect(
       toMonitoredApp({

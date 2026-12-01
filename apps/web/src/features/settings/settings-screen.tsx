@@ -1,4 +1,4 @@
-import { Button, Card, TextField } from "@leakd/interface";
+import { Button, Card } from "@leakd/interface";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
@@ -6,26 +6,20 @@ import { CURRENT_PLAN } from "@/features/plans/plans";
 import { signOut } from "@/features/session/sign-out-action";
 import { ROUTES } from "@/shared/routes/routes";
 
+import { AccountSettings } from "./account-settings";
 import { AlertSettings } from "./alert-settings";
 import { ConnectionSettings } from "./connection-settings";
-import { EXAMPLE_ACCOUNT } from "./example-settings";
+
+interface SettingsScreenProps {
+  readonly account: { readonly name: string; readonly email: string };
+}
 
 /** Configurações: conta, avisos, plataformas conectadas, plano e saída. */
-export function SettingsScreen(): ReactElement {
+export function SettingsScreen({ account }: SettingsScreenProps): ReactElement {
   return (
     <div className="flex w-full max-w-[640px] flex-col gap-6">
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Configurações</h1>
-      <Card title="Conta">
-        <div className="flex flex-col gap-4">
-          <TextField label="Nome" defaultValue={EXAMPLE_ACCOUNT.name} autoComplete="name" />
-          <TextField
-            label="E-mail"
-            type="email"
-            defaultValue={EXAMPLE_ACCOUNT.email}
-            autoComplete="email"
-          />
-        </div>
-      </Card>
+      <AccountSettings name={account.name} email={account.email} />
       <AlertSettings />
       <ConnectionSettings />
       <PlanSummary />
@@ -61,6 +55,23 @@ function AccountActions(): ReactElement {
       <Button variant="link" className="text-status-danger" disabled>
         Excluir conta e dados (em breve)
       </Button>
+    </div>
+  );
+}
+
+/** O banco não respondeu: avisa em vez de mostrar campos vazios. */
+export function SettingsUnavailable(): ReactElement {
+  return (
+    <div className="flex w-full max-w-[640px] flex-col gap-3">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Configurações</h1>
+      <p role="alert" className="text-muted-foreground">
+        Não conseguimos carregar a sua conta agora. Atualize a página daqui a pouco.
+      </p>
+      <form action={signOut}>
+        <Button type="submit" variant="secondary">
+          Sair da conta
+        </Button>
+      </form>
     </div>
   );
 }

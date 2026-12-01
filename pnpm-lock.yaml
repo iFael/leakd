@@ -29,6 +29,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@leakd/dados':
+        specifier: workspace:*
+        version: link:../../packages/dados
       '@leakd/interface':
         specifier: workspace:*
         version: link:../../packages/interface
@@ -145,6 +148,9 @@ importers:
       '@leakd/motor':
         specifier: workspace:*
         version: link:../motor
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0
     devDependencies:
       '@leakd/config':
         specifier: workspace:*

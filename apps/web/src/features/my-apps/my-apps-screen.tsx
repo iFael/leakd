@@ -5,11 +5,11 @@ import type { ReactElement } from "react";
 import { CURRENT_PLAN } from "@/features/plans/plans";
 import { ROUTES, analysisPath } from "@/shared/routes/routes";
 
-import { summarizeApps } from "./example-apps";
-import type { MonitoredApp } from "./example-apps";
+import { summarizeApps } from "./app-summary";
+import type { AppSummary } from "./app-summary";
 
 interface MyAppsScreenProps {
-  readonly apps: readonly MonitoredApp[];
+  readonly apps: readonly AppSummary[];
 }
 
 /** Meus apps: todos os apps vigiados, com a nota e o estado de cada um. */
@@ -40,11 +40,8 @@ export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
   );
 }
 
-const APP_ROW_CLASSES = cn(
-  "grid grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] items-center gap-4 px-6 py-4",
-  "hover:bg-surface",
-  FOCUS_RING,
-);
+const APP_ROW_CLASSES =
+  "grid grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] items-center gap-4 px-6 py-4";
 
 function AppList({ apps }: MyAppsScreenProps): ReactElement {
   return (
@@ -73,9 +70,10 @@ function EmptyApps(): ReactElement {
   );
 }
 
-function AppRow({ app }: { readonly app: MonitoredApp }): ReactElement {
-  return (
-    <Link className={APP_ROW_CLASSES} href={analysisPath(app.analysisId)}>
+/** Com análise, a linha abre o resultado; sem análise ainda, só mostra o app. */
+function AppRow({ app }: { readonly app: AppSummary }): ReactElement {
+  const content = (
+    <>
       <span className="flex min-w-0 flex-col gap-1">
         <strong>{app.name}</strong>
         <span className="text-small text-muted-foreground">{app.source}</span>
@@ -83,7 +81,30 @@ function AppRow({ app }: { readonly app: MonitoredApp }): ReactElement {
       <Score value={app.score} size="medium" />
       <StatusIndicator status={app.status} />
       <span className="text-small text-muted-foreground">{app.lastCheck}</span>
+    </>
+  );
+  if (app.analysisId === null) {
+    return <div className={APP_ROW_CLASSES}>{content}</div>;
+  }
+  return (
+    <Link
+      className={cn(APP_ROW_CLASSES, "hover:bg-surface", FOCUS_RING)}
+      href={analysisPath(app.analysisId)}
+    >
+      {content}
       <span aria-hidden="true">→</span>
     </Link>
+  );
+}
+
+/** O banco não respondeu: avisa sem mostrar uma lista vazia que engana. */
+export function MyAppsUnavailable(): ReactElement {
+  return (
+    <div className="flex w-full max-w-[960px] flex-col gap-3">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Meus apps</h1>
+      <p role="alert" className="text-muted-foreground">
+        Não conseguimos carregar os seus apps agora. Atualize a página daqui a pouco.
+      </p>
+    </div>
   );
 }
