@@ -1,4 +1,3 @@
-import "@leakd/interface/tokens.css";
 import "./global.css";
 
 import type { Metadata } from "next";
