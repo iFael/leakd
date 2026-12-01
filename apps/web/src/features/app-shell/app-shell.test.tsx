@@ -17,6 +17,14 @@ describe("AppShell", () => {
     expect(screen.getByRole("main").textContent).toBe("Conteúdo da tela");
   });
 
+  it("lets keyboard users skip the menu", () => {
+    render(<AppShell>Tela</AppShell>);
+
+    const skipLink = screen.getByRole("link", { name: "Pular para o conteúdo" });
+
+    expect(skipLink.getAttribute("href")).toBe(`#${screen.getByRole("main").id}`);
+  });
+
   it("links the logo back to the home screen", () => {
     render(<AppShell>Tela</AppShell>);
 
