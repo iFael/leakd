@@ -11,7 +11,8 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@leakd/motor": "workspace:*"
+    "@leakd/motor": "workspace:*",
+    "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
     "@leakd/config": "workspace:*",

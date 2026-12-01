@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import { APP_ERRORS, createAppStore } from "./app-store";
+import { createFakeClient } from "./fake-client.test-helper";
+
+const APP_ROW = {
+  id: "app-1",
+  owner_id: "pessoa-1",
+  name: "Loja da Ana",
+  address: "https://loja-da-ana.com.br",
+  is_monitored: false,
+  created_at: "2026-12-01T12:00:00Z",
+};
+
+const APP = {
+  id: "app-1",
+  name: "Loja da Ana",
+  address: "https://loja-da-ana.com.br",
+  isMonitored: false,
+  createdAt: new Date("2026-12-01T12:00:00Z"),
+};
+
+describe("createAppStore: listing and adding", () => {
+  it("lists the apps from the newest to the oldest", async () => {
+    const { client, calls } = createFakeClient({ answer: { data: [APP_ROW], error: null } });
+
+    expect(await createAppStore(client).listApps()).toEqual({ isSuccess: true, value: [APP] });
+    expect(calls[0]?.steps).toContainEqual(["order", "created_at", { ascending: false }]);
+  });
+
+  it("tells when the list cannot be read", async () => {
+    const { client } = createFakeClient({ answer: { data: null, error: new Error() } });
+
+    expect(await createAppStore(client).listApps()).toEqual({
+      isSuccess: false,
+      reason: APP_ERRORS.unavailable,
+    });
+  });
+
+  it("adds an app with only its name and address", async () => {
+    const { client, calls } = createFakeClient({ answer: { data: APP_ROW, error: null } });
+
+    const result = await createAppStore(client).addApp({
+      name: "Loja da Ana",
+      address: "https://loja-da-ana.com.br",
+    });
+
+    expect(result).toEqual({ isSuccess: true, value: APP });
+    expect(calls[0]?.steps).toContainEqual([
+      "insert",
+      { name: "Loja da Ana", address: "https://loja-da-ana.com.br" },
+    ]);
+  });
+});
+
+describe("createAppStore: changing and removing", () => {
+  it("turns the monitoring on for one app", async () => {
+    const { client, calls } = createFakeClient({
+      answer: { data: { ...APP_ROW, is_monitored: true }, error: null },
+    });
+
+    const result = await createAppStore(client).setMonitoring("app-1", true);
+
+    expect(result.isSuccess && result.value.isMonitored).toBe(true);
+    expect(calls[0]?.steps).toContainEqual(["eq", "id", "app-1"]);
+  });
+
+  it("tells when the app is not the person's or the database fails", async () => {
+    const missing = createFakeClient();
+    const broken = createFakeClient({ answer: { data: null, error: new Error() } });
+
+    expect(await createAppStore(missing.client).setMonitoring("app-2", true)).toEqual({
+      isSuccess: false,
+      reason: APP_ERRORS.notFound,
+    });
+    expect(await createAppStore(broken.client).setMonitoring("app-2", true)).toEqual({
+      isSuccess: false,
+      reason: APP_ERRORS.unavailable,
+    });
+  });
+
+  it("removes an app", async () => {
+    const { client, calls } = createFakeClient();
+    const broken = createFakeClient({ answer: { data: null, error: new Error() } });
+
+    expect(await createAppStore(client).removeApp("app-1")).toEqual({
+      isSuccess: true,
+      value: null,
+    });
+    expect(calls[0]?.steps).toEqual([["delete"], ["eq", "id", "app-1"]]);
+    expect((await createAppStore(broken.client).removeApp("app-1")).isSuccess).toBe(false);
+  });
+});

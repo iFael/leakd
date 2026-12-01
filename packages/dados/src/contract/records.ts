@@ -2,6 +2,8 @@
 export interface Account {
   readonly id: string;
   readonly displayName: string;
+  /** O e-mail do login. Muda só pelo login, nunca por aqui. */
+  readonly email: string;
   readonly hasSeenWelcome: boolean;
 }
 

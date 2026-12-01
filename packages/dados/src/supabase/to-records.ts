@@ -5,8 +5,13 @@ import type { Account, AnalysisStatus, MonitoredApp, StoredAnalysis } from "../c
 import type { AnalysisRow, AppRow, ProfileRow } from "./rows";
 
 /** Traduz as linhas do banco (nomes do Supabase) para os registros do contrato. */
-export function toAccount(row: ProfileRow): Account {
-  return { id: row.id, displayName: row.display_name, hasSeenWelcome: row.has_seen_welcome };
+export function toAccount(row: ProfileRow, email: string): Account {
+  return {
+    id: row.id,
+    displayName: row.display_name,
+    email,
+    hasSeenWelcome: row.has_seen_welcome,
+  };
 }
 
 export function toMonitoredApp(row: AppRow): MonitoredApp {
