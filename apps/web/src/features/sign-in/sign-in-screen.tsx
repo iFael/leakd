@@ -4,6 +4,7 @@ import { Button, TextField } from "@leakd/interface";
 import { useActionState, useState } from "react";
 import type { ReactElement } from "react";
 
+import { CaptchaField } from "./captcha-field";
 import { CheckEmail } from "./check-email";
 import { ProviderButtons } from "./provider-buttons";
 import { RequestedPathField } from "./requested-path-field";
@@ -57,6 +58,7 @@ function SignInFlow({ requestedPath, onRestart }: SignInFlowProps): ReactElement
         isPending={isPending}
         errorMessage={state.errorMessage}
         typedEmail={state.email}
+        resetSignal={state}
         requestedPath={requestedPath}
       />
       <p className={DIVIDER_CLASSES}>ou</p>
@@ -71,6 +73,8 @@ interface EmailStepProps extends SignInScreenProps {
   readonly errorMessage: string | undefined;
   /** O e-mail já digitado, para não sumir do campo quando aparece um erro. */
   readonly typedEmail: string | undefined;
+  /** Muda a cada envio, para o anti-robô gerar uma resposta nova. */
+  readonly resetSignal: unknown;
 }
 
 /** O campo de e-mail e o botão Continuar. */
@@ -79,6 +83,7 @@ function EmailStep({
   isPending,
   errorMessage,
   typedEmail,
+  resetSignal,
   requestedPath,
 }: EmailStepProps): ReactElement {
   return (
@@ -94,6 +99,7 @@ function EmailStep({
         errorMessage={errorMessage}
         required
       />
+      <CaptchaField resetSignal={resetSignal} />
       <Button type="submit" disabled={isPending}>
         {isPending ? "Enviando..." : "Continuar"}
       </Button>
