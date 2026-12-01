@@ -11,10 +11,21 @@ describe("afterSignInPath", () => {
     expect(afterSignInPath(path)).toBe("/meus-apps");
   });
 
-  it.each(["https://golpe.com", "//golpe.com", "/\\golpe.com", "golpe"])(
-    "never leaves the Leakd (%s)",
-    (path) => {
-      expect(afterSignInPath(path)).toBe("/meus-apps");
-    },
-  );
+  it.each([
+    "https://golpe.com",
+    "//golpe.com",
+    "/\\golpe.com",
+    "golpe",
+    "/\t/golpe.com",
+    "/\n/golpe.com",
+    "/\r/golpe.com",
+  ])("never leaves the Leakd (%s)", (path) => {
+    expect(afterSignInPath(path)).toBe("/meus-apps");
+  });
+});
+
+describe("afterSignInPath keeping the details", () => {
+  it("keeps the search and the anchor of the screen", () => {
+    expect(afterSignInPath("/apps/1?aba=falhas#topo")).toBe("/apps/1?aba=falhas#topo");
+  });
 });
