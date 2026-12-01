@@ -21,6 +21,7 @@ describe("MyAppsScreen", () => {
   it("links to a new check and to the plans", () => {
     render(<MyAppsScreen apps={EXAMPLE_APPS} />);
 
+    expect(screen.getByText("Plano Inicial · Para conhecer o Leakd.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "+ Verificar novo app" }).getAttribute("href")).toBe(
       "/",
     );
