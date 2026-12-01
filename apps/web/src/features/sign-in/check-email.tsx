@@ -4,6 +4,7 @@ import { Button } from "@leakd/interface";
 import { useActionState } from "react";
 import type { ReactElement } from "react";
 
+import { CaptchaField } from "./captcha-field";
 import { sendSignInLink } from "./sign-in-actions";
 import { RequestedPathField } from "./requested-path-field";
 import type { SignInState } from "./sign-in-state";
@@ -34,6 +35,7 @@ export function CheckEmail({
       <form action={resendAction} className="flex w-full flex-col gap-2">
         <input type="hidden" name="email" value={email} />
         <RequestedPathField requestedPath={requestedPath} />
+        <CaptchaField resetSignal={state} />
         <Button type="submit" variant="secondary" disabled={isPending}>
           {isPending ? "Enviando..." : "Reenviar e-mail"}
         </Button>
