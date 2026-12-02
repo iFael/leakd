@@ -186,5 +186,5 @@ E ao fim de cada etapa, uma **revisão completa** de tudo o que a etapa entregou
 ## 12. Documentação
 
 - Cada pacote tem um README curto: para que serve, como usar e como testar.
-- Decisões técnicas importantes ficam registradas em `docs/decisoes/`, uma por arquivo: o que foi decidido, por quê e quais alternativas foram descartadas.
+- Decisões técnicas importantes ficam registradas na pasta local `planos/decisoes/` (fora do repositório), uma por arquivo: o que foi decidido, por quê e quais alternativas foram descartadas.
 - Mudou o comportamento, atualiza a documentação no mesmo PR.
