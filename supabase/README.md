@@ -19,6 +19,8 @@ Todas as tabelas têm Row Level Security: cada pessoa só enxerga e muda o que �
 
 Quem não entrou não acessa nenhuma tabela. Apagar o login apaga a conta, os apps e as análises da pessoa.
 
+Para excluir a conta (LGPD), quem entrou chama a função `delete_own_account()`. Ela só apaga o login de quem chamou, lido do próprio login, e nunca de outra pessoa.
+
 ## Como testar
 
 ```bash

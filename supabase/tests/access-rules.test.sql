@@ -140,6 +140,24 @@ exception when foreign_key_violation then
 end;
 $$;
 
+-- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
+select tests.assert_denied(null, 'select public.delete_own_account()',
+  'quem não entrou não exclui conta nenhuma');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local role authenticated;
+select public.delete_own_account();
+reset role;
+select tests.assert(
+  (select count(*) from auth.users where id = '00000000-0000-0000-0000-00000000000b') = 0
+  and (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000b') = 0
+  and (select count(*) from public.analyses where owner_id = '00000000-0000-0000-0000-00000000000b') = 0
+  and (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 0,
+  'Bruno exclui a própria conta, com apps e análises');
+select tests.assert(
+  (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 1
+  and (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000a') = 2,
+  'excluir a conta do Bruno não toca na conta da Ana');
+
 -- Apagar o login apaga tudo da pessoa (LGPD).
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select tests.assert(
