@@ -38,7 +38,7 @@ Regra exata, conferida automaticamente: `^(feat|fix|refactor|docs|test|chore)/[a
 - **PR sem descrição.** O campo de descrição fica vazio; o nome da branch já diz o que foi feito.
 - O PR só entra depois de:
   - passar em todas as verificações automáticas (nome da branch, destino do PR, busca de segredos e, quando existirem, testes e lint);
-  - ser liberado pelo dono do projeto;
+  - estar dentro de uma fase cujo plano o dono do projeto aprovou (PRs que mudam o banco de produção, em `supabase/migrations`, esperam a liberação dele, PR a PR);
   - ter todas as conversas resolvidas.
 - **No merge, a mensagem do commit é só o nome da branch** e a descrição estendida fica vazia. O GitHub já preenche assim.
 - PRs pequenos e com um assunto só. Fica mais fácil revisar.
