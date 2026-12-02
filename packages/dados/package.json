@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./motor": "./src/motor-access/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -12,7 +13,8 @@
   },
   "dependencies": {
     "@leakd/motor": "workspace:*",
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "postgres": "4.1.1"
   },
   "devDependencies": {
     "@leakd/config": "workspace:*",

@@ -40,6 +40,11 @@ async function listApps(client: LeakdClient): Promise<Result<readonly MonitoredA
   return { isSuccess: true, value: data.map(toMonitoredApp) };
 }
 
+async function getApp(client: LeakdClient, appId: string): Promise<Result<MonitoredApp>> {
+  const answer = await client.from("apps").select(APP_COLUMNS).eq("id", appId).maybeSingle();
+  return toAppResult(answer);
+}
+
 async function addApp(client: LeakdClient, app: NewApp): Promise<Result<MonitoredApp>> {
   const answer = await client
     .from("apps")
@@ -75,6 +80,7 @@ async function removeApp(client: LeakdClient, appId: string): Promise<Result<nul
 export function createAppStore(client: LeakdClient): AppStore {
   return {
     listApps: () => listApps(client),
+    getApp: (appId) => getApp(client, appId),
     addApp: (app) => addApp(client, app),
     setMonitoring: (appId, isMonitored) => setMonitoring(client, appId, isMonitored),
     removeApp: (appId) => removeApp(client, appId),

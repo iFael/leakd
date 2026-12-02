@@ -82,3 +82,9 @@ export {
 } from "./ownership/ownership-proof";
 export type { OwnershipCheck, OwnershipCheckResult } from "./ownership/verify-ownership";
 export { OWNERSHIP_CHECK_RESULTS, verifyOwnership } from "./ownership/verify-ownership";
+export type {
+  AnalysisOwnershipCheck,
+  AnalysisPermission,
+  StoredOwnership,
+} from "./ownership/confirm-before-analysis";
+export { ANALYSIS_PERMISSIONS, confirmBeforeAnalysis } from "./ownership/confirm-before-analysis";

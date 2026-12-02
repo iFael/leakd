@@ -1,4 +1,4 @@
-import type { Result } from "@leakd/motor";
+import type { OwnershipMethod, Result } from "@leakd/motor";
 
 import type { Account, MonitoredApp, StoredAnalysis } from "./records";
 
@@ -22,6 +22,8 @@ export interface NewApp {
 
 export interface AppStore {
   listApps(): Promise<Result<readonly MonitoredApp[]>>;
+  /** Um app da pessoa. O de outra pessoa aparece como não encontrado. */
+  getApp(appId: string): Promise<Result<MonitoredApp>>;
   addApp(app: NewApp): Promise<Result<MonitoredApp>>;
   setMonitoring(appId: string, isMonitored: boolean): Promise<Result<MonitoredApp>>;
   removeApp(appId: string): Promise<Result<null>>;
@@ -32,4 +34,14 @@ export interface AnalysisStore {
   listAnalyses(appId: string): Promise<Result<readonly StoredAnalysis[]>>;
   /** A análise mais nova de um app, ou null se ele ainda não foi verificado. */
   getLatestAnalysis(appId: string): Promise<Result<StoredAnalysis | null>>;
+}
+
+/**
+ * A prova de que o app é da pessoa. Só o motor grava, com um acesso próprio ao
+ * banco: a pessoa lê a própria prova, mas não consegue criá-la sem ter feito.
+ */
+export interface OwnershipRegistry {
+  recordProof(appId: string, method: OwnershipMethod): Promise<Result<null>>;
+  /** O código sumiu do site ou do domínio: a prova deixa de valer. */
+  clearProof(appId: string): Promise<Result<null>>;
 }

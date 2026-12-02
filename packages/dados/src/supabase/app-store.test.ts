@@ -95,3 +95,21 @@ describe("createAppStore: changing and removing", () => {
     expect((await createAppStore(broken.client).removeApp("app-1")).isSuccess).toBe(false);
   });
 });
+
+describe("createAppStore: reading one app", () => {
+  it("reads one app of the person by its id", async () => {
+    const { client, calls } = createFakeClient({ answer: { data: APP_ROW, error: null } });
+
+    expect(await createAppStore(client).getApp("app-1")).toEqual({ isSuccess: true, value: APP });
+    expect(calls[0]?.steps).toContainEqual(["eq", "id", "app-1"]);
+  });
+
+  it("says not found for an app the person cannot see", async () => {
+    const { client } = createFakeClient({ answer: { data: null, error: null } });
+
+    expect(await createAppStore(client).getApp("app-2")).toEqual({
+      isSuccess: false,
+      reason: APP_ERRORS.notFound,
+    });
+  });
+});
