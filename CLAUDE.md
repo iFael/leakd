@@ -10,8 +10,9 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 4. Todo trabalho começa numa branch nova criada a partir de `origin/dev`, com nome em minúsculo no formato `tipo/descricao-curta` (veja o CONTRIBUTING).
 5. A entrega é sempre um Pull Request para a `dev`, com o nome da branch como título. Nunca abra PR para a `main`.
 6. Nunca escreva descrição no PR nem na branch. O PR vai só com o título (nome da branch) e o corpo vazio.
-7. No merge, a mensagem do commit é só o nome da branch, sem descrição estendida. O merge só acontece quando o dono do projeto liberar.
-8. Todo commit sai com o perfil do Git do dono do projeto. Nunca com o perfil do assistente e sem linhas de coautoria (`Co-Authored-By`).
+7. No merge, a mensagem do commit é só o nome da branch, sem descrição estendida.
+8. A liberação é por fase: o dono do projeto aprova o plano da fase e, dentro dela, cada PR entra quando todas as verificações passarem. No fim da fase, tudo é testado na prática e entregue para ele revisar. PRs que mudam o banco de produção (`supabase/migrations`) continuam esperando a liberação dele, PR a PR.
+9. Todo commit sai com o perfil do Git do dono do projeto. Nunca com o perfil do assistente e sem linhas de coautoria (`Co-Authored-By`).
 
 ## Segurança
 
