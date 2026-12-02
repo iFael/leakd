@@ -1,7 +1,7 @@
-import { isIP } from "node:net";
-
 import type { Result } from "@leakd/motor";
 import { fail, succeed } from "@leakd/motor";
+
+import { isInternalName } from "./internal-name";
 
 const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
 
@@ -11,16 +11,6 @@ const STANDARD_WEB_PORTS = new Set(["", "80", "443"]);
 export function isStandardWebPort(port: string): boolean {
   return STANDARD_WEB_PORTS.has(port);
 }
-
-/** Nomes que nunca são da internet pública, mesmo que alguém configure o DNS para isso. */
-const INTERNAL_NAME_SUFFIXES = [
-  "localhost",
-  ".local",
-  ".internal",
-  ".intranet",
-  ".lan",
-  ".home.arpa",
-];
 
 const MAXIMUM_URL_LENGTH = 2048;
 
@@ -47,15 +37,4 @@ export function parseTargetUrl(
     !isInternalName(hostname);
 
   return isAllowed ? succeed(url) : fail("invalid-address");
-}
-
-function isInternalName(hostname: string): boolean {
-  // Um nome sem ponto (ex.: "servidor") só existe dentro de uma rede privada.
-  const isBareName = !hostname.includes(".") && isIP(hostname.replace(/^\[|\]$/g, "")) === 0;
-  return (
-    isBareName ||
-    INTERNAL_NAME_SUFFIXES.some(
-      (suffix) => hostname === suffix.replace(/^\./, "") || hostname.endsWith(suffix),
-    )
-  );
 }

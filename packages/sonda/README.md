@@ -1,6 +1,6 @@
 # @leakd/sonda
 
-O cliente de internet do Leakd: a única porta por onde o motor conversa com o app analisado. Segue o contrato `WebClient` do `@leakd/motor` e foi feito para nunca virar uma arma contra o próprio Leakd ou contra terceiros.
+O cliente de internet do Leakd: a única porta por onde o motor conversa com o app analisado. Segue os contratos `WebClient` e `DnsClient` do `@leakd/motor` e foi feito para nunca virar uma arma contra o próprio Leakd ou contra terceiros.
 
 ## O que ele garante
 
@@ -12,16 +12,33 @@ O cliente de internet do Leakd: a única porta por onde o motor conversa com o a
 - **Limites** de tempo por pedido, de tamanho da resposta (contado depois de descompactar, contra bomba de compressão) e de pedidos por análise.
 - **Se apresenta** como `LeakdBot` em todo pedido.
 
+## Consultas de DNS
+
+`createDnsClient` lê registros A, AAAA, CNAME, NS, MX e TXT, usados para conferir domínio, e-mail e subdomínios.
+
+- **Só consulta**, e nunca conecta nos endereços que encontra.
+- **Recusa nomes internos** e nomes mal formados antes de perguntar ao DNS.
+- **Limites** de tempo por consulta e de consultas por análise. Se o tempo acabar, a consulta é cancelada.
+- Um nome sem registro do tipo pedido volta como lista vazia; um nome que não existe volta como `name-not-found`.
+
 ## Como usar
 
 ```ts
-import { createWebClient, DEFAULT_WEB_LIMITS } from "@leakd/sonda";
+import {
+  createDnsClient,
+  createWebClient,
+  DEFAULT_DNS_LIMITS,
+  DEFAULT_WEB_LIMITS,
+} from "@leakd/sonda";
 
 const web = createWebClient(DEFAULT_WEB_LIMITS);
 const result = await web.fetch({ url: "https://exemplo.com.br/" }, signal);
+
+const dns = createDnsClient(DEFAULT_DNS_LIMITS);
+const aliases = await dns.resolve("exemplo.com.br", "CNAME", signal);
 ```
 
-Cada análise cria o seu cliente, para que o limite de pedidos valha por análise.
+Cada análise cria os seus clientes, para que os limites valham por análise.
 
 ## Laboratório
 
