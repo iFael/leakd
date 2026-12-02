@@ -17,6 +17,7 @@ const APP: MonitoredApp = {
   address: "https://loja-da-ana.com.br",
   isMonitored: false,
   createdAt: NOW,
+  ownership: { token: `lkd-${"0".repeat(32)}`, method: null, verifiedAt: null },
 };
 
 function useStores(apps: AppStore["listApps"], latest: AnalysisStore["getLatestAnalysis"]): void {

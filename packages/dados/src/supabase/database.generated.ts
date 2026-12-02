@@ -61,6 +61,9 @@ export type Database = {
           is_monitored: boolean;
           name: string;
           owner_id: string;
+          ownership_method: string | null;
+          ownership_token: string;
+          ownership_verified_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -70,6 +73,9 @@ export type Database = {
           is_monitored?: boolean;
           name: string;
           owner_id?: string;
+          ownership_method?: string | null;
+          ownership_token?: string;
+          ownership_verified_at?: string | null;
         };
         Update: {
           address?: string;
@@ -78,6 +84,9 @@ export type Database = {
           is_monitored?: boolean;
           name?: string;
           owner_id?: string;
+          ownership_method?: string | null;
+          ownership_token?: string;
+          ownership_verified_at?: string | null;
         };
         Relationships: [];
       };

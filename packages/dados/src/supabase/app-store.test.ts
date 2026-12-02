@@ -10,6 +10,9 @@ const APP_ROW = {
   address: "https://loja-da-ana.com.br",
   is_monitored: false,
   created_at: "2026-12-01T12:00:00Z",
+  ownership_token: `lkd-${"0".repeat(32)}`,
+  ownership_method: null,
+  ownership_verified_at: null,
 };
 
 const APP = {
@@ -18,6 +21,7 @@ const APP = {
   address: "https://loja-da-ana.com.br",
   isMonitored: false,
   createdAt: new Date("2026-12-01T12:00:00Z"),
+  ownership: { token: `lkd-${"0".repeat(32)}`, method: null, verifiedAt: null },
 };
 
 describe("createAppStore: listing and adding", () => {

@@ -6,7 +6,8 @@ import type { LeakdClient } from "./leakd-client";
 import type { AppRow } from "./rows";
 import { toMonitoredApp } from "./to-records";
 
-const APP_COLUMNS = "id, owner_id, name, address, is_monitored, created_at";
+const APP_COLUMNS =
+  "id, owner_id, name, address, is_monitored, created_at, ownership_token, ownership_method, ownership_verified_at";
 
 export const APP_ERRORS = {
   notFound: "O app não foi encontrado.",

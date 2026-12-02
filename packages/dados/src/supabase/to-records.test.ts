@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import { toAccount, toMonitoredApp, toStoredAnalysis } from "./to-records";
-import type { AnalysisRow } from "./rows";
+import type { AnalysisRow, AppRow } from "./rows";
+
+const TOKEN = `lkd-${"0".repeat(32)}`;
+
+const APP_ROW: AppRow = {
+  id: "app-1",
+  owner_id: "pessoa-1",
+  name: "Loja da Ana",
+  address: "https://loja-da-ana.com.br",
+  is_monitored: false,
+  created_at: "2026-12-01T12:00:00Z",
+  ownership_token: TOKEN,
+  ownership_method: null,
+  ownership_verified_at: null,
+};
 
 const ANALYSIS_ROW: AnalysisRow = {
   id: "analise-1",
@@ -28,21 +42,43 @@ describe("toAccount and toMonitoredApp", () => {
       hasSeenWelcome: true,
     });
 
-    expect(
-      toMonitoredApp({
-        id: "app-1",
-        owner_id: "pessoa-1",
-        name: "Loja da Ana",
-        address: "https://loja-da-ana.com.br",
-        is_monitored: false,
-        created_at: "2026-12-01T12:00:00Z",
-      }),
-    ).toEqual({
+    expect(toMonitoredApp(APP_ROW)).toEqual({
       id: "app-1",
       name: "Loja da Ana",
       address: "https://loja-da-ana.com.br",
       isMonitored: false,
       createdAt: new Date("2026-12-01T12:00:00Z"),
+      ownership: { token: TOKEN, method: null, verifiedAt: null },
+    });
+  });
+});
+
+describe("ownership proof", () => {
+  it("brings the proof the engine confirmed", () => {
+    const app = toMonitoredApp({
+      ...APP_ROW,
+      ownership_method: "dns-txt",
+      ownership_verified_at: "2026-12-02T20:00:00Z",
+    });
+
+    expect(app.ownership).toEqual({
+      token: TOKEN,
+      method: "dns-txt",
+      verifiedAt: new Date("2026-12-02T20:00:00Z"),
+    });
+  });
+
+  it.each([
+    [
+      "unknown method",
+      { ownership_method: "telefone", ownership_verified_at: "2026-12-02T20:00:00Z" },
+    ],
+    ["method without date", { ownership_method: "meta-tag", ownership_verified_at: null }],
+  ])("treats a %s as not proven yet", (_case, columns) => {
+    expect(toMonitoredApp({ ...APP_ROW, ...columns }).ownership).toEqual({
+      token: TOKEN,
+      method: null,
+      verifiedAt: null,
     });
   });
 });

@@ -70,3 +70,5 @@ export { matchesSignal, SIGNAL_SOURCES } from "./technology/signal";
 export type { SiteSnapshot } from "./technology/site-snapshot";
 export type { Technology, TechnologyKind } from "./technology/technology";
 export { TECHNOLOGY_KINDS } from "./technology/technology";
+export type { OwnershipMethod } from "./ownership/ownership-method";
+export { OWNERSHIP_METHODS } from "./ownership/ownership-method";
