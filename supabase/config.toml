@@ -1,0 +1,69 @@
+# Banco e login LOCAIS, só para os testes automáticos das telas (supabase start).
+# Não muda nada no banco de verdade: lá a configuração fica no painel da Supabase.
+project_id = "leakd"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[storage]
+enabled = false
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+# Caixa de e-mail falsa: o robô lê o e-mail de entrar por aqui.
+[local_smtp]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+# Os testes mandam vários e-mails seguidos; o limite de verdade fica no painel.
+[auth.rate_limit]
+email_sent = 1000
+sign_in_sign_ups = 1000
+token_verifications = 1000
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+max_frequency = "1s"
+
+# Mesmo formato de link dos e-mails de verdade (o texto e o visual ficam no painel).
+[auth.email.template.confirmation]
+subject = "Confirmar cadastro"
+content_path = "./supabase/local-templates/sign-in.html"
+
+[auth.email.template.magic_link]
+subject = "Link de entrada"
+content_path = "./supabase/local-templates/sign-in.html"
