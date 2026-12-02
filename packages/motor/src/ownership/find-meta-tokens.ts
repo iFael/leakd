@@ -4,7 +4,7 @@ import { OWNERSHIP_PROOF_NAME } from "./ownership-proof";
 export const MAXIMUM_HEAD_CHARACTERS = 200_000;
 
 // Tamanhos limitados: o texto vem do site e não pode travar a leitura.
-const META_TAG = /<meta\b[^>]{0,1000}>/gi;
+const META_TAG = /<meta\b[^<>]{0,1000}>/gi;
 const ATTRIBUTE =
   /\b(name|content)\s{0,8}=\s{0,8}(?:"([^"]{0,300})"|'([^']{0,300})'|([^\s"'>]{1,300}))/gi;
 
