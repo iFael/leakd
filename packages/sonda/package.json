@@ -1,0 +1,23 @@
+{
+  "name": "@leakd/sonda",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@leakd/motor": "workspace:*"
+  },
+  "devDependencies": {
+    "@leakd/config": "workspace:*",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}

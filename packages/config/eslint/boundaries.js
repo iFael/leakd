@@ -15,10 +15,52 @@ const motorRules = {
       {
         patterns: [
           ...forbidPackages(
-            ["@leakd/interface", "@leakd/conectores", "@leakd/dados"],
+            ["@leakd/interface", "@leakd/conectores", "@leakd/dados", "@leakd/sonda"],
             "O motor não depende de outras partes.",
           ),
           { group: UI_LIBRARIES, message: "O motor não usa React nem Next.js." },
+          {
+            group: ["node:*"],
+            message: "O motor é puro: a internet só chega por um WebClient recebido de fora.",
+          },
+        ],
+      },
+    ],
+  },
+};
+
+const sondaRules = {
+  files: ["packages/sonda/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...forbidPackages(
+            ["@leakd/interface", "@leakd/conectores", "@leakd/dados"],
+            "A sonda só conhece o motor.",
+          ),
+          { group: UI_LIBRARIES, message: "A sonda não usa React nem Next.js." },
+        ],
+      },
+    ],
+  },
+};
+
+// O cliente do laboratório enxerga a própria máquina: só pode existir nos testes.
+const labClientRules = {
+  files: ["**/*.{ts,tsx}"],
+  ignores: ["**/*.test.{ts,tsx}", "**/*.test-helper.{ts,tsx}", "packages/sonda/src/testing/**"],
+  rules: {
+    // Regra separada da de fronteiras, para uma não apagar a outra.
+    "@typescript-eslint/no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            name: "@leakd/sonda/testing",
+            message: "O cliente do laboratório só pode ser usado nos testes.",
+          },
         ],
       },
     ],
@@ -40,7 +82,7 @@ const connectorRules = {
         ],
         patterns: [
           ...forbidPackages(
-            ["@leakd/interface", "@leakd/dados"],
+            ["@leakd/interface", "@leakd/dados", "@leakd/sonda"],
             "Conectores não usam a interface nem a camada de dados.",
           ),
           { group: UI_LIBRARIES, message: "Conectores não usam React nem Next.js." },
@@ -102,4 +144,12 @@ const appRules = {
   },
 };
 
-export const boundaryRules = [motorRules, connectorRules, dataRules, interfaceRules, appRules];
+export const boundaryRules = [
+  motorRules,
+  sondaRules,
+  connectorRules,
+  dataRules,
+  interfaceRules,
+  appRules,
+  labClientRules,
+];

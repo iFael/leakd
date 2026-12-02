@@ -34,15 +34,16 @@ Mais tarde entram `apps/cli` (`npx leakd`) e `apps/mcp`, reaproveitando o mesmo 
 
 ### Quem pode usar quem
 
-| Parte                 | Pode usar                    | Não pode usar                                              |
-| --------------------- | ---------------------------- | ---------------------------------------------------------- |
-| `apps/*`              | qualquer pacote              | outro app                                                  |
-| `packages/motor`      | só bibliotecas puras         | `interface`, `conectores`, `dados`, `apps`, Next.js, React |
-| `packages/conectores` | `motor` (só os tipos)        | `interface`, `dados`, `apps`                               |
-| `packages/dados`      | `motor` (só os tipos)        | `interface`, `conectores`, `apps`, Next.js, React          |
-| `packages/interface`  | React e o guia de identidade | `motor`, `conectores`, `dados`, regra de negócio           |
+| Parte                 | Pode usar                       | Não pode usar                                                                 |
+| --------------------- | ------------------------------- | ----------------------------------------------------------------------------- |
+| `apps/*`              | qualquer pacote                 | outro app                                                                     |
+| `packages/motor`      | só bibliotecas puras            | `interface`, `conectores`, `dados`, `sonda`, `apps`, `node:*`, Next.js, React |
+| `packages/sonda`      | `motor` (só os tipos), `node:*` | `interface`, `conectores`, `dados`, `apps`, Next.js, React                    |
+| `packages/conectores` | `motor` (só os tipos)           | `interface`, `dados`, `sonda`, `apps`                                         |
+| `packages/dados`      | `motor` (só os tipos)           | `interface`, `conectores`, `apps`, Next.js, React                             |
+| `packages/interface`  | React e o guia de identidade    | `motor`, `conectores`, `dados`, regra de negócio                              |
 
-Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR.
+Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR. O cliente de laboratório (`@leakd/sonda/testing`), que aceita a própria máquina, só pode ser usado nos testes.
 
 ### Dentro de cada parte: pastas por funcionalidade
 
