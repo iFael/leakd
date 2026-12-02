@@ -7,6 +7,7 @@ O Leakd usa o Supabase (plano gratuito, servidor em São Paulo) para o banco e o
 - `migrations/`: cada mudança no banco, em ordem. Com elas dá para recriar o banco do zero. Uma mudança já aplicada nunca é editada: a correção vem numa migração nova.
 - `tests/`: os testes da trava de acesso. Rodam num Postgres descartável, nunca no banco de verdade.
 - `backup/`: a cópia de segurança diária e as conferências do banco (veja abaixo).
+- `deploy/`: o programa que aplica as migrações no banco de verdade (veja abaixo).
 
 ## A trava de acesso
 
@@ -29,6 +30,14 @@ supabase/tests/run.sh
 ```
 
 Precisa do Postgres 16 ou mais novo instalado. A verificação `qualidade` roda o mesmo teste em todo PR.
+
+## Mudanças no banco
+
+Uma migração nova entra no banco de verdade sozinha: quando o PR dela entra na `dev`, a tarefa `banco-atualizado` do GitHub roda `deploy/apply-migrations.sh`. Por isso um PR que mexe em `migrations/` só entra com a liberação do dono do projeto.
+
+O programa primeiro confere se o histórico do banco bate com o repositório. Se o banco tiver uma migração que não existe aqui, ou se faltar uma migração mais antiga que a última aplicada, ele para sem mudar nada. Cada migração entra numa transação junto com o registro dela no histórico: ou entra inteira, ou não entra.
+
+O nome do arquivo segue o formato `AAAAMMDDHHMMSS_nome.sql`. O segredo `BANCO_URL_MIGRACOES` fica no ambiente `producao` do GitHub, que só aceita a branch `dev`. Os testes (`tests/run.sh`) usam o mesmo programa para montar o banco descartável.
 
 ## Cuidados diários com o banco
 
