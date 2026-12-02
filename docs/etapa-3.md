@@ -57,6 +57,8 @@ Fase 3 concluída em 01/12/2026, testada na prática na prévia. Também entrou:
 | 15  | Alarme de limite       | Aviso quando qualquer limite gratuito passar de 80%                                         |
 | 16  | Documentação e revisão | Docs atualizadas e revisão completa da etapa feita e corrigida                              |
 
+Fase 4 concluída em 02/12/2026. A tarefa diária rodou de verdade: copiou o banco, guardou a cópia trancada na Backblaze, baixou de volta, restaurou e conferiu todas as tabelas.
+
 Como ficou a Fase 4:
 
 - **Limite de tentativas:** revisado e mantido. O Supabase já limita 1 e-mail de entrar por minuto para cada pessoa e um total de e-mails por hora, e o anti-robô barra envios automáticos. Os limites por endereço de internet não foram apertados, porque todo login passa pelo servidor do site e o Supabase enxerga todo mundo com o mesmo endereço. Para limitar por pessoa de verdade, o site precisa repassar o endereço de quem está entrando, o que exige a chave secreta do Supabase no servidor. Isso fica para o Lançamento (Etapa 8), se o volume pedir.
