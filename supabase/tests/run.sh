@@ -21,9 +21,18 @@ trap cleanup EXIT
 "$bin/pg_ctl" -D "$data" -o "-k $data -p $port -c listen_addresses=''" -w start >/dev/null
 
 "${psql_run[@]}" -f "$root/tests/supabase-stub.sql"
-for migration in "$root"/migrations/*.sql; do
-  echo "Aplicando $(basename "$migration")"
-  "${psql_run[@]}" -f "$migration"
-done
+"${psql_run[@]}" -f "$root/tests/migrations-history-stub.sql"
+# Aplica as migrações com o mesmo programa que atualiza o banco de verdade.
+export DATABASE_URL="postgresql://postgres@/postgres?host=$data&port=$port"
+"$root/deploy/apply-migrations.sh"
+"$root/deploy/apply-migrations.sh" | grep -qx "O banco já está em dia."
+# Histórico que não bate com o repositório: o aplicador para sem mudar nada.
+"${psql_run[@]}" -c "insert into supabase_migrations.schema_migrations (version) values ('20000101000000')"
+if "$root/deploy/apply-migrations.sh" 2>/dev/null; then
+  echo "O aplicador deveria ter parado com um histórico diferente do repositório." >&2
+  exit 1
+fi
+"${psql_run[@]}" -c "delete from supabase_migrations.schema_migrations where version = '20000101000000'"
+echo "Aplicador de migrações conferido."
 "${psql_run[@]}" -o /dev/null -f "$root/tests/access-rules.test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
 echo "Trava de acesso conferida."

@@ -1,0 +1,48 @@
+name: banco-atualizado
+
+# Quando uma mudança no banco entra na dev, aplica no banco de verdade.
+# Antes confere se o histórico do banco bate com o repositório; se não bater, para sem mudar nada.
+# O registro desta tarefa é público, por isso nenhum passo mostra dados do banco.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "supabase/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banco-atualizado
+  cancel-in-progress: false
+
+jobs:
+  banco-atualizado:
+    name: banco-atualizado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # O segredo do banco só existe neste ambiente, que só aceita a branch dev.
+    environment: producao
+    env:
+      PG_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Postgres 17 (mesma versão do banco)
+        run: |
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+
+      - name: Conferir o que falta aplicar
+        env:
+          DATABASE_URL: ${{ secrets.BANCO_URL_MIGRACOES }}
+        run: supabase/deploy/apply-migrations.sh --check
+
+      - name: Aplicar as mudanças no banco
+        env:
+          DATABASE_URL: ${{ secrets.BANCO_URL_MIGRACOES }}
+        run: supabase/deploy/apply-migrations.sh
