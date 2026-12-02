@@ -54,6 +54,10 @@ export function createFakeClient({
 }: FakeClientOptions = {}): { readonly client: LeakdClient; readonly calls: FakeCall[] } {
   const calls: FakeCall[] = [];
   const client = {
+    rpc: (name: string) => {
+      calls.push({ table: `rpc:${name}`, steps: [] });
+      return Promise.resolve(answer);
+    },
     from: (table: string) => {
       const steps: FakeStep[] = [];
       calls.push({ table, steps });

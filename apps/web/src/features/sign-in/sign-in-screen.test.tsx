@@ -101,3 +101,13 @@ describe("SignInScreen sending the link", () => {
     expect(hiddenFields.length).toBe(3);
   });
 });
+
+describe("SignInScreen notice", () => {
+  it("shows a notice on top when there is one", () => {
+    render(<SignInScreen notice="Sua conta e todos os seus dados foram excluídos." />);
+
+    expect(screen.getByRole("status").textContent).toBe(
+      "Sua conta e todos os seus dados foram excluídos.",
+    );
+  });
+});
