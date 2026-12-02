@@ -1,7 +1,13 @@
-import type { Result } from "@leakd/motor";
+import type { OwnershipMethod, Result } from "@leakd/motor";
 
 import { ANALYSIS_STATUSES } from "../contract/records";
-import type { Account, AnalysisStatus, MonitoredApp, StoredAnalysis } from "../contract/records";
+import type {
+  Account,
+  AnalysisStatus,
+  MonitoredApp,
+  OwnershipProof,
+  StoredAnalysis,
+} from "../contract/records";
 import type { AnalysisRow, AppRow, ProfileRow } from "./rows";
 
 /** Traduz as linhas do banco (nomes do Supabase) para os registros do contrato. */
@@ -21,7 +27,30 @@ export function toMonitoredApp(row: AppRow): MonitoredApp {
     address: row.address,
     isMonitored: row.is_monitored,
     createdAt: new Date(row.created_at),
+    ownership: toOwnershipProof(row),
   };
+}
+
+/** Todos os jeitos de prova que o motor conhece. O tipo obriga a lista a ficar completa. */
+const KNOWN_OWNERSHIP_METHODS: Readonly<Record<OwnershipMethod, true>> = {
+  "meta-tag": true,
+  "dns-txt": true,
+};
+
+/** Uma prova incompleta ou de um jeito desconhecido conta como "ainda não provado". */
+function toOwnershipProof(row: AppRow): OwnershipProof {
+  const method = row.ownership_method;
+  const verifiedAt = row.ownership_verified_at;
+  const isProven = isOwnershipMethod(method) && verifiedAt !== null;
+  return {
+    token: row.ownership_token,
+    method: isProven ? method : null,
+    verifiedAt: isProven ? new Date(verifiedAt) : null,
+  };
+}
+
+function isOwnershipMethod(method: string | null): method is OwnershipMethod {
+  return method !== null && Object.hasOwn(KNOWN_OWNERSHIP_METHODS, method);
 }
 
 /** O banco já barra situações estranhas, mas a tradução confere de novo antes de confiar. */

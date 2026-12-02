@@ -1,3 +1,5 @@
+import type { OwnershipMethod } from "@leakd/motor";
+
 /** A conta de quem usa o Leakd. */
 export interface Account {
   readonly id: string;
@@ -15,6 +17,16 @@ export interface MonitoredApp {
   readonly address: string;
   readonly isMonitored: boolean;
   readonly createdAt: Date;
+  readonly ownership: OwnershipProof;
+}
+
+/** A prova de que o app é da pessoa. Só o motor confirma; a pessoa só lê. */
+export interface OwnershipProof {
+  /** O código único do app, que a pessoa coloca no site ou no domínio. */
+  readonly token: string;
+  /** Por onde a prova foi achada. Vazio enquanto o app não foi provado. */
+  readonly method: OwnershipMethod | null;
+  readonly verifiedAt: Date | null;
 }
 
 export const ANALYSIS_STATUSES = ["scanning", "completed", "unreachable"] as const;

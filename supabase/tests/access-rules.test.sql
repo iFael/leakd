@@ -154,6 +154,71 @@ end;
 $$;
 reset role;
 
+-- Prova de que o app é da pessoa: o código nasce sozinho e só o motor registra a prova.
+select tests.assert(
+  (select count(*) from public.apps where ownership_token ~ '^lkd-[0-9a-f]{32}$') = 3
+  and (select count(distinct ownership_token) from public.apps) = 3,
+  'cada app nasce com o próprio código de prova');
+select tests.assert(
+  (select count(*) from public.apps where ownership_verified_at is not null) = 0,
+  'nenhum app nasce provado');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.apps set ownership_verified_at = now(), ownership_method = ''meta-tag''',
+  'a pessoa não marca o próprio app como provado');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.apps set ownership_token = ''lkd-00000000000000000000000000000000''',
+  'a pessoa não escolhe o próprio código');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.apps (name, address, ownership_verified_at) values (''Outro'', ''https://outro.com.br'', now())',
+  'a pessoa não cadastra um app já provado');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.apps set address = ''https://site-de-outra-pessoa.com''',
+  'a pessoa não troca o endereço de um app já cadastrado');
+
+grant usage on schema tests to leakd_motor;
+set local role leakd_motor;
+select tests.assert((select count(*) from public.apps) = 3, 'o motor enxerga os apps de todo mundo');
+update public.apps set ownership_method = 'dns-txt', ownership_verified_at = now()
+  where id = '10000000-0000-0000-0000-00000000000a';
+reset role;
+select tests.assert(
+  (select ownership_method from public.apps where id = '10000000-0000-0000-0000-00000000000a') = 'dns-txt',
+  'o motor registra a prova que conferiu');
+do $$
+begin
+  set local role leakd_motor;
+  update public.apps set ownership_method = 'meta-tag'
+    where id = '10000000-0000-0000-0000-00000000000b';
+  raise exception 'FALHOU (deveria ter sido recusado): prova sem data';
+exception when check_violation then
+  reset role;
+  raise notice 'ok: a prova sempre tem o jeito e a data juntos';
+end;
+$$;
+do $$
+declare
+  command text;
+begin
+  foreach command in array array[
+    'update public.apps set name = ''Invadido''',
+    'update public.apps set address = ''https://outro.com''',
+    'delete from public.apps',
+    'insert into public.apps (owner_id, name, address) values (''00000000-0000-0000-0000-00000000000a'', ''X'', ''https://x.com'')',
+    'select * from public.analyses',
+    'select * from public.profiles'
+  ] loop
+    begin
+      set local role leakd_motor;
+      execute command;
+      raise exception 'FALHOU (deveria ter sido recusado): motor fez %', command;
+    exception when insufficient_privilege then
+      reset role;
+      raise notice 'ok: o motor não pode %', command;
+    end;
+  end loop;
+end;
+$$;
+
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
   'quem não entrou não exclui conta nenhuma');
