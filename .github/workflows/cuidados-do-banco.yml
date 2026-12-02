@@ -1,0 +1,85 @@
+name: cuidados-do-banco
+
+# Todo dia: mantém o banco acordado, tira a cópia de segurança, guarda na Backblaze,
+# restaura a cópia guardada para provar que funciona e confere os limites do plano grátis.
+# Se algo falhar, o GitHub manda um e-mail. O registro desta tarefa é público, por isso
+# nenhum passo mostra dados do banco.
+on:
+  schedule:
+    - cron: "17 6 * * *" # 3h17 no horário de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cuidados-do-banco
+  cancel-in-progress: false
+
+env:
+  SUPABASE_URL: https://pqcpxarixehweaznjssb.supabase.co
+  # Onde a cópia fica guardada (Backblaze, Europa). Apaga sozinha depois de 30 dias.
+  B2_BUCKET: leakd-copias-banco
+  AWS_DEFAULT_REGION: eu-central-003
+  B2_ENDPOINT: https://s3.eu-central-003.backblazeb2.com
+  PG_BIN: /usr/lib/postgresql/17/bin
+  BACKUP_DIR: ${{ github.workspace }}/../copia
+  # A Backblaze não aceita as conferências extras que a AWS CLI manda por padrão.
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  cuidados-do-banco:
+    name: cuidados-do-banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Banco acordado
+        env:
+          # A chave pública do site. Fica nos segredos só para não confundir o detector de chaves vazadas.
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_CHAVE_PUBLICA }}
+        run: supabase/backup/check-awake.sh
+
+      - name: Instalar o Postgres 17 (mesma versão do banco)
+        run: |
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+
+      - name: Tirar a cópia e trancar com senha
+        id: backup
+        env:
+          DATABASE_URL: ${{ secrets.BANCO_URL_COPIA }}
+          BACKUP_PASSPHRASE: ${{ secrets.COPIA_SENHA }}
+        run: echo "file=$(supabase/backup/create-backup.sh "$BACKUP_DIR")" >>"$GITHUB_OUTPUT"
+
+      - name: Guardar na Backblaze
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          BACKUP_FILE: ${{ steps.backup.outputs.file }}
+        run: >-
+          aws s3 cp --only-show-errors --endpoint-url "$B2_ENDPOINT"
+          "$BACKUP_FILE" "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")"
+
+      - name: Baixar a cópia guardada e restaurar num banco descartável
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          BACKUP_FILE: ${{ steps.backup.outputs.file }}
+          BACKUP_PASSPHRASE: ${{ secrets.COPIA_SENHA }}
+        run: |
+          downloaded="$RUNNER_TEMP/copia-baixada.tar.gpg"
+          aws s3 cp --only-show-errors --endpoint-url "$B2_ENDPOINT" \
+            "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")" "$downloaded"
+          supabase/backup/check-restore.sh "$downloaded"
+
+      - name: Alarme de limite do plano grátis
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.BANCO_URL_COPIA }}
+        run: supabase/backup/check-limits.sh

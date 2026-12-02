@@ -57,6 +57,18 @@ Fase 3 concluída em 01/12/2026, testada na prática na prévia. Também entrou:
 | 15  | Alarme de limite       | Aviso quando qualquer limite gratuito passar de 80%                                         |
 | 16  | Documentação e revisão | Docs atualizadas e revisão completa da etapa feita e corrigida                              |
 
+Como ficou a Fase 4:
+
+- **Limite de tentativas:** revisado e mantido. O Supabase já limita 1 e-mail de entrar por minuto para cada pessoa e um total de e-mails por hora, e o anti-robô barra envios automáticos. Os limites por endereço de internet não foram apertados, porque todo login passa pelo servidor do site e o Supabase enxerga todo mundo com o mesmo endereço. Para limitar por pessoa de verdade, o site precisa repassar o endereço de quem está entrando, o que exige a chave secreta do Supabase no servidor. Isso fica para o Lançamento (Etapa 8), se o volume pedir.
+- **Banco acordado, cópia e alarme:** uma única tarefa diária no GitHub (`cuidados-do-banco`, explicada em `supabase/README.md`). Ela usa um acesso ao banco que só lê.
+
+## Revisão da etapa
+
+Pontos que ficaram anotados para etapas seguintes:
+
+- Hoje não há limite de quantos apps uma pessoa cadastra. O limite entra junto com a tela de adicionar app (Etapa 4) e com os planos (Etapa 6). Enquanto isso, o alarme de 80% avisa se o banco crescer.
+- Quando a pessoa exclui a conta, outro aparelho em que ela estava conectada continua com a sessão por até 1 hora, mas sem enxergar nenhum dado, porque tudo já foi apagado.
+
 ## O que não entra
 
 - Análises de verdade (Etapa 4).
