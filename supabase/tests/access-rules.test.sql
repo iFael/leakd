@@ -140,6 +140,20 @@ exception when foreign_key_violation then
 end;
 $$;
 
+-- O papel da cópia de segurança lê tudo, mas não muda nada.
+grant usage on schema tests to backup_reader;
+set local role backup_reader;
+select tests.assert((select count(*) from public.apps) = 3, 'a cópia enxerga os apps de todo mundo');
+do $$
+begin
+  delete from public.apps;
+  raise exception 'FALHOU (deveria ter sido recusado): a cópia não apaga nada';
+exception when insufficient_privilege then
+  raise notice 'ok: a cópia não apaga nada';
+end;
+$$;
+reset role;
+
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
   'quem não entrou não exclui conta nenhuma');
