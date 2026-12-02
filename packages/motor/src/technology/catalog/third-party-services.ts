@@ -6,14 +6,14 @@ export const THIRD_PARTY_FINGERPRINTS: readonly TechnologyFingerprint[] = [
     technology: { id: "clerk", name: "Clerk", kind: "authentication" },
     signals: [
       { source: "cookie", pattern: /^__client_uat/ },
-      { source: "resource-url", pattern: /\/npm\/@clerk\/clerk-js|clerk\.[a-z0-9.-]+\/npm\//i },
+      { source: "resource-url", pattern: /\/npm\/@clerk\/clerk-js@/i },
     ],
   },
   {
     technology: { id: "auth0", name: "Auth0", kind: "authentication" },
     signals: [
       { source: "resource-url", pattern: /cdn\.auth0\.com\b/i },
-      { source: "script", pattern: /[a-z0-9-]+\.(us\.|eu\.|au\.|jp\.)?auth0\.com\b/i },
+      { source: "script", pattern: /\.auth0\.com\b/i },
     ],
   },
   {

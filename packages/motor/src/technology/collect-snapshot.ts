@@ -18,7 +18,8 @@ export interface SnapshotSources {
   readonly signal: AbortSignal;
 }
 
-const RESOURCE_ATTRIBUTE = /\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
+// Tamanhos limitados: o texto vem do app analisado e não pode travar a leitura.
+const RESOURCE_ATTRIBUTE = /\b(?:src|href)\s{0,8}=\s{0,8}["']([^"']{1,2048})["']/gi;
 const SCRIPT_PATH = /\.m?js$/i;
 
 /** Visita a página do app, só lendo, e junta as pistas para a detecção de tecnologias. */

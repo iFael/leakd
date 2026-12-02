@@ -87,4 +87,15 @@ describe("extractResourceUrls", () => {
       "https://cdn.example/a.png",
     ]);
   });
+
+  it("reads a hostile page quickly", () => {
+    // Texto feito para travar uma leitura mal escrita: aspas que nunca fecham.
+    // Uma leitura correta passa por ele em milissegundos; uma mal escrita levaria minutos.
+    const html = `src="${"a".repeat(1_000_000)}${"href=        ".repeat(80_000)}`;
+    const startedAt = performance.now();
+
+    extractResourceUrls(html, PAGE);
+
+    expect(performance.now() - startedAt).toBeLessThan(1_000);
+  });
 });

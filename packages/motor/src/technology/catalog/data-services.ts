@@ -16,8 +16,7 @@ export const DATA_SERVICE_FINGERPRINTS: readonly TechnologyFingerprint[] = [
       { source: "resource-url", pattern: /\.firebaseio\.com\b|\/__\/firebase\//i },
       {
         source: "script",
-        pattern:
-          /[a-z0-9-]+\.firebaseio\.com|firestore\.googleapis\.com|[a-z0-9-]+\.firebaseapp\.com/i,
+        pattern: /\.firebaseio\.com\b|firestore\.googleapis\.com\b|\.firebaseapp\.com\b/i,
       },
     ],
   },
@@ -27,7 +26,7 @@ export const DATA_SERVICE_FINGERPRINTS: readonly TechnologyFingerprint[] = [
       { source: "resource-url", pattern: /firebasestorage\.(googleapis\.com|app)\b/i },
       {
         source: "script",
-        pattern: /firebasestorage\.(googleapis\.com|app)\b|[a-z0-9-]+\.appspot\.com/i,
+        pattern: /firebasestorage\.(googleapis\.com|app)\b|\.appspot\.com\b/i,
       },
     ],
   },
