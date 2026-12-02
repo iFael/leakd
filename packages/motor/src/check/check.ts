@@ -1,3 +1,4 @@
+import type { DnsClient } from "../dns/dns-client";
 import type { Finding } from "../finding/finding";
 import type { FixGuide } from "../guide/fix-guide";
 import type { WebClient } from "../web/web-client";
@@ -39,6 +40,8 @@ export interface CheckContext {
   readonly target: Target;
   /** A única porta do motor para a internet, com as travas de segurança. */
   readonly web: WebClient;
+  /** A porta para o DNS, para conferir domínio, e-mail e subdomínios. */
+  readonly dns: DnsClient;
   /** Avisa que o tempo da verificação acabou e ela deve parar. */
   readonly signal: AbortSignal;
 }
