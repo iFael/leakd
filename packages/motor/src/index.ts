@@ -50,3 +50,23 @@ export type {
   WebResponse,
 } from "./web/web-client";
 export { READ_ONLY_METHODS, WEB_FAILURES } from "./web/web-client";
+export type { CheckModule, CheckSelection } from "./module/check-module";
+export { selectChecks } from "./module/check-module";
+export type { DnsClient, DnsFailure, DnsRecordType } from "./dns/dns-client";
+export { DNS_FAILURES, DNS_RECORD_TYPES } from "./dns/dns-client";
+export { TECHNOLOGY_CATALOG } from "./technology/catalog/technology-catalog";
+export type { SnapshotSources } from "./technology/collect-snapshot";
+export {
+  collectSnapshot,
+  extractResourceUrls,
+  MAXIMUM_RESOURCE_URLS,
+  MAXIMUM_SCRIPTS_READ,
+} from "./technology/collect-snapshot";
+export type { DetectedTechnology } from "./technology/detect-technologies";
+export { detectTechnologies } from "./technology/detect-technologies";
+export type { TechnologyFingerprint } from "./technology/fingerprint";
+export type { HeaderSignal, PatternSignal, Signal, SignalSource } from "./technology/signal";
+export { matchesSignal, SIGNAL_SOURCES } from "./technology/signal";
+export type { SiteSnapshot } from "./technology/site-snapshot";
+export type { Technology, TechnologyKind } from "./technology/technology";
+export { TECHNOLOGY_KINDS } from "./technology/technology";

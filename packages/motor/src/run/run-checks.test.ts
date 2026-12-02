@@ -5,11 +5,16 @@ import type { CheckOutcome } from "../check/check-outcome";
 import { passed } from "../check/check-outcome";
 import type { FixGuide } from "../guide/fix-guide";
 import { fail } from "../result/result";
+import type { DnsClient } from "../dns/dns-client";
 import type { WebClient } from "../web/web-client";
 import { runChecks } from "./run-checks";
 
 const UNUSED_WEB_CLIENT: WebClient = {
   fetch: () => Promise.resolve(fail("unreachable")),
+};
+
+const UNUSED_DNS_CLIENT: DnsClient = {
+  resolve: () => Promise.resolve(fail("unreachable")),
 };
 
 const GUIDE: FixGuide = {
@@ -34,7 +39,11 @@ function createCheck(id: string, run: (context: CheckContext) => Promise<CheckOu
 function run(checks: Check[], timeLimitPerCheckMs = 1_000, concurrency = 2) {
   return runChecks({
     checks,
-    context: { target: { url: "https://app.example" }, web: UNUSED_WEB_CLIENT },
+    context: {
+      target: { url: "https://app.example" },
+      web: UNUSED_WEB_CLIENT,
+      dns: UNUSED_DNS_CLIENT,
+    },
     timeLimitPerCheckMs,
     concurrency,
   });
