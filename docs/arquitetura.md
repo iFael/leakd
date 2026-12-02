@@ -6,15 +6,16 @@ Documento vivo. Descreve como o sistema está e como será organizado. Muda por 
 
 O repositório é um monorepo (pnpm + Turborepo): várias partes independentes no mesmo lugar, cada uma com seu `package.json`, seus testes e seu README.
 
-| Pasta                 | Parte                                              | Pode usar                                   |
-| --------------------- | -------------------------------------------------- | ------------------------------------------- |
-| `packages/motor`      | Verificações e nota de 0 a 100                     | Nada                                        |
-| `packages/conectores` | Contrato que toda plataforma segue                 | Só os **tipos** do `motor`                  |
-| `packages/dados`      | Contrato de acesso a contas, apps e análises       | Só os **tipos** do `motor`                  |
-| `packages/interface`  | Cores, fontes e componentes do guia de identidade  | Nada                                        |
-| `packages/config`     | Regras compartilhadas de TypeScript, lint e testes | Nada                                        |
-| `apps/web`            | O site, em Next.js                                 | `interface`, `motor`, `conectores`, `dados` |
-| `supabase`            | Tabelas do banco, trava de acesso e seus testes    | Nada                                        |
+| Pasta                 | Parte                                              | Pode usar                                            |
+| --------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| `packages/motor`      | Verificações e nota de 0 a 100                     | Nada                                                 |
+| `packages/sonda`      | Cliente de internet seguro, só leitura             | Só os **tipos** do `motor`                           |
+| `packages/conectores` | Contrato que toda plataforma segue                 | Só os **tipos** do `motor`                           |
+| `packages/dados`      | Contrato de acesso a contas, apps e análises       | Só os **tipos** do `motor`                           |
+| `packages/interface`  | Cores, fontes e componentes do guia de identidade  | Nada                                                 |
+| `packages/config`     | Regras compartilhadas de TypeScript, lint e testes | Nada                                                 |
+| `apps/web`            | O site, em Next.js                                 | `interface`, `motor`, `conectores`, `dados`, `sonda` |
+| `supabase`            | Tabelas do banco, trava de acesso e seus testes    | Nada                                                 |
 
 A coluna "Pode usar" é conferida pelo lint: se uma parte usar outra que não pode, o Pull Request não passa.
 
@@ -35,14 +36,15 @@ As telas e seus endereços estão no [README do app web](../apps/web/README.md#t
 
 ## Partes do sistema
 
-| Parte                   | O que faz                                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| **App web**             | As telas: entrar, verificar, resultado, resolver, Meus apps, planos e configurações             |
-| **Motor de análise**    | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas    |
-| **Conectores**          | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo |
-| **Executores isolados** | Rodam as análises fora do app, em ambiente separado e descartável                               |
-| **Servidor MCP**        | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot                       |
-| **CLI (`npx leakd`)**   | Roda a análise no computador da pessoa e envia só o resultado                                   |
+| Parte                   | O que faz                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **App web**             | As telas: entrar, verificar, resultado, resolver, Meus apps, planos e configurações                             |
+| **Motor de análise**    | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas                    |
+| **Sonda**               | A única porta do motor para a internet: só leitura, nunca entra em rede interna, com limites de tempo e tamanho |
+| **Conectores**          | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo                 |
+| **Executores isolados** | Rodam as análises fora do app, em ambiente separado e descartável                                               |
+| **Servidor MCP**        | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot                                       |
+| **CLI (`npx leakd`)**   | Roda a análise no computador da pessoa e envia só o resultado                                                   |
 
 ## Três jeitos de verificar (todos chegam ao mesmo painel)
 
