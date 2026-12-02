@@ -1,0 +1,17 @@
+import type { LabSite } from "../lab-site";
+
+export const VITE_DEV_SERVER: LabSite = {
+  name: "vite-dev-server",
+  description: "App publicado por engano em modo de desenvolvimento do Vite",
+  pages: {
+    "/": {
+      headers: { "content-type": "text/html" },
+      body: [
+        "<html><head>",
+        '<script type="module" src="/@vite/client"></script>',
+        '</head><body><div id="root"></div></body></html>',
+      ].join(""),
+    },
+  },
+  expectedTechnologies: ["vite-dev-server"],
+};

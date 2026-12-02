@@ -1,0 +1,30 @@
+# @leakd/laboratorio
+
+O laboratório do Leakd: sites de exemplo que imitam apps reais, com e sem falhas, para provar o motor de ponta a ponta sem tocar em nenhum app de verdade.
+
+## Como funciona
+
+- Cada site (`LabSite`) é escrito só com dados: as páginas por caminho, os cabeçalhos, os cookies, os registros de DNS e o que o motor deve encontrar nele.
+- `startLabSite` sobe o site na própria máquina, numa porta sorteada. Os testes conversam com ele pelo cliente de laboratório da sonda (`@leakd/sonda/testing`), que é o cliente de verdade com a única diferença de enxergar a própria máquina.
+- `createLabDnsClient` responde ao DNS só pelo site de exemplo.
+- Todo site da lista `LAB_SITES` passa automaticamente por todos os testes de ponta a ponta. Site novo entra na lista e já é testado.
+
+## Sites de hoje
+
+| Site                      | O que imita                                         |
+| ------------------------- | --------------------------------------------------- |
+| `plain-site`              | Site simples, sem pistas de tecnologia              |
+| `next-supabase-on-vercel` | Next.js na Vercel, com banco e login no Supabase    |
+| `firebase-spa-on-netlify` | Página única na Netlify, com Firebase e Analytics   |
+| `wordpress-on-apache`     | WordPress num servidor Apache com PHP               |
+| `vite-dev-server`         | App publicado por engano em modo de desenvolvimento |
+| `s3-behind-cloudfront`    | Site na Amazon, com imagens no S3 e CloudFront      |
+
+## Regras
+
+- Só os testes podem usar este pacote. O lint barra qualquer outro uso.
+- Nenhum dado real: nomes, chaves e endereços são inventados.
+
+## Como testar
+
+`pnpm test` na raiz (ou dentro desta pasta). Cobertura mínima: 90%.
