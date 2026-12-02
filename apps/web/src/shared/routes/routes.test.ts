@@ -19,10 +19,8 @@ describe("findingPath", () => {
 });
 
 describe("proveOwnershipPath", () => {
-  it("carries the app address in the query", () => {
-    expect(proveOwnershipPath("https://meuapp.com.br")).toBe(
-      "/provar?app=https%3A%2F%2Fmeuapp.com.br",
-    );
+  it("carries the app id in the query", () => {
+    expect(proveOwnershipPath("app 1")).toBe("/provar?app=app+1");
   });
 });
 

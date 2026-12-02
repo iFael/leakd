@@ -1,33 +1,24 @@
 "use client";
 
 import { Button, TextField } from "@leakd/interface";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { ReactElement, SubmitEvent } from "react";
 
+import { startOwnershipProof } from "@/features/prove-ownership/prove-ownership-actions";
+import { START_PROOF_ERRORS } from "@/features/prove-ownership/start-proof-state";
 import { normalizeAppAddress } from "@/shared/app-address/app-address";
-import { proveOwnershipPath } from "@/shared/routes/routes";
 
 /** Desce o botão até a altura do campo: a linha do rótulo (18px) mais o espaço abaixo dele (8px). */
 const ALIGN_WITH_INPUT = "mt-6.5";
 
-const INVALID_ADDRESS_MESSAGE = "Digite o endereço do seu app, como meuapp.com.br.";
-
 /** Caminho 1: colar o link do app que já está no ar. */
 export function LinkCheck(): ReactElement {
-  const router = useRouter();
   const [typedAddress, setTypedAddress] = useState("");
-  const [isInvalid, setIsInvalid] = useState(false);
+  const { errorMessage, isSaving, start } = useStartProof();
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const address = normalizeAppAddress(typedAddress);
-    if (address === undefined) {
-      setIsInvalid(true);
-      return;
-    }
-    setIsInvalid(false);
-    router.push(proveOwnershipPath(address));
+    start(typedAddress);
   }
 
   return (
@@ -43,10 +34,10 @@ export function LinkCheck(): ReactElement {
           onChange={(event) => {
             setTypedAddress(event.target.value);
           }}
-          {...(isInvalid && { errorMessage: INVALID_ADDRESS_MESSAGE })}
+          {...(errorMessage !== undefined && { errorMessage })}
         />
-        <Button type="submit" className={ALIGN_WITH_INPUT}>
-          Verificar
+        <Button type="submit" className={ALIGN_WITH_INPUT} disabled={isSaving}>
+          {isSaving ? "Abrindo…" : "Verificar"}
         </Button>
       </div>
       <p className="text-small text-muted-foreground">
@@ -55,4 +46,28 @@ export function LinkCheck(): ReactElement {
       </p>
     </form>
   );
+}
+
+/** Guarda o app na conta e segue para a prova; só volta aqui se der errado. */
+function useStartProof(): {
+  readonly errorMessage: string | undefined;
+  readonly isSaving: boolean;
+  readonly start: (typedAddress: string) => void;
+} {
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
+  const [isSaving, startSaving] = useTransition();
+
+  function start(typedAddress: string): void {
+    const address = normalizeAppAddress(typedAddress);
+    if (address === undefined) {
+      setErrorMessage(START_PROOF_ERRORS.invalidAddress);
+      return;
+    }
+    setErrorMessage(undefined);
+    startSaving(async () => {
+      setErrorMessage((await startOwnershipProof(address)).errorMessage);
+    });
+  }
+
+  return { errorMessage, isSaving, start };
 }
