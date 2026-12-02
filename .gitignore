@@ -29,3 +29,9 @@ npm-debug.log*
 
 # Turborepo
 .turbo/
+
+# Robô de telas (Playwright)
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/

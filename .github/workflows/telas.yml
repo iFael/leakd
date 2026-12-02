@@ -1,0 +1,60 @@
+name: telas
+
+# O robô de telas: sobe o site e um banco e login locais (nada do banco de verdade)
+# e passa pelos caminhos como uma pessoa: entrar pelo e-mail, boas-vindas, telas da
+# conta e excluir a conta. O login pelo Google e pelo GitHub continua sendo testado à mão.
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telas-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+  SUPABASE_CLI_VERSION: 3.1.0
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  # Chave de teste pública da Cloudflare (sempre aprova).
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+
+jobs:
+  telas:
+    name: telas
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências (versões travadas)
+        run: pnpm install --frozen-lockfile
+
+      - name: Subir banco e login locais
+        run: npx --yes "supabase@$SUPABASE_CLI_VERSION" start
+
+      - name: Ligar o site ao banco local
+        # A chave local é a de teste que vem com o Supabase local, igual em toda máquina.
+        run: |
+          key="$(npx --yes "supabase@$SUPABASE_CLI_VERSION" status -o json | jq -r '.PUBLISHABLE_KEY // .ANON_KEY')"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >>"$GITHUB_ENV"
+
+      - name: Montar o site
+        run: pnpm --filter @leakd/web... build
+
+      - name: Instalar o navegador do robô
+        run: pnpm --filter @leakd/web exec playwright install --with-deps chromium
+
+      - name: Robô passa pelas telas
+        run: pnpm --filter @leakd/web e2e
