@@ -21,9 +21,9 @@ export function analysisPath(analysisId: string): string {
   return `/analises/${encodeURIComponent(analysisId)}`;
 }
 
-/** Tela de provar que o app é seu, já com o endereço que a pessoa digitou. */
-export function proveOwnershipPath(appAddress: string): string {
-  return `${ROUTES.proveOwnership}?${new URLSearchParams({ app: appAddress }).toString()}`;
+/** Tela de provar que um app da pessoa é dela. */
+export function proveOwnershipPath(appId: string): string {
+  return `${ROUTES.proveOwnership}?${new URLSearchParams({ app: appId }).toString()}`;
 }
 
 export function connectPlatformPath(platform: string): string {

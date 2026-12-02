@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HomeScreen } from "./home-screen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/features/prove-ownership/prove-ownership-actions", () => ({
+  startOwnershipProof: vi.fn(() => Promise.resolve({})),
+}));
 
 afterEach(cleanup);
 

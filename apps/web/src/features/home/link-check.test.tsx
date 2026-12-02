@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { startOwnershipProof } from "@/features/prove-ownership/prove-ownership-actions";
 
 import { LinkCheck } from "./link-check";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
-
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/features/prove-ownership/prove-ownership-actions", () => ({
+  startOwnershipProof: vi.fn(() => Promise.resolve({})),
+}));
 
 afterEach(() => {
   cleanup();
-  push.mockReset();
+  vi.clearAllMocks();
 });
 
 function submitAddress(address: string): void {
@@ -19,13 +21,28 @@ function submitAddress(address: string): void {
 }
 
 describe("LinkCheck", () => {
-  it("asks to prove ownership of a valid address", () => {
+  it("saves the app and goes on to prove it is yours", async () => {
     render(<LinkCheck />);
 
-    submitAddress("meuapp.com.br");
+    await act(async () => {
+      submitAddress("meuapp.com.br");
+      await Promise.resolve();
+    });
 
-    expect(push).toHaveBeenCalledWith("/provar?app=https%3A%2F%2Fmeuapp.com.br");
+    expect(startOwnershipProof).toHaveBeenCalledWith("https://meuapp.com.br");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("explains when the app could not be saved", async () => {
+    vi.mocked(startOwnershipProof).mockResolvedValueOnce({ errorMessage: "Tente de novo." });
+    render(<LinkCheck />);
+
+    await act(async () => {
+      submitAddress("meuapp.com.br");
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole("alert").textContent).toBe("Tente de novo.");
   });
 
   it("explains what to type when the address is not valid", () => {
@@ -33,7 +50,7 @@ describe("LinkCheck", () => {
 
     submitAddress("meuapp");
 
-    expect(push).not.toHaveBeenCalled();
+    expect(startOwnershipProof).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
       "Digite o endereço do seu app, como meuapp.com.br.",
     );

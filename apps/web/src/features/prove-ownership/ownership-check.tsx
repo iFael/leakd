@@ -1,41 +1,62 @@
 "use client";
 
 import { Button } from "@leakd/interface";
+import type { OwnershipMethod } from "@leakd/motor";
 import Link from "next/link";
+import { useState, useTransition } from "react";
 import type { ReactElement } from "react";
 
-import { useDemoDelay } from "@/shared/demo-delay/use-demo-delay";
 import { analysisPath } from "@/shared/routes/routes";
 
-/** Tempo da conferência na demonstração. Na Etapa 5 a conferência é de verdade. */
-export const OWNERSHIP_CHECK_DURATION_IN_MS = 1500;
+import { CONFIRMED_STATE, INITIAL_OWNERSHIP_CHECK_STATE } from "./ownership-check-state";
+import type { OwnershipCheckState } from "./ownership-check-state";
+import { checkOwnership } from "./prove-ownership-actions";
 
-/** Enquanto o motor não roda de verdade (Etapa 4), a verificação leva à análise de exemplo. */
+/** Enquanto a análise de verdade não chega às telas (Fase 4), a prova leva à análise de exemplo. */
 const EXAMPLE_ANALYSIS_ID = "exemplo";
 
-const STATUS_TEXTS = {
-  idle: "Depois de colocar, clique para a gente conferir.",
-  waiting: "Procurando o código no seu app…",
-  done: "Pronto, confirmamos que o app é seu.",
-} as const;
+const WAITING_MESSAGE = "Procurando o código no seu app…";
 
-/** Confere a prova e libera a verificação. */
-export function OwnershipCheck(): ReactElement {
-  const check = useDemoDelay(OWNERSHIP_CHECK_DURATION_IN_MS);
+interface OwnershipCheckProps {
+  readonly appId: string;
+  readonly isProven: boolean;
+  /** O jeito escolhido. Vazio quando ele ainda não pode ser conferido. */
+  readonly proofMethod: OwnershipMethod | undefined;
+}
+
+/** Confere a prova de verdade e libera a verificação. */
+export function OwnershipCheck({
+  appId,
+  isProven,
+  proofMethod,
+}: OwnershipCheckProps): ReactElement {
+  const [state, setState] = useState<OwnershipCheckState>(
+    isProven ? CONFIRMED_STATE : INITIAL_OWNERSHIP_CHECK_STATE,
+  );
+  const [isChecking, startChecking] = useTransition();
+
+  function handleCheck(): void {
+    if (proofMethod === undefined) return;
+    startChecking(async () => {
+      setState(await checkOwnership(appId, proofMethod));
+    });
+  }
 
   return (
     <div
       className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"
       aria-live="polite"
     >
-      <span className="text-small text-muted-foreground">{STATUS_TEXTS[check.state]}</span>
-      {check.state === "done" ? (
+      <span className="text-small text-muted-foreground">
+        {isChecking ? WAITING_MESSAGE : state.message}
+      </span>
+      {state.status === "confirmed" ? (
         <Button asChild>
           <Link href={analysisPath(EXAMPLE_ANALYSIS_ID)}>Começar a verificação</Link>
         </Button>
       ) : (
-        <Button disabled={check.state === "waiting"} onClick={check.start}>
-          {check.state === "waiting" ? "Conferindo…" : "Já coloquei, conferir"}
+        <Button disabled={isChecking || proofMethod === undefined} onClick={handleCheck}>
+          {isChecking ? "Conferindo…" : "Já coloquei, conferir"}
         </Button>
       )}
     </div>

@@ -38,6 +38,9 @@ importers:
       '@leakd/motor':
         specifier: workspace:*
         version: link:../../packages/motor
+      '@leakd/sonda':
+        specifier: workspace:*
+        version: link:../../packages/sonda
       '@supabase/ssr':
         specifier: 0.12.7
         version: 0.12.7(@supabase/supabase-js@2.120.0)
