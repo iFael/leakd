@@ -18,7 +18,7 @@ Funciona com qualquer app, feito com IA ou não, hospedado em qualquer plataform
 
 ## Status
 
-Em desenvolvimento. Acompanhe em [Etapas do projeto](docs/etapas.md).
+Em desenvolvimento.
 
 ## Como rodar no seu computador
 
@@ -49,7 +49,6 @@ São os mesmos passos da verificação automática `qualidade`, que roda em todo
 
 ## Documentação
 
-- [Etapas do projeto](docs/etapas.md)
 - [Padrões de código](docs/padroes-de-codigo.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Como contribuir](CONTRIBUTING.md)

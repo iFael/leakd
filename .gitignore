@@ -35,3 +35,6 @@ playwright-report/
 test-results/
 supabase/.temp/
 supabase/.branches/
+
+# Planos das etapas: ficam só na máquina, nunca no repositório
+/planos/

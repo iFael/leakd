@@ -17,6 +17,7 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 ## Segurança
 
 - Nunca escreva senhas, chaves, tokens ou dados pessoais no código, nos commits ou nos PRs. O repositório é público.
+- Material do desenvolvimento que o código não precisa (planos das etapas, anotações, rascunhos) fica só na máquina, em pasta ignorada pelo Git (`planos/`). Nunca suba esse material para o repositório.
 - Nunca desative uma verificação automática, um teste ou uma regra de proteção para fazer algo passar.
 
 ## Código
