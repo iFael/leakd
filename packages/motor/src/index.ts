@@ -72,3 +72,13 @@ export type { Technology, TechnologyKind } from "./technology/technology";
 export { TECHNOLOGY_KINDS } from "./technology/technology";
 export type { OwnershipMethod } from "./ownership/ownership-method";
 export { OWNERSHIP_METHODS } from "./ownership/ownership-method";
+export { findMetaTokens, MAXIMUM_HEAD_CHARACTERS } from "./ownership/find-meta-tokens";
+export {
+  isOwnershipToken,
+  OWNERSHIP_DNS_LABEL,
+  OWNERSHIP_PROOF_NAME,
+  ownershipDnsRecord,
+  ownershipMetaTag,
+} from "./ownership/ownership-proof";
+export type { OwnershipCheck, OwnershipCheckResult } from "./ownership/verify-ownership";
+export { OWNERSHIP_CHECK_RESULTS, verifyOwnership } from "./ownership/verify-ownership";
