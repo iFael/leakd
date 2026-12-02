@@ -211,6 +211,28 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/laboratorio:
+    dependencies:
+      '@leakd/motor':
+        specifier: workspace:*
+        version: link:../motor
+      '@leakd/sonda':
+        specifier: workspace:*
+        version: link:../sonda
+    devDependencies:
+      '@leakd/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/motor:
     devDependencies:
       '@leakd/config':

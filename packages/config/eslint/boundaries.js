@@ -47,7 +47,25 @@ const sondaRules = {
   },
 };
 
-// O cliente do laboratório enxerga a própria máquina: só pode existir nos testes.
+const laboratorioRules = {
+  files: ["packages/laboratorio/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...forbidPackages(
+            ["@leakd/interface", "@leakd/conectores", "@leakd/dados"],
+            "O laboratório só junta o motor e a sonda.",
+          ),
+          { group: UI_LIBRARIES, message: "O laboratório não usa React nem Next.js." },
+        ],
+      },
+    ],
+  },
+};
+
+// O laboratório e o cliente dele enxergam a própria máquina: só podem existir nos testes.
 const labClientRules = {
   files: ["**/*.{ts,tsx}"],
   ignores: ["**/*.test.{ts,tsx}", "**/*.test-helper.{ts,tsx}", "packages/sonda/src/testing/**"],
@@ -60,6 +78,10 @@ const labClientRules = {
           {
             name: "@leakd/sonda/testing",
             message: "O cliente do laboratório só pode ser usado nos testes.",
+          },
+          {
+            name: "@leakd/laboratorio",
+            message: "Os sites de exemplo do laboratório só podem ser usados nos testes.",
           },
         ],
       },
@@ -147,6 +169,7 @@ const appRules = {
 export const boundaryRules = [
   motorRules,
   sondaRules,
+  laboratorioRules,
   connectorRules,
   dataRules,
   interfaceRules,
