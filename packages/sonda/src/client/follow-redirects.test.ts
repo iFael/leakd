@@ -138,6 +138,24 @@ describe("the real client", () => {
   });
 });
 
+describe("internal addresses written in other ways", () => {
+  it.each([
+    ["http://2130706433/", "número inteiro"],
+    ["http://0x7f.1/", "hexadecimal"],
+    ["http://0177.0.0.1/", "octal"],
+    ["http://127.1/", "abreviado"],
+    ["http://0/", "zero"],
+    ["http://[::ffff:127.0.0.1]/", "embrulhado em IPv6"],
+    ["http://[0:0:0:0:0:ffff:a9fe:a9fe]/", "metadados da nuvem por extenso"],
+  ])("blocks %s (%s)", async (url) => {
+    const client = createWebClient(DEFAULT_WEB_LIMITS);
+
+    const result = await client.fetch({ url }, new AbortController().signal);
+
+    expect(result).toEqual({ isSuccess: false, reason: "blocked-address" });
+  });
+});
+
 describe("the guarded lookup", () => {
   it("answers in the single address form too", async () => {
     const lookup = createGuardedLookup(() => true);
