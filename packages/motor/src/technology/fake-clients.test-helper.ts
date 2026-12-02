@@ -2,7 +2,8 @@ import type { DnsClient } from "../dns/dns-client";
 import { fail, succeed } from "../result/result";
 import type { WebClient, WebResponse } from "../web/web-client";
 
-export type FakePage = Partial<Omit<WebResponse, "url">>;
+/** A resposta combinada. "url" é o endereço final, quando houve redirecionamento. */
+export type FakePage = Partial<WebResponse>;
 
 /** Um cliente de internet de mentira, que responde só aos endereços combinados. */
 export function createFakeWebClient(pages: Readonly<Record<string, FakePage>>): {
