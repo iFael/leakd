@@ -17,6 +17,7 @@ Leia e siga também o [CONTRIBUTING.md](CONTRIBUTING.md). Em caso de dúvida, pe
 ## Segurança
 
 - Nunca escreva senhas, chaves, tokens ou dados pessoais no código, nos commits ou nos PRs. O repositório é público.
+- Os planos das etapas ficam só na pasta local `planos/`, ignorada pelo Git. Nunca suba planos de etapa para o repositório.
 - Nunca desative uma verificação automática, um teste ou uma regra de proteção para fazer algo passar.
 
 ## Código
