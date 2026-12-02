@@ -6,6 +6,7 @@ O Leakd usa o Supabase (plano gratuito, servidor em São Paulo) para o banco e o
 
 - `migrations/`: cada mudança no banco, em ordem. Com elas dá para recriar o banco do zero. Uma mudança já aplicada nunca é editada: a correção vem numa migração nova.
 - `tests/`: os testes da trava de acesso. Rodam num Postgres descartável, nunca no banco de verdade.
+- `backup/`: a cópia de segurança diária e as conferências do banco (veja abaixo).
 
 ## A trava de acesso
 
@@ -28,3 +29,27 @@ supabase/tests/run.sh
 ```
 
 Precisa do Postgres 16 ou mais novo instalado. A verificação `qualidade` roda o mesmo teste em todo PR.
+
+## Cuidados diários com o banco
+
+A tarefa `cuidados-do-banco` do GitHub roda todo dia às 3h17 (horário de Brasília) e também pode ser rodada na mão, na aba Actions. Se algo falhar, o GitHub manda um e-mail.
+
+1. **Banco acordado:** acessa o banco como o site faz. O plano grátis dorme depois de 7 dias sem uso.
+2. **Cópia de segurança:** copia as contas e os dados das pessoas com o papel `backup_reader`, que só lê, e tranca o arquivo com senha (AES-256).
+3. **Guarda fora do Supabase:** envia a cópia para a Backblaze (bucket `leakd-copias-banco`), que apaga cada cópia depois de 30 dias.
+4. **Teste de restauração:** baixa a cópia que acabou de ser guardada, abre com a senha, restaura num Postgres descartável e confere que cada tabela tem o mesmo número de linhas do banco.
+5. **Alarme de limite:** falha se o tamanho do banco ou o número de contas passar de 80% do plano grátis.
+
+O registro da tarefa é público, então nenhum passo mostra dados do banco.
+
+As chaves ficam nos segredos do repositório, nunca no código: `SUPABASE_CHAVE_PUBLICA` (a chave pública que o site usa), `BANCO_URL_COPIA` (acesso do `backup_reader`), `COPIA_SENHA` (senha que tranca as cópias), `B2_KEY_ID` e `B2_APPLICATION_KEY` (chave da Backblaze que só pode ler e gravar nesse bucket). Sem a `COPIA_SENHA` as cópias não abrem: ela também fica guardada fora do GitHub, com o dono do projeto.
+
+### Restaurar uma cópia
+
+Baixe o arquivo da Backblaze e rode, com o Postgres 17 instalado:
+
+```bash
+BACKUP_PASSPHRASE='senha das cópias' supabase/backup/check-restore.sh leakd-banco-AAAA-MM-DD.tar.gpg
+```
+
+Isso prova que a cópia abre. Para voltar os dados para o Supabase, abra o arquivo com `gpg --decrypt` e use `pg_restore` no banco de destino.
