@@ -65,9 +65,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
           BACKUP_FILE: ${{ steps.backup.outputs.file }}
-        run: >-
-          aws s3 cp --only-show-errors --endpoint-url "$B2_ENDPOINT"
-          "$BACKUP_FILE" "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")"
+        run: supabase/backup/b2-copy.sh "$BACKUP_FILE" "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")"
 
       - name: Baixar a cópia guardada e restaurar num banco descartável
         env:
@@ -77,8 +75,7 @@ jobs:
           BACKUP_PASSPHRASE: ${{ secrets.COPIA_SENHA }}
         run: |
           downloaded="$RUNNER_TEMP/copia-baixada.tar.gpg"
-          aws s3 cp --only-show-errors --endpoint-url "$B2_ENDPOINT" \
-            "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")" "$downloaded"
+          supabase/backup/b2-copy.sh "s3://$B2_BUCKET/$(basename "$BACKUP_FILE")" "$downloaded"
           supabase/backup/check-restore.sh "$downloaded"
 
       - name: Alarme de limite do plano grátis
