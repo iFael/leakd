@@ -4,7 +4,7 @@ import { Button } from "@leakd/interface";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import type { FixGuide } from "@/features/analysis/analysis";
+import type { FixGuide } from "@leakd/motor";
 import { CopyButton } from "@/shared/copy-button/copy-button";
 
 interface FixInstructionsProps {
