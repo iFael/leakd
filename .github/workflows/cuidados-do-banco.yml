@@ -38,24 +38,27 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Instalar o Postgres 17 (mesma versão do banco)
+        id: postgres
+        run: |
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+
       - name: Banco acordado
         env:
           # A chave pública do site. Fica nos segredos só para não confundir o detector de chaves vazadas.
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_CHAVE_PUBLICA }}
         run: supabase/backup/check-awake.sh
 
-      - name: Instalar o Postgres 17 (mesma versão do banco)
-        run: |
-          sudo apt-get install -y -qq postgresql-common >/dev/null
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
-          sudo apt-get install -y -qq postgresql-17 >/dev/null
-
       - name: Tirar a cópia e trancar com senha
         id: backup
         env:
           DATABASE_URL: ${{ secrets.BANCO_URL_COPIA }}
           BACKUP_PASSPHRASE: ${{ secrets.COPIA_SENHA }}
-        run: echo "file=$(supabase/backup/create-backup.sh "$BACKUP_DIR")" >>"$GITHUB_OUTPUT"
+        run: |
+          file="$(supabase/backup/create-backup.sh "$BACKUP_DIR")"
+          echo "file=$file" >>"$GITHUB_OUTPUT"
 
       - name: Guardar na Backblaze
         env:
@@ -79,7 +82,8 @@ jobs:
           supabase/backup/check-restore.sh "$downloaded"
 
       - name: Alarme de limite do plano grátis
-        if: ${{ !cancelled() }}
+        # Roda mesmo se a cópia falhar, para o alarme nunca ficar mudo.
+        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
         env:
           DATABASE_URL: ${{ secrets.BANCO_URL_COPIA }}
         run: supabase/backup/check-limits.sh
