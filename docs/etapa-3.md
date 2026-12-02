@@ -45,6 +45,8 @@ Fase 2 concluída em 01/12/2026, testada na prática na prévia. Também entrara
 | 10  | Boas-vindas               | Aparece só no primeiro acesso               |
 | 11  | Excluir conta e dados     | Apaga a conta e tudo que é da pessoa (LGPD) |
 
+Fase 3 concluída em 01/12/2026, testada na prática na prévia. Também entrou: os e-mails de login ficaram mais compactos (aparecem inteiros ao abrir, sem rolar, e o Gmail não esconde o conteúdo em conversas repetidas). Ajuste no plano: os alertas e as conexões em Configurações ficam visíveis, mas desligados com o aviso "Em breve", porque dependem da vigilância (Etapa 4) e dos conectores (Etapa 5).
+
 ### Fase 4. Proteção e fechamento
 
 | #   | Entrega                | Pronto quando                                                                               |
