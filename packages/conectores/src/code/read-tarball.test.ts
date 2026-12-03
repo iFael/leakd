@@ -48,6 +48,17 @@ describe("readTarball", () => {
       skippedFiles: 0,
     });
   });
+});
+
+describe("readTarball file sizes", () => {
+  it("reads big dependency files, which have their own limit", () => {
+    const limits = { ...DEFAULT_CODE_LIMITS, maximumFileBytes: 10 };
+    const packed = packTar([{ name: "p/web/package-lock.json", content: '{"packages": {}}' }]);
+
+    expect(readTarball(packed, limits)?.files).toEqual([
+      { path: "web/package-lock.json", text: '{"packages": {}}' },
+    ]);
+  });
 
   it("keeps only the path of big or binary files", () => {
     const limits = { ...DEFAULT_CODE_LIMITS, maximumFileBytes: 10 };

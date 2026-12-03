@@ -3,6 +3,7 @@ import type { CheckModule } from "../module/check-module";
 import { abandonedSubdomainCheck } from "./abandoned-subdomain/abandoned-subdomain-check";
 import { browserProtectionCheck } from "./browser-protection/browser-protection-check";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
+import { codeLibrariesCheck } from "./code-libraries/code-libraries-check";
 import { codeSecretsCheck } from "./code-secrets/code-secrets-check";
 import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-check";
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
@@ -29,6 +30,7 @@ export const GENERAL_CHECKS: readonly Check[] = [
   sourceMapsCheck,
   scriptIntegrityCheck,
   vulnerableLibrariesCheck,
+  codeLibrariesCheck,
   exposedFilesCheck,
   developmentPagesCheck,
   openDatabaseCheck,

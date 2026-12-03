@@ -10,13 +10,19 @@ export interface CodeLimits {
   readonly maximumFiles: number;
   /** Arquivos maiores que isso entram só com o caminho, sem o conteúdo. */
   readonly maximumFileBytes: number;
+  /** Os arquivos de dependências (como o package-lock.json) costumam ser grandes e têm limite próprio. */
+  readonly maximumDependencyFileBytes: number;
 }
 
 export const DEFAULT_CODE_LIMITS: CodeLimits = {
   maximumUnpackedBytes: 200 * 1024 * 1024,
   maximumFiles: 20_000,
   maximumFileBytes: 512 * 1024,
+  maximumDependencyFileBytes: 16 * 1024 * 1024,
 };
+
+const DEPENDENCY_FILE =
+  /(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|Pipfile\.lock|requirements[^/]{0,40}\.txt)$/;
 
 /** O código lido do pacote (.tar.gz) que a plataforma entrega. */
 export interface UnpackedCode {
@@ -50,7 +56,10 @@ export function readTarball(packed: Uint8Array, limits: CodeLimits): UnpackedCod
       skippedFiles += 1;
       continue;
     }
-    files.push({ path, text: readText(entry.content, limits.maximumFileBytes) });
+    const maximumBytes = DEPENDENCY_FILE.test(path)
+      ? limits.maximumDependencyFileBytes
+      : limits.maximumFileBytes;
+    files.push({ path, text: readText(entry.content, maximumBytes) });
   }
   return { files, skippedFiles };
 }

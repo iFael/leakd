@@ -1,3 +1,4 @@
+import type { AdvisoryClient } from "../advisory/advisory-client";
 import type { DnsClient } from "../dns/dns-client";
 import type { CheckProblem, Finding } from "../finding/finding";
 import type { FixGuide } from "../guide/fix-guide";
@@ -57,6 +58,8 @@ export interface CheckContext {
   readonly dns: DnsClient;
   /** O que os conectores leram por dentro. Vazio quando nenhuma plataforma está ligada. */
   readonly inside: InsideSources;
+  /** A base pública de falhas conhecidas das bibliotecas (OSV). */
+  readonly advisories: AdvisoryClient;
   /** Avisa que o tempo da verificação acabou e ela deve parar. */
   readonly signal: AbortSignal;
 }

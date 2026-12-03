@@ -1,4 +1,11 @@
 export type {
+  AdvisoryClient,
+  PackageAdvisory,
+  PackageEcosystem,
+  PackageVersion,
+} from "./advisory/advisory-client";
+export { PACKAGE_ECOSYSTEMS, UNAVAILABLE_ADVISORIES } from "./advisory/advisory-client";
+export type {
   Check,
   CheckCategory,
   CheckContext,

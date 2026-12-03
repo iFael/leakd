@@ -1,3 +1,5 @@
+import type { AdvisoryClient } from "../advisory/advisory-client";
+import { UNAVAILABLE_ADVISORIES } from "../advisory/advisory-client";
 import type { Check } from "../check/check";
 import { CHECK_MODULES, GENERAL_CHECKS } from "../checks/check-catalog";
 import type { InsideSources } from "../inside/inside-sources";
@@ -35,6 +37,8 @@ const DEFAULT_CATALOG: AnalysisCatalog = {
 export interface AnalysisSources extends SnapshotSources {
   /** O que os conectores leram. Sem nada ligado, a análise olha só de fora. */
   readonly inside?: InsideSources;
+  /** A base de falhas conhecidas. Sem ela, a verificação das bibliotecas do código não conclui. */
+  readonly advisories?: AdvisoryClient;
 }
 
 export type AppAnalysis =
@@ -84,6 +88,7 @@ export async function analyzeApp(
       web: sources.web,
       dns: sources.dns,
       inside: sources.inside ?? NO_INSIDE_SOURCES,
+      advisories: sources.advisories ?? UNAVAILABLE_ADVISORIES,
     },
     timeLimitPerCheckMs: catalog.timeLimitPerCheckMs,
     concurrency: catalog.concurrency,
