@@ -5,7 +5,15 @@ import { NOT_SIGNED_IN } from "./current-person";
 import { createFakeClient } from "./fake-client.test-helper";
 
 const ANA = { sub: "pessoa-1", email: "ana@exemplo.com" };
-const ANA_ROW = { id: "pessoa-1", display_name: "Ana", has_seen_welcome: false, created_at: "" };
+const ANA_ROW = {
+  id: "pessoa-1",
+  display_name: "Ana",
+  has_seen_welcome: false,
+  created_at: "",
+  alert_new_problem_email: true,
+  alert_weekly_summary: false,
+};
+const ANA_ALERTS = { newProblemEmail: true, weeklySummary: false };
 
 describe("createAccountStore: reading", () => {
   it("reads the account of whoever signed in, with the login e-mail", async () => {
@@ -23,6 +31,7 @@ describe("createAccountStore: reading", () => {
         displayName: "Ana",
         email: "ana@exemplo.com",
         hasSeenWelcome: false,
+        alerts: ANA_ALERTS,
       },
     });
     expect(calls[0]?.table).toBe("profiles");
@@ -129,5 +138,23 @@ describe("createAccountStore: deleting", () => {
       isSuccess: false,
       reason: ACCOUNT_ERRORS.unavailable,
     });
+  });
+});
+
+describe("createAccountStore: alerts", () => {
+  it.each([
+    ["newProblemEmail", "alert_new_problem_email"],
+    ["weeklySummary", "alert_weekly_summary"],
+  ] as const)("turns the %s alert on or off in its own column", async (alert, column) => {
+    const { client, calls } = createFakeClient({
+      claims: ANA,
+      answer: { data: ANA_ROW, error: null },
+    });
+
+    const result = await createAccountStore(client).setAlert(alert, false);
+
+    expect(result.isSuccess).toBe(true);
+    expect(calls[0]?.steps).toContainEqual(["update", { [column]: false }]);
+    expect(calls[0]?.steps).toContainEqual(["eq", "id", "pessoa-1"]);
   });
 });

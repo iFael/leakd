@@ -6,7 +6,13 @@ import { firstAccessPath, welcomePath } from "./first-access";
 function account(hasSeenWelcome: boolean): { isSuccess: true; value: Account } {
   return {
     isSuccess: true,
-    value: { id: "pessoa-1", displayName: "", email: "ana@exemplo.com", hasSeenWelcome },
+    value: {
+      id: "pessoa-1",
+      displayName: "",
+      email: "ana@exemplo.com",
+      hasSeenWelcome,
+      alerts: { newProblemEmail: true, weeklySummary: false },
+    },
   };
 }
 

@@ -7,7 +7,18 @@ export interface Account {
   /** O e-mail do login. Muda só pelo login, nunca por aqui. */
   readonly email: string;
   readonly hasSeenWelcome: boolean;
+  readonly alerts: AlertChoices;
 }
+
+/** Os avisos que a pessoa escolheu receber. */
+export interface AlertChoices {
+  /** E-mail quando o vigia acha um problema novo. */
+  readonly newProblemEmail: boolean;
+  /** E-mail toda segunda-feira com a nota de cada app vigiado. */
+  readonly weeklySummary: boolean;
+}
+
+export type AlertId = keyof AlertChoices;
 
 /** Um app que a pessoa cadastrou para verificar. */
 export interface MonitoredApp {

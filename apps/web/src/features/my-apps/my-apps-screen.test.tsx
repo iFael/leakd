@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_SUMMARIES } from "./example-summaries.test-helper";
 import { MyAppsScreen, MyAppsUnavailable } from "./my-apps-screen";
+
+vi.mock("./monitoring-actions", () => ({ setAppMonitoring: vi.fn() }));
+vi.mock("@/features/run-analysis/run-analysis-actions", () => ({ startAnalysis: vi.fn() }));
 
 afterEach(cleanup);
 

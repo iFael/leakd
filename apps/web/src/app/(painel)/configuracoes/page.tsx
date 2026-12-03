@@ -12,6 +12,12 @@ export default async function SettingsPage(): Promise<ReactElement> {
     return <SettingsUnavailable />;
   }
   return (
-    <SettingsScreen account={{ name: account.value.displayName, email: account.value.email }} />
+    <SettingsScreen
+      account={{
+        name: account.value.displayName,
+        email: account.value.email,
+        alerts: account.value.alerts,
+      }}
+    />
   );
 }

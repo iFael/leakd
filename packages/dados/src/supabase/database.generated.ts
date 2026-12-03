@@ -19,6 +19,7 @@ export type Database = {
           id: string;
           owner_id: string;
           reports: NonNullable<Json>;
+          requested_by: string;
           score: number | null;
           started_at: string;
           status: string;
@@ -32,6 +33,7 @@ export type Database = {
           id?: string;
           owner_id: string;
           reports?: NonNullable<Json>;
+          requested_by?: string;
           score?: number | null;
           started_at?: string;
           status: string;
@@ -44,6 +46,7 @@ export type Database = {
           id?: string;
           owner_id?: string;
           reports?: NonNullable<Json>;
+          requested_by?: string;
           score?: number | null;
           started_at?: string;
           status?: string;
@@ -98,23 +101,66 @@ export type Database = {
       };
       profiles: {
         Row: {
+          alert_new_problem_email: boolean;
+          alert_weekly_summary: boolean;
           created_at: string;
           display_name: string;
           has_seen_welcome: boolean;
           id: string;
+          weekly_summary_sent_on: string | null;
         };
         ComputedFields: never;
         Insert: {
+          alert_new_problem_email?: boolean;
+          alert_weekly_summary?: boolean;
           created_at?: string;
           display_name?: string;
           has_seen_welcome?: boolean;
           id: string;
+          weekly_summary_sent_on?: string | null;
         };
         Update: {
+          alert_new_problem_email?: boolean;
+          alert_weekly_summary?: boolean;
           created_at?: string;
           display_name?: string;
           has_seen_welcome?: boolean;
           id?: string;
+          weekly_summary_sent_on?: string | null;
+        };
+        Relationships: [];
+      };
+      system_events: {
+        Row: {
+          details: NonNullable<Json>;
+          duration_ms: number | null;
+          event: string;
+          id: number;
+          level: string;
+          occurred_at: string;
+          outcome: string | null;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          details?: NonNullable<Json>;
+          duration_ms?: number | null;
+          event: string;
+          id?: never;
+          level: string;
+          occurred_at?: string;
+          outcome?: string | null;
+          source: string;
+        };
+        Update: {
+          details?: NonNullable<Json>;
+          duration_ms?: number | null;
+          event?: string;
+          id?: never;
+          level?: string;
+          occurred_at?: string;
+          outcome?: string | null;
+          source?: string;
         };
         Relationships: [];
       };
@@ -124,6 +170,8 @@ export type Database = {
     };
     Functions: {
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      monitored_owner_email: { Args: { owner: string }; Returns: string };
+      prune_system_events: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       [_ in never]: never;

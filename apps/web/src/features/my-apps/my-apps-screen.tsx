@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import { CURRENT_PLAN } from "@/features/plans/plans";
 import { ROUTES, analysisPath } from "@/shared/routes/routes";
 
+import { AppActions } from "./app-actions";
 import { summarizeApps } from "./app-summary";
 import type { AppSummary } from "./app-summary";
 
@@ -41,14 +42,15 @@ export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
 }
 
 const APP_ROW_CLASSES =
-  "grid grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] items-center gap-4 px-6 py-4";
+  "grid min-w-0 grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] items-center gap-4 px-6 py-4";
 
 function AppList({ apps }: MyAppsScreenProps): ReactElement {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
       {apps.map((app) => (
-        <li key={app.id}>
+        <li key={app.id} className="flex items-center justify-between gap-4 pr-6">
           <AppRow app={app} />
+          <AppActions app={app} />
         </li>
       ))}
     </ul>
@@ -84,11 +86,11 @@ function AppRow({ app }: { readonly app: AppSummary }): ReactElement {
     </>
   );
   if (app.analysisId === null) {
-    return <div className={APP_ROW_CLASSES}>{content}</div>;
+    return <div className={cn(APP_ROW_CLASSES, "flex-1")}>{content}</div>;
   }
   return (
     <Link
-      className={cn(APP_ROW_CLASSES, "hover:bg-surface", FOCUS_RING)}
+      className={cn(APP_ROW_CLASSES, "flex-1 hover:bg-surface", FOCUS_RING)}
       href={analysisPath(app.analysisId)}
     >
       {content}

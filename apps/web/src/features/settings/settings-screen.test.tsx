@@ -7,10 +7,15 @@ import { SettingsScreen, SettingsUnavailable } from "./settings-screen";
 vi.mock("@/features/session/sign-out-action", () => ({ signOut: vi.fn() }));
 vi.mock("./account-actions", () => ({ saveAccountName: vi.fn() }));
 vi.mock("./delete-account-action", () => ({ deleteAccount: vi.fn() }));
+vi.mock("./alert-actions", () => ({ saveAlert: vi.fn() }));
 
 afterEach(cleanup);
 
-const ACCOUNT = { name: "Ana Souza", email: "ana@exemplo.com" };
+const ACCOUNT = {
+  name: "Ana Souza",
+  email: "ana@exemplo.com",
+  alerts: { newProblemEmail: true, weeklySummary: false },
+};
 
 describe("SettingsScreen", () => {
   it("shows every section of the settings", () => {
@@ -33,14 +38,16 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("button", { name: "Salvar nome" })).toBeTruthy();
   });
 
-  it("does not pretend the alerts are saved yet", () => {
+  it("shows the alerts the person chose, without WhatsApp", () => {
     render(<SettingsScreen account={ACCOUNT} />);
 
-    const whatsapp = screen.getByRole<HTMLButtonElement>("switch", {
-      name: "WhatsApp para problemas graves",
+    const newProblem = screen.getByRole("switch", {
+      name: "E-mail quando aparecer um problema novo",
     });
-    expect(whatsapp.disabled).toBe(true);
-    expect(screen.getByText(/Em breve/)).toBeTruthy();
+    const weekly = screen.getByRole("switch", { name: "Resumo semanal" });
+    expect(newProblem.getAttribute("aria-checked")).toBe("true");
+    expect(weekly.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText(/WhatsApp/)).toBeNull();
   });
 
   it("shows that no platform is connected yet", () => {

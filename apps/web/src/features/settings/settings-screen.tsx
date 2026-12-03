@@ -1,3 +1,4 @@
+import type { AlertChoices } from "@leakd/dados";
 import { Button, Card } from "@leakd/interface";
 import Link from "next/link";
 import type { ReactElement } from "react";
@@ -12,7 +13,11 @@ import { ConnectionSettings } from "./connection-settings";
 import { DeleteAccount } from "./delete-account";
 
 interface SettingsScreenProps {
-  readonly account: { readonly name: string; readonly email: string };
+  readonly account: {
+    readonly name: string;
+    readonly email: string;
+    readonly alerts: AlertChoices;
+  };
 }
 
 /** Configurações: conta, avisos, plataformas conectadas, plano e saída. */
@@ -21,7 +26,7 @@ export function SettingsScreen({ account }: SettingsScreenProps): ReactElement {
     <div className="flex w-full max-w-[640px] flex-col gap-6">
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Configurações</h1>
       <AccountSettings name={account.name} email={account.email} />
-      <AlertSettings />
+      <AlertSettings alerts={account.alerts} />
       <ConnectionSettings />
       <PlanSummary />
       <AccountActions />

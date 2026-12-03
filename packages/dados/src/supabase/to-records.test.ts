@@ -34,7 +34,14 @@ describe("toAccount and toMonitoredApp", () => {
   it("translate the database names into the contract", () => {
     expect(
       toAccount(
-        { id: "pessoa-1", display_name: "Ana", has_seen_welcome: true, created_at: "" },
+        {
+          id: "pessoa-1",
+          display_name: "Ana",
+          has_seen_welcome: true,
+          created_at: "",
+          alert_new_problem_email: true,
+          alert_weekly_summary: true,
+        },
         "ana@exemplo.com",
       ),
     ).toEqual({
@@ -42,6 +49,7 @@ describe("toAccount and toMonitoredApp", () => {
       displayName: "Ana",
       email: "ana@exemplo.com",
       hasSeenWelcome: true,
+      alerts: { newProblemEmail: true, weeklySummary: true },
     });
 
     expect(toMonitoredApp(APP_ROW)).toEqual({
