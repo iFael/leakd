@@ -35,6 +35,7 @@ describe("toAppSummary", () => {
       source: "link · loja-da-ana.com.br",
       score: null,
       status: "idle",
+      statusLabel: null,
       lastCheck: "nunca verificado",
       analysisId: null,
       isProven: false,
@@ -51,7 +52,11 @@ describe("toAppSummary details", () => {
       ownership: { ...APP.ownership, method: "dns-txt" as const, verifiedAt: NOW },
     };
 
-    expect(toAppSummary(proven, null, NOW)).toMatchObject({ isProven: true, isMonitored: true });
+    expect(toAppSummary(proven, null, NOW)).toMatchObject({
+      isProven: true,
+      isMonitored: true,
+      statusLabel: "Vigiado",
+    });
   });
 
   it("turns the score into a status", () => {
@@ -74,7 +79,10 @@ describe("toAppSummary details", () => {
       lastCheck: "há 10 minutos",
       analysisId: "analise-1",
     });
-    expect(toAppSummary(APP, unreachable, NOW).status).toBe("idle");
+    expect(toAppSummary(APP, unreachable, NOW)).toMatchObject({
+      status: "idle",
+      statusLabel: "Não abriu",
+    });
   });
 });
 

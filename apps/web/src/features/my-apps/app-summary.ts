@@ -12,6 +12,8 @@ export interface AppSummary {
   /** Nota de 0 a 100, ou null quando ainda não há nota. */
   readonly score: number | null;
   readonly status: Status;
+  /** Troca o nome do status quando o padrão engana, ou null para o nome padrão. */
+  readonly statusLabel: string | null;
   readonly lastCheck: string;
   /** A última análise, ou null quando o app ainda não foi verificado. */
   readonly analysisId: string | null;
@@ -42,6 +44,16 @@ function statusFor(analysis: StoredAnalysis | null): Status {
   return statusForScore(analysis.score);
 }
 
+/**
+ * Sem nota, a bolinha é cinza. O nome padrão ("Não monitorado") só vale para app fora
+ * da vigilância que nunca foi verificado; nos outros casos, diz o que houve de fato.
+ */
+function statusLabelFor(app: MonitoredApp, analysis: StoredAnalysis | null): string | null {
+  if (analysis?.status === "unreachable") return "Não abriu";
+  if (analysis === null && app.isMonitored) return "Vigiado";
+  return null;
+}
+
 /** Junta o app e a última análise dele numa linha da tela. */
 export function toAppSummary(
   app: MonitoredApp,
@@ -54,6 +66,7 @@ export function toAppSummary(
     source: `link · ${new URL(app.address).host}`,
     score: latest?.score ?? null,
     status: statusFor(latest),
+    statusLabel: statusLabelFor(app, latest),
     lastCheck: describeLastCheck(latest?.finishedAt ?? latest?.startedAt ?? null, now),
     analysisId: latest?.id ?? null,
     isProven: app.ownership.verifiedAt !== null,
