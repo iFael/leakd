@@ -1,4 +1,5 @@
 import type { AnalysisRecorder, DueApp, MonitorDesk, SystemEvent } from "@leakd/dados/motor";
+import { UNAVAILABLE_ADVISORIES } from "@leakd/motor";
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 
@@ -74,7 +75,11 @@ export function fakeDeps({ desk = fakeDesk(), ...change }: DepsChange = {}): Fak
       emails.push(email);
       return ok(null);
     },
-    createClients: () => ({ web: { fetch: vi.fn() }, dns: { resolve: vi.fn() } }),
+    createClients: () => ({
+      web: { fetch: vi.fn() },
+      dns: { resolve: vi.fn() },
+      advisories: UNAVAILABLE_ADVISORIES,
+    }),
     siteUrl: "https://leakd.com.br",
     // Quinta-feira: sem resumo semanal.
     now: new Date("2026-12-03T12:00:00Z"),

@@ -1,3 +1,4 @@
+import { UNAVAILABLE_ADVISORIES } from "../advisory/advisory-client";
 import { describe, expect, it } from "vitest";
 
 import type { Check, CheckContext } from "../check/check";
@@ -47,6 +48,7 @@ function run(checks: Check[], timeLimitPerCheckMs = 1_000, concurrency = 2) {
       target: { url: "https://app.example" },
       web: UNUSED_WEB_CLIENT,
       dns: UNUSED_DNS_CLIENT,
+      advisories: UNAVAILABLE_ADVISORIES,
       site: EMPTY_SNAPSHOT,
       technologies: [],
       inside: NO_INSIDE_SOURCES,

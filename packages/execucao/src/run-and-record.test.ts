@@ -1,3 +1,4 @@
+import { UNAVAILABLE_ADVISORIES } from "@leakd/motor";
 import type { AnalysisRecorder, CompletedAnalysis, SystemEvent } from "@leakd/dados/motor";
 import type { DnsClient, WebClient } from "@leakd/motor";
 import { describe, expect, it, vi } from "vitest";
@@ -31,6 +32,10 @@ const silentDns: DnsClient = {
   resolve: () => Promise.resolve({ isSuccess: false, reason: "name-not-found" }),
 };
 
+function clientsWith(web: WebClient) {
+  return { web, dns: silentDns, advisories: UNAVAILABLE_ADVISORIES };
+}
+
 function webAnswering(status: number, body: string): WebClient {
   return {
     fetch: ({ url }) =>
@@ -56,7 +61,7 @@ describe("run and record", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: webAnswering(200, "<html><body>Loja</body></html>"), dns: silentDns },
+      clients: clientsWith(webAnswering(200, "<html><body>Loja</body></html>")),
     });
 
     const [result] = completed;
@@ -77,7 +82,7 @@ describe("run and record from the inside", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: webAnswering(200, "<html><body>Loja</body></html>"), dns: silentDns },
+      clients: clientsWith(webAnswering(200, "<html><body>Loja</body></html>")),
       readInside: (signal) => {
         signals.push(signal);
         return Promise.resolve({ unreadable: ["code"] });
@@ -97,7 +102,7 @@ describe("run and record when the app does not open", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: webAnswering(401, "Log in"), dns: silentDns },
+      clients: clientsWith(webAnswering(401, "Log in")),
     });
 
     expect(unreachable).toEqual(["access-blocked"]);
@@ -113,7 +118,7 @@ describe("run and record when something goes wrong", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: broken, dns: silentDns },
+      clients: clientsWith(broken),
     });
 
     expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
@@ -126,7 +131,7 @@ describe("run and record when something goes wrong", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: webAnswering(200, "<html></html>"), dns: silentDns },
+      clients: clientsWith(webAnswering(200, "<html></html>")),
     });
 
     expect(completed).toHaveLength(1);
@@ -143,7 +148,7 @@ describe("run and record when something goes wrong", () => {
       analysisId: "a-1",
       address: PAGE,
       recorder,
-      clients: { web: failing, dns: silentDns },
+      clients: clientsWith(failing),
     });
 
     expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
@@ -161,7 +166,7 @@ describe("run and record keeps a log", () => {
       address: PAGE,
       recorder,
       log,
-      clients: { web: webAnswering(200, "<html></html>"), dns: silentDns },
+      clients: clientsWith(webAnswering(200, "<html></html>")),
     });
 
     expect(events).toEqual([
@@ -187,7 +192,7 @@ describe("run and record keeps a log", () => {
       address: PAGE,
       recorder,
       log,
-      clients: { web: broken, dns: silentDns },
+      clients: clientsWith(broken),
     });
 
     expect(events[0]).toMatchObject({ level: "error", event: "analysis.save-failed" });
