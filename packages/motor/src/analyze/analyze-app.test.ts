@@ -59,7 +59,9 @@ describe("analyzeApp", () => {
     ]);
     expect(seen).toEqual([PAGE, "nextjs", "react"]);
   });
+});
 
+describe("analyzeApp when the page cannot be analyzed", () => {
   it("stops before any check when the page does not open", async () => {
     const analysis = await analyzeApp({
       target: { url: PAGE },
@@ -70,4 +72,19 @@ describe("analyzeApp", () => {
 
     expect(analysis).toEqual({ status: "unreachable", reason: "unreachable" });
   });
+
+  it.each([401, 403])(
+    "stops before any check when the page answers %i asking for login",
+    async (status) => {
+      const analysis = await analyzeApp({
+        target: { url: PAGE },
+        web: createFakeWebClient({ [PAGE]: { status, body: "<html>Log in to Vercel</html>" } })
+          .client,
+        dns: createFakeDnsClient({}),
+        signal,
+      });
+
+      expect(analysis).toEqual({ status: "unreachable", reason: "access-blocked" });
+    },
+  );
 });

@@ -92,5 +92,5 @@ export type {
 } from "./ownership/confirm-before-analysis";
 export { ANALYSIS_PERMISSIONS, confirmBeforeAnalysis } from "./ownership/confirm-before-analysis";
 export type { AnalysisCatalog, AppAnalysis } from "./analyze/analyze-app";
-export { ANALYSIS_SETTINGS, analyzeApp } from "./analyze/analyze-app";
+export { ACCESS_BLOCKED, ANALYSIS_SETTINGS, analyzeApp } from "./analyze/analyze-app";
 export { CHECK_MODULES, GENERAL_CHECKS, listAllChecks } from "./checks/check-catalog";
