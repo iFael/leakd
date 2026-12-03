@@ -12,7 +12,7 @@ const SETTINGS: GitHubAppSettings = {
   slug: "leakd",
   clientId: "Iv1.teste",
   clientSecret: "segredo-de-teste",
-  privateKey: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+  privateKey: privateKey.export({ type: "pkcs8", format: "pem" }),
 };
 
 interface Call {
@@ -84,7 +84,9 @@ describe("GitHub connector, linking the account", () => {
       JSON.stringify({ access_token: "acesso-dela" }),
     );
   });
+});
 
+describe("GitHub connector, refusing a link", () => {
   it("refuses an installation the person cannot see, even with a valid code", async () => {
     const { connector } = fakeGitHub(
       on("POST", "/login/oauth/access_token", () => json({ access_token: "acesso-dela" })),
@@ -162,7 +164,9 @@ describe("GitHub connector, opening a session", () => {
       reason: "access-revoked",
     });
   });
+});
 
+describe("GitHub connector, listing", () => {
   it("lists the repositories the person chose", async () => {
     const { connector } = fakeGitHub(
       installationToken(),

@@ -3,9 +3,9 @@ import type {
   ConnectionGrant,
   ConnectorResult,
 } from "../contract/connector";
-import type { PlatformHttp } from "../http/platform-http";
 import { readJson } from "../http/platform-http";
 import { callGitHub, readList, readString } from "./github-api";
+import type { GitHubContext } from "./github-context";
 import type { GitHubAppSettings } from "./github-settings";
 import { GITHUB_WEB } from "./github-settings";
 
@@ -24,31 +24,27 @@ export function installationUrl(settings: GitHubAppSettings, state: string): str
  * poderia trocar o número da instalação na volta e ligar o repositório de outra pessoa.
  */
 export async function completeInstallation(
-  settings: GitHubAppSettings,
-  http: PlatformHttp,
+  context: GitHubContext,
   callback: AuthorizationCallback,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<ConnectionGrant>> {
   const installationId = callback.get("installation_id") ?? "";
   const code = callback.get("code") ?? "";
   if (!INSTALLATION_ID.test(installationId) || !AUTHORIZATION_CODE.test(code)) {
     return { isSuccess: false, reason: "authorization-refused" };
   }
-  const userToken = await exchangeCode(settings, http, code, signal);
+  const userToken = await exchangeCode(context, code);
   if (!userToken.isSuccess) return userToken;
-  const found = await findInstallation(http, userToken.value, installationId, signal);
+  const found = await findInstallation(context, userToken.value, installationId);
   // O acesso da pessoa só serviu para conferir: é devolvido ao GitHub na hora.
-  await forgetUserToken(settings, http, userToken.value, signal);
+  await forgetUserToken(context, userToken.value);
   return found;
 }
 
 async function exchangeCode(
-  settings: GitHubAppSettings,
-  http: PlatformHttp,
+  { settings, http, signal }: GitHubContext,
   code: string,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<string>> {
-  const answer = await http(
+  const answer = await http.api(
     {
       url: `${GITHUB_WEB}/login/oauth/access_token`,
       method: "POST",
@@ -69,13 +65,12 @@ async function exchangeCode(
 }
 
 async function findInstallation(
-  http: PlatformHttp,
+  { http, signal }: GitHubContext,
   userToken: string,
   installationId: string,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<ConnectionGrant>> {
   const listed = await callGitHub(
-    http,
+    http.api,
     { path: "/user/installations?per_page=100", authorization: `Bearer ${userToken}` },
     signal,
   );
@@ -96,14 +91,12 @@ async function findInstallation(
 }
 
 async function forgetUserToken(
-  settings: GitHubAppSettings,
-  http: PlatformHttp,
+  { settings, http, signal }: GitHubContext,
   userToken: string,
-  signal: AbortSignal,
 ): Promise<void> {
   const basic = Buffer.from(`${settings.clientId}:${settings.clientSecret}`).toString("base64");
   await callGitHub(
-    http,
+    http.api,
     {
       path: `/applications/${encodeURIComponent(settings.clientId)}/token`,
       authorization: `Basic ${basic}`,

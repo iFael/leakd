@@ -1,7 +1,7 @@
 import type { ConnectorResult } from "../contract/connector";
-import type { PlatformHttp } from "../http/platform-http";
 import { createAppJwt } from "./app-jwt";
 import { callGitHub, readString } from "./github-api";
+import type { GitHubContext } from "./github-context";
 import type { GitHubAppSettings } from "./github-settings";
 import { READ_ONLY_PERMISSIONS } from "./github-settings";
 
@@ -10,13 +10,11 @@ import { READ_ONLY_PERMISSIONS } from "./github-settings";
  * cada análise e nunca é guardado. Instalação removida pela pessoa volta "access-revoked".
  */
 export async function createInstallationAccess(
-  settings: GitHubAppSettings,
-  http: PlatformHttp,
+  { settings, http, signal }: GitHubContext,
   installationId: string,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<string>> {
   const created = await callGitHub(
-    http,
+    http.api,
     {
       path: `/app/installations/${encodeURIComponent(installationId)}/access_tokens`,
       authorization: `Bearer ${appJwt(settings)}`,
@@ -34,13 +32,11 @@ export async function createInstallationAccess(
 
 /** Remove o app do Leakd da conta da pessoa no GitHub. */
 export async function removeInstallation(
-  settings: GitHubAppSettings,
-  http: PlatformHttp,
+  { settings, http, signal }: GitHubContext,
   installationId: string,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<null>> {
   const removed = await callGitHub(
-    http,
+    http.api,
     {
       path: `/app/installations/${encodeURIComponent(installationId)}`,
       authorization: `Bearer ${appJwt(settings)}`,

@@ -3,8 +3,8 @@ import type { CodeChange, CodeSource } from "@leakd/motor";
 import type { ConnectorResult } from "../contract/connector";
 import type { CodeLimits } from "../code/read-tarball";
 import { readTarball } from "../code/read-tarball";
-import type { PlatformHttp } from "../http/platform-http";
 import { callGitHub, describeStatus, readList, readString } from "./github-api";
+import type { GitHubHttp } from "./github-context";
 import { GITHUB_API } from "./github-settings";
 
 /** Quantas mudanças recentes do histórico entram na análise. */
@@ -13,23 +13,22 @@ const RECENT_CHANGES = 10;
 const MAXIMUM_ADDED_LINES = 2000;
 const REPOSITORY_ID = /^[0-9]{1,20}$/;
 
-/** Os dois clientes da leitura: o comum, e o do download do código, com limite maior. */
-export interface RepositoryHttp {
-  readonly api: PlatformHttp;
-  readonly download: PlatformHttp;
+/** Uma leitura de repositório: os clientes, o acesso de 1 hora, os limites e o sinal de parar. */
+export interface RepositoryReader {
+  readonly http: GitHubHttp;
+  readonly token: string;
+  readonly limits: CodeLimits;
+  readonly signal: AbortSignal;
 }
 
 /** Lê o código atual e as mudanças recentes de um repositório, só na memória. */
 export async function readRepository(
-  http: RepositoryHttp,
-  token: string,
+  reader: RepositoryReader,
   repositoryId: string,
-  limits: CodeLimits,
-  signal: AbortSignal,
 ): Promise<ConnectorResult<CodeSource>> {
   if (!REPOSITORY_ID.test(repositoryId)) return { isSuccess: false, reason: "project-not-found" };
   const call = (path: string) =>
-    callGitHub(http.api, { path, authorization: `Bearer ${token}` }, signal);
+    callGitHub(reader.http.api, { path, authorization: `Bearer ${reader.token}` }, reader.signal);
   const repository = await call(`/repositories/${repositoryId}`);
   if (!repository.isSuccess) return repository;
   const label = readString(repository.value, "full_name");
@@ -37,7 +36,10 @@ export async function readRepository(
   if (label === undefined || branch === undefined) {
     return { isSuccess: false, reason: "unexpected-response" };
   }
-  const code = await downloadCode(http.download, token, repositoryId, branch, limits, signal);
+  const code = await downloadCode(
+    reader,
+    `/repositories/${repositoryId}/tarball/${encodeURIComponent(branch)}`,
+  );
   if (!code.isSuccess) return code;
   const changes = await readRecentChanges(call, repositoryId, branch);
   if (!changes.isSuccess) return changes;
@@ -48,16 +50,12 @@ export async function readRepository(
 }
 
 async function downloadCode(
-  download: PlatformHttp,
-  token: string,
-  repositoryId: string,
-  branch: string,
-  limits: CodeLimits,
-  signal: AbortSignal,
+  { http, token, limits, signal }: RepositoryReader,
+  path: string,
 ): Promise<ConnectorResult<Pick<CodeSource, "files" | "skippedFiles">>> {
-  const answer = await download(
+  const answer = await http.download(
     {
-      url: `${GITHUB_API}/repositories/${repositoryId}/tarball/${encodeURIComponent(branch)}`,
+      url: `${GITHUB_API}${path}`,
       headers: { authorization: `Bearer ${token}`, "x-github-api-version": "2022-11-28" },
     },
     signal,

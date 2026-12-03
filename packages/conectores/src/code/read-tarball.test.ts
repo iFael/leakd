@@ -74,7 +74,9 @@ describe("readTarball", () => {
       `${"pasta/".repeat(30)}chave.pem`,
     );
   });
+});
 
+describe("readTarball limits", () => {
   it("counts the files past the limit without listing them", () => {
     const limits = { ...DEFAULT_CODE_LIMITS, maximumFiles: 1 };
     const packed = packTar([
