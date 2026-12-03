@@ -13,16 +13,20 @@ O Leakd usa o Supabase (plano gratuito, servidor em São Paulo) para o banco e o
 
 Todas as tabelas têm Row Level Security: cada pessoa só enxerga e muda o que é dela.
 
-| Tabela          | O que guarda                             | Quem entrou pode                                     |
-| --------------- | ---------------------------------------- | ---------------------------------------------------- |
-| `profiles`      | A conta (nome, boas-vindas, avisos)      | Ver e mudar a própria conta                          |
-| `apps`          | Os apps vigiados                         | Ver, cadastrar, mudar e apagar os próprios apps      |
-| `analyses`      | O resultado de cada verificação          | Só ver as próprias. Quem escreve é o motor (Etapa 4) |
-| `system_events` | Registros do sistema (logs), por 30 dias | Nada. Só o servidor do Leakd registra                |
+| Tabela                 | O que guarda                                                        | Quem entrou pode                                                           |
+| ---------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `profiles`             | A conta (nome, boas-vindas, avisos)                                 | Ver e mudar a própria conta                                                |
+| `apps`                 | Os apps vigiados                                                    | Ver, cadastrar, mudar e apagar os próprios apps                            |
+| `analyses`             | O resultado de cada verificação                                     | Só ver as próprias. Quem escreve é o motor (Etapa 4)                       |
+| `system_events`        | Registros do sistema (logs), por 30 dias                            | Nada. Só o servidor do Leakd registra                                      |
+| `platform_connections` | As contas de plataforma ligadas (GitHub, Vercel, Supabase)          | Ver as próprias, nunca o acesso guardado. Quem liga e desliga é o servidor |
+| `app_sources`          | De onde cada app é lido por dentro (repositório, hospedagem, banco) | Só ver os próprios. Quem escreve é o servidor                              |
 
 Cada app pode ter no máximo 6 análises por hora; a sétima é recusada pelo próprio banco.
 
-Quem não entrou não acessa nenhuma tabela. Apagar o login apaga a conta, os apps e as análises da pessoa.
+O acesso de uma conta ligada (`sealed_access`) fica criptografado pelo servidor, com uma chave que não fica no banco (`CONNECTOR_VAULT_KEY` na Vercel e `COFRE_CONECTORES_CHAVE` no GitHub). Quando a plataforma dá acesso de curta duração a cada análise, como o GitHub e a Vercel, nada fica guardado. Cada plataforma só serve a um tipo de leitura (GitHub ao código, Vercel à hospedagem, Supabase ao banco), e um app só é lido por contas do mesmo dono: as duas travas ficam no próprio banco.
+
+Quem não entrou não acessa nenhuma tabela. Apagar o login apaga a conta, os apps, as análises e as contas ligadas da pessoa.
 
 Para excluir a conta (LGPD), quem entrou chama a função `delete_own_account()`. Ela só apaga o login de quem chamou, lido do próprio login, e nunca de outra pessoa.
 
