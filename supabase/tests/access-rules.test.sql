@@ -290,6 +290,77 @@ select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
   'update public.analyses set reports = ''[]''',
   'a pessoa não mexe no resultado da própria análise');
 
+-- Vigilância: a pessoa escolhe os avisos, o vigia lê só o necessário e há limite de análises.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local role authenticated;
+update public.profiles set alert_new_problem_email = false, alert_weekly_summary = true;
+reset role;
+select tests.assert(
+  (select not alert_new_problem_email and alert_weekly_summary from public.profiles
+    where id = '00000000-0000-0000-0000-00000000000a'),
+  'a pessoa escolhe os próprios avisos');
+select tests.assert(
+  (select alert_new_problem_email from public.profiles where id = '00000000-0000-0000-0000-00000000000b'),
+  'mudar os avisos não toca na conta do outro');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.profiles set weekly_summary_sent_on = current_date',
+  'a pessoa não marca o resumo como enviado');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'select public.monitored_owner_email(''00000000-0000-0000-0000-00000000000b'')',
+  'a pessoa não descobre o e-mail de outra');
+select tests.assert(
+  (select public.monitored_owner_email('00000000-0000-0000-0000-00000000000a')) is null,
+  'sem app vigiado, o vigia não recebe e-mail nenhum');
+update public.apps set is_monitored = true where id = '10000000-0000-0000-0000-00000000000a';
+set local role leakd_motor;
+select tests.assert(
+  (select public.monitored_owner_email('00000000-0000-0000-0000-00000000000a')) = 'ana@exemplo.com',
+  'o vigia recebe o e-mail do dono de um app provado e vigiado');
+select tests.assert(
+  (select public.monitored_owner_email('00000000-0000-0000-0000-00000000000b')) is null,
+  'o vigia não recebe o e-mail de quem não tem app vigiado');
+update public.profiles set weekly_summary_sent_on = current_date
+  where id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+do $$
+begin
+  set local role leakd_motor;
+  perform email from auth.users;
+  raise exception 'FALHOU (deveria ter sido recusado): o vigia leu a tabela de logins';
+exception when insufficient_privilege then
+  reset role;
+  raise notice 'ok: o vigia não lê a tabela de logins';
+end;
+$$;
+do $$
+begin
+  set local role leakd_motor;
+  update public.profiles set display_name = 'x';
+  raise exception 'FALHOU (deveria ter sido recusado): o vigia mudou o nome da pessoa';
+exception when insufficient_privilege then
+  reset role;
+  raise notice 'ok: o vigia não muda a conta da pessoa';
+end;
+$$;
+update public.analyses set status = 'unreachable', unreachable_reason = 'unreachable', finished_at = now()
+  where status = 'scanning';
+insert into public.analyses (app_id, owner_id, status, unreachable_reason, finished_at)
+  select '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a',
+         'unreachable', 'unreachable', now()
+  from generate_series(1, 6 - (select count(*) from public.analyses
+    where app_id = '10000000-0000-0000-0000-00000000000a' and started_at > now() - interval '1 hour')::int);
+do $$
+begin
+  set local role leakd_motor;
+  insert into public.analyses (app_id, owner_id, status, requested_by)
+    values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'scanning', 'person');
+  raise exception 'FALHOU (deveria ter sido recusado): a sétima análise do app na mesma hora';
+exception when sqlstate 'LK429' then
+  reset role;
+  raise notice 'ok: no máximo 6 análises por app a cada hora';
+end;
+$$;
+
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
   'quem não entrou não exclui conta nenhuma');
