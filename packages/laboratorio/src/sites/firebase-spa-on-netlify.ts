@@ -30,5 +30,5 @@ export const FIREBASE_SPA_ON_NETLIFY: LabSite = {
   },
   expectedTechnologies: ["firebase", "firebase-storage", "netlify", "google-analytics"],
   isSecure: true,
-  expectedFindings: [],
+  expectedFindings: ["privacy/no-privacy-policy", "privacy/trackers-without-consent"],
 };

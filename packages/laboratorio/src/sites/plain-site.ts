@@ -12,5 +12,6 @@ export const PLAIN_SITE: LabSite = {
     "browser-protection/no-frame-protection",
     "browser-protection/no-content-security-policy",
     "browser-protection/no-content-type-protection",
+    "privacy/no-privacy-policy",
   ],
 };

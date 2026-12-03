@@ -32,5 +32,6 @@ export const FORGOTTEN_FILES_SITE: LabSite = {
     "exposed-files/git-folder",
     "development-pages/api-docs-public",
     "development-pages/test-page",
+    "privacy/no-privacy-policy",
   ],
 };

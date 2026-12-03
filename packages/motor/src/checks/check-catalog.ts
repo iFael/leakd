@@ -11,6 +11,7 @@ import { informationLeakCheck } from "./information-leak/information-leak-check"
 import { openDatabaseCheck } from "./open-database/open-database-check";
 import { openStorageCheck } from "./open-storage/open-storage-check";
 import { personalDataApiCheck } from "./personal-data-api/personal-data-api-check";
+import { privacyCheck } from "./privacy/privacy-check";
 import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
 import { sessionCookiesCheck } from "./session-cookies/session-cookies-check";
@@ -35,6 +36,7 @@ export const GENERAL_CHECKS: readonly Check[] = [
   informationLeakCheck,
   emailSpoofingCheck,
   abandonedSubdomainCheck,
+  privacyCheck,
 ];
 
 /** Os módulos por tecnologia, que só rodam quando a tecnologia é encontrada no app. */

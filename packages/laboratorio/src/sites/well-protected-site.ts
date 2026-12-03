@@ -22,8 +22,13 @@ export const WELL_PROTECTED_SITE: LabSite = {
         '<script src="https://cdn.jsdelivr.net/npm/biblioteca@1.2.3/dist/biblioteca.min.js"',
         ' integrity="sha384-exemplo" crossorigin="anonymous"></script>',
         '<script src="/assets/app-5d6e.js"></script>',
-        "</head><body>Tudo certo por aqui</body></html>",
+        "</head><body>Tudo certo por aqui",
+        '<footer><a href="/privacidade">Política de privacidade</a></footer></body></html>',
       ].join(""),
+    },
+    "/privacidade": {
+      headers: { ...PROTECTIVE_HEADERS, "content-type": "text/html" },
+      body: "<h1>Política de privacidade</h1><h2>Encarregado pelos dados pessoais</h2><p>privacidade@site.exemplo</p>",
     },
     "/assets/app-5d6e.js": {
       headers: { "content-type": "application/javascript" },
