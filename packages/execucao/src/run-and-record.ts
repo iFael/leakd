@@ -3,6 +3,7 @@ import { analyzeApp, summarizeReports } from "@leakd/motor";
 import type { CheckReport } from "@leakd/motor";
 
 import type { InternetClients } from "./internet-clients";
+import type { InsideReader } from "./read-inside";
 
 /** O tempo total de uma análise. O servidor da Vercel dá até 300 segundos; sobra folga para gravar. */
 export const ANALYSIS_TIME_LIMIT_IN_MS = 240_000;
@@ -17,6 +18,8 @@ export interface AnalysisJob {
   readonly address: string;
   readonly recorder: AnalysisRecorder;
   readonly clients: InternetClients;
+  /** Lê o app por dentro, pelas plataformas ligadas. Sem ele, a análise olha só de fora. */
+  readonly readInside?: InsideReader;
   /** Onde fica o registro de como a análise terminou. */
   readonly log?: EventLog;
   readonly timeLimitInMs?: number;
@@ -48,7 +51,13 @@ export async function runAndRecord(job: AnalysisJob): Promise<void> {
 async function analyzeAndSave(job: AnalysisJob): Promise<JobOutcome> {
   const signal = AbortSignal.timeout(job.timeLimitInMs ?? ANALYSIS_TIME_LIMIT_IN_MS);
   try {
-    const analysis = await analyzeApp({ target: { url: job.address }, ...job.clients, signal });
+    const inside = await job.readInside?.(signal);
+    const analysis = await analyzeApp({
+      target: { url: job.address },
+      ...job.clients,
+      signal,
+      ...(inside === undefined ? {} : { inside }),
+    });
     if (analysis.status === "unreachable") {
       return await closeUnreachable(job, toReason(analysis.reason));
     }

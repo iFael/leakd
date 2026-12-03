@@ -147,8 +147,8 @@ const executionRules = {
       {
         patterns: [
           ...forbidPackages(
-            ["@leakd/interface", "@leakd/conectores"],
-            "A execução junta o motor, a sonda e os dados, sem interface nem conectores.",
+            ["@leakd/interface"],
+            "A execução junta o motor, a sonda, os conectores e os dados, sem interface.",
           ),
           { group: UI_LIBRARIES, message: "A execução não usa React nem Next.js." },
         ],

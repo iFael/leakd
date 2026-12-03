@@ -13,7 +13,7 @@ O repositório é um monorepo (pnpm + Turborepo): várias partes independentes n
 | `packages/laboratorio` | Sites de exemplo para testar o motor de ponta a ponta | `motor` e `sonda`, só nos testes                                 |
 | `packages/conectores`  | Contrato que toda plataforma segue                    | Só os **tipos** do `motor`                                       |
 | `packages/dados`       | Contrato de acesso a contas, apps e análises          | Só os **tipos** do `motor`                                       |
-| `packages/execucao`    | Roda a análise e grava o resultado (site e vigia)     | `motor`, `sonda` e `dados`                                       |
+| `packages/execucao`    | Roda a análise e grava o resultado (site e vigia)     | `motor`, `sonda`, `conectores` e `dados`                         |
 | `packages/interface`   | Cores, fontes e componentes do guia de identidade     | Nada                                                             |
 | `packages/config`      | Regras compartilhadas de TypeScript, lint e testes    | Nada                                                             |
 | `apps/web`             | O site, em Next.js                                    | `interface`, `motor`, `conectores`, `dados`, `sonda`, `execucao` |

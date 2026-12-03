@@ -7,6 +7,12 @@ export interface InsideSources {
   readonly code?: CodeSource;
   readonly hosting?: HostingSource;
   readonly database?: DatabaseSource;
+  /**
+   * As plataformas ligadas que não deu para ler nesta análise (fora do ar, acesso tirado,
+   * tempo esgotado). As verificações delas saem como "não deu para verificar", nunca
+   * como "passou" nem como "não se aplica".
+   */
+  readonly unreadable?: readonly InsideSourceKind[];
 }
 
 export const INSIDE_SOURCE_KINDS = ["code", "hosting", "database"] as const;
