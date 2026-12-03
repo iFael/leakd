@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 // Montada na hora: o arquivo não pode ter nada com cara de chave de verdade.
 const PAYMENT_SECRET = ["sk", "live", "Lab0".repeat(6)].join("_");
@@ -10,7 +11,11 @@ export const LEAKY_BUNDLE_SITE: LabSite = {
   isSecure: true,
   pages: {
     "/": {
-      headers: { "content-type": "text/html", "strict-transport-security": "max-age=31536000" },
+      headers: {
+        ...PROTECTIVE_HEADERS,
+        "content-type": "text/html",
+        "strict-transport-security": "max-age=31536000",
+      },
       body: [
         "<html><head>",
         '<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>',

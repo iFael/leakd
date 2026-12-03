@@ -1,10 +1,14 @@
 import type { Check } from "../check/check";
 import type { CheckModule } from "../module/check-module";
+import { browserProtectionCheck } from "./browser-protection/browser-protection-check";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
+import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-check";
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
 import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
+import { informationLeakCheck } from "./information-leak/information-leak-check";
 import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
+import { sessionCookiesCheck } from "./session-cookies/session-cookies-check";
 import { sourceMapsCheck } from "./source-maps/source-maps-check";
 
 /** As verificações que servem para qualquer app, na ordem em que aparecem para a pessoa. */
@@ -15,6 +19,10 @@ export const GENERAL_CHECKS: readonly Check[] = [
   scriptIntegrityCheck,
   exposedFilesCheck,
   developmentPagesCheck,
+  browserProtectionCheck,
+  sessionCookiesCheck,
+  crossSiteAccessCheck,
+  informationLeakCheck,
 ];
 
 /** Os módulos por tecnologia, que só rodam quando a tecnologia é encontrada no app. */

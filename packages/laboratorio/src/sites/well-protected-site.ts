@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 /**
  * O site certo: tem tudo o que o Leakd confere. Nenhuma verificação pode
@@ -11,9 +12,11 @@ export const WELL_PROTECTED_SITE: LabSite = {
   pages: {
     "/": {
       headers: {
+        ...PROTECTIVE_HEADERS,
         "content-type": "text/html",
         "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
       },
+      cookies: ["sessao=valor; Path=/; Secure; HttpOnly; SameSite=Lax"],
       body: [
         "<html><head>",
         '<script src="https://cdn.jsdelivr.net/npm/biblioteca@1.2.3/dist/biblioteca.min.js"',

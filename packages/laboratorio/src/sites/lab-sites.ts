@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { CARELESS_API_SITE } from "./careless-api-site";
 import { FIREBASE_SPA_ON_NETLIFY } from "./firebase-spa-on-netlify";
 import { FORGOTTEN_FILES_SITE } from "./forgotten-files-site";
 import { LEAKY_BUNDLE_SITE } from "./leaky-bundle-site";
@@ -19,5 +20,6 @@ export const LAB_SITES: readonly LabSite[] = [
   S3_BEHIND_CLOUDFRONT,
   LEAKY_BUNDLE_SITE,
   FORGOTTEN_FILES_SITE,
+  CARELESS_API_SITE,
   WELL_PROTECTED_SITE,
 ];

@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 /** Um servidor com arquivos internos e páginas de desenvolvimento esquecidos na pasta publicada. */
 export const FORGOTTEN_FILES_SITE: LabSite = {
@@ -7,7 +8,11 @@ export const FORGOTTEN_FILES_SITE: LabSite = {
   isSecure: true,
   pages: {
     "/": {
-      headers: { "content-type": "text/html", "strict-transport-security": "max-age=31536000" },
+      headers: {
+        ...PROTECTIVE_HEADERS,
+        "content-type": "text/html",
+        "strict-transport-security": "max-age=31536000",
+      },
       body: "<html><body>Loja</body></html>",
     },
     "/.env": { headers: { "content-type": "text/plain" }, body: "APP_NAME=loja\nDB_HOST=banco\n" },

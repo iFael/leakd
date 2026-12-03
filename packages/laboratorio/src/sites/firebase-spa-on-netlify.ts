@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 export const FIREBASE_SPA_ON_NETLIFY: LabSite = {
   name: "firebase-spa-on-netlify",
@@ -6,6 +7,7 @@ export const FIREBASE_SPA_ON_NETLIFY: LabSite = {
   pages: {
     "/": {
       headers: {
+        ...PROTECTIVE_HEADERS,
         "content-type": "text/html",
         "strict-transport-security": "max-age=31536000",
         "x-nf-request-id": "01EXEMPLO",
