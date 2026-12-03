@@ -25,3 +25,8 @@ export {
   readJson,
 } from "./http/platform-http";
 export { findConnector } from "./registry/find-connector";
+export type { CodeLimits, UnpackedCode } from "./code/read-tarball";
+export { DEFAULT_CODE_LIMITS, readTarball } from "./code/read-tarball";
+export type { GitHubConnectorOptions } from "./github/github-connector";
+export { createGitHubConnector } from "./github/github-connector";
+export type { GitHubAppSettings } from "./github/github-settings";
