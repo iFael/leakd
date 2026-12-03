@@ -24,7 +24,7 @@ describe("FindingScreen", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       "Uma chave secreta do seu sistema aparece no código do site",
     );
-    expect(screen.getByText("· problema 2 de 3")).toBeTruthy();
+    expect(screen.getByText("· problema 2 de 3 · visto de fora, na página do app")).toBeTruthy();
     expect(screen.getByText("Grave")).toBeTruthy();
   });
 

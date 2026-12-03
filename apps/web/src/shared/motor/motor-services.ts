@@ -1,10 +1,12 @@
 import "server-only";
 
 import type { OwnershipRegistry } from "@leakd/dados";
-import type { AnalysisRecorder, EventLog, MotorDatabase } from "@leakd/dados/motor";
+import type { AnalysisRecorder, ConnectionDesk, EventLog, MotorDatabase } from "@leakd/dados/motor";
 import {
   connectMotorDatabase,
   createAnalysisRecorder,
+  createConnectionDesk,
+  createConnectionVault,
   createEventLog,
   createOwnershipRegistry,
 } from "@leakd/dados/motor";
@@ -32,6 +34,17 @@ export function getOwnershipRegistry(): OwnershipRegistry | undefined {
 export function getAnalysisRecorder(): AnalysisRecorder | undefined {
   const motorDatabase = getMotorDatabase();
   return motorDatabase && createAnalysisRecorder(motorDatabase);
+}
+
+/**
+ * As contas ligadas e de onde cada app é lido. Fica vazio sem o banco do motor ou sem
+ * a chave do cofre (CONNECTOR_VAULT_KEY): sem cofre, nenhum acesso é guardado nem lido.
+ */
+export function getConnectionDesk(): ConnectionDesk | undefined {
+  const motorDatabase = getMotorDatabase();
+  const vaultKey = process.env.CONNECTOR_VAULT_KEY;
+  if (motorDatabase === undefined || vaultKey === undefined || vaultKey === "") return undefined;
+  return createConnectionDesk(motorDatabase, createConnectionVault(vaultKey));
 }
 
 /**

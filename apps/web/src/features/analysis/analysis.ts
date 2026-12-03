@@ -1,8 +1,10 @@
-import type { Finding, FixGuide } from "@leakd/motor";
+import type { CheckSource, Finding, FixGuide } from "@leakd/motor";
 
 export interface AnalysisFinding extends Finding {
   readonly id: string;
   readonly guide: FixGuide;
+  /** Onde o problema foi visto: na página do app ou por dentro, numa plataforma ligada. */
+  readonly source: CheckSource;
 }
 
 interface AnalysisBase {

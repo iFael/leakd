@@ -15,6 +15,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@leakd/conectores": "workspace:*",
     "@leakd/dados": "workspace:*",
     "@leakd/execucao": "workspace:*",
     "@leakd/interface": "workspace:*",

@@ -28,13 +28,8 @@ export { createConnectionVault } from "./connection-vault";
 export type {
   AppSource,
   AppSourceLink,
-  ConnectedPlatform,
   ConnectionDesk,
   NewConnection,
   StoredConnection,
 } from "./connection-desk";
-export {
-  CONNECTED_PLATFORMS,
-  CONNECTION_DESK_ERRORS,
-  createConnectionDesk,
-} from "./connection-desk";
+export { CONNECTION_DESK_ERRORS, createConnectionDesk } from "./connection-desk";

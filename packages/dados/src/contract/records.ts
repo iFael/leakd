@@ -84,3 +84,17 @@ export interface AnalysisDetails extends StoredAnalysis {
   /** Por que o app não abriu. Só existe quando a análise não conseguiu abrir o app. */
   readonly unreachableReason: string | null;
 }
+
+/** As plataformas que a pessoa pode ligar ao Leakd. */
+export const CONNECTED_PLATFORMS = ["github", "vercel", "supabase"] as const;
+
+export type ConnectedPlatform = (typeof CONNECTED_PLATFORMS)[number];
+
+/** Uma conta de plataforma ligada, como a pessoa vê. O acesso guardado nunca vem junto. */
+export interface PlatformConnection {
+  readonly id: string;
+  readonly platform: ConnectedPlatform;
+  /** O nome que a pessoa reconhece na plataforma, como "iFael". */
+  readonly accountLabel: string;
+  readonly connectedAt: Date;
+}
