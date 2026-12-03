@@ -5,7 +5,7 @@ import { CLIENT_SECRETS_PROBLEMS as PROBLEMS } from "./client-secrets-problems";
 import type { SecretKind } from "./secret-catalog";
 
 /** Onde trocar cada tipo de chave, em palavras simples. */
-const WHERE_TO_REPLACE: Readonly<Record<SecretKind, string>> = {
+export const WHERE_TO_REPLACE: Readonly<Record<SecretKind, string>> = {
   payment: "no painel do seu meio de pagamento",
   cloud: "no painel da sua nuvem (como a AWS)",
   database: "no painel do seu banco de dados",
