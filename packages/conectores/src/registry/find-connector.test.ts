@@ -1,31 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import type { Connector } from "../contract/connector";
+import type { PlatformId } from "../contract/platform";
 import { findConnector } from "./find-connector";
 
-function createFakeConnector(id: string): Connector {
+function createFakeConnector(id: PlatformId): Connector {
+  const refused = () => Promise.resolve({ isSuccess: false, reason: "access-revoked" } as const);
   return {
     id,
     displayName: `Plataforma ${id}`,
     accessLevel: "read-only",
-    listTargets: () => Promise.resolve({ isSuccess: true, value: [] }),
+    authorizationUrl: () => `https://${id}.example/autorizar`,
+    completeAuthorization: refused,
+    openSession: refused,
+    disconnect: refused,
   };
 }
 
 describe("findConnector", () => {
-  it("returns the connector with the given id", () => {
-    const connectors = [createFakeConnector("first"), createFakeConnector("second")];
+  it("returns the connector of the platform", () => {
+    const connectors = [createFakeConnector("github"), createFakeConnector("vercel")];
 
-    const result = findConnector(connectors, "second");
-
-    expect(result).toEqual({ isSuccess: true, value: connectors[1] });
+    expect(findConnector(connectors, "vercel")).toBe(connectors[1]);
   });
 
-  it("fails with a reason when no connector has the given id", () => {
-    const connectors = [createFakeConnector("first")];
-
-    const result = findConnector(connectors, "missing");
-
-    expect(result).toEqual({ isSuccess: false, reason: "Conector desconhecido: missing" });
+  it("returns nothing when the platform has no connector", () => {
+    expect(findConnector([createFakeConnector("github")], "supabase")).toBeUndefined();
   });
 });

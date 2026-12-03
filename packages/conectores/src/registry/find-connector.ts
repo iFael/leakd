@@ -1,14 +1,10 @@
-import type { Result } from "@leakd/motor";
-
 import type { Connector } from "../contract/connector";
+import type { PlatformId } from "../contract/platform";
 
+/** O conector de uma plataforma, entre os que o servidor montou. */
 export function findConnector(
   connectors: readonly Connector[],
-  connectorId: string,
-): Result<Connector> {
-  const connector = connectors.find((candidate) => candidate.id === connectorId);
-  if (connector === undefined) {
-    return { isSuccess: false, reason: `Conector desconhecido: ${connectorId}` };
-  }
-  return { isSuccess: true, value: connector };
+  platform: PlatformId,
+): Connector | undefined {
+  return connectors.find((connector) => connector.id === platform);
 }
