@@ -4,6 +4,7 @@ import type { Check, CheckContext } from "../check/check";
 import type { CheckOutcome } from "../check/check-outcome";
 import { passed } from "../check/check-outcome";
 import type { FixGuide } from "../guide/fix-guide";
+import { NO_INSIDE_SOURCES } from "../inside/inside-sources";
 import { fail } from "../result/result";
 import type { DnsClient } from "../dns/dns-client";
 import { EMPTY_SNAPSHOT } from "../testing/site-snapshot.test-helper";
@@ -31,6 +32,7 @@ function createCheck(id: string, run: (context: CheckContext) => Promise<CheckOu
     id,
     title: id,
     category: "connection",
+    source: "site",
     references: [],
     problems: [],
     run,
@@ -47,6 +49,7 @@ function run(checks: Check[], timeLimitPerCheckMs = 1_000, concurrency = 2) {
       dns: UNUSED_DNS_CLIENT,
       site: EMPTY_SNAPSHOT,
       technologies: [],
+      inside: NO_INSIDE_SOURCES,
     },
     timeLimitPerCheckMs,
     concurrency,

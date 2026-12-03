@@ -39,6 +39,7 @@ export const vulnerableLibrariesCheck: Check = {
   id: CHECK_ID,
   title: "Bibliotecas sem falha conhecida",
   category: "dependencies",
+  source: "site",
   references: [{ source: "owasp-top-10", code: "A06:2021" }],
   problems: [PROBLEM],
   run: (context) => Promise.resolve(checkLibraries(context)),

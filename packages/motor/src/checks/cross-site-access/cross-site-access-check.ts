@@ -40,6 +40,7 @@ export const crossSiteAccessCheck: Check = {
   id: CHECK_ID,
   title: "Acesso de outros sites controlado",
   category: "browser-protection",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A01:2021" },
     { source: "owasp-top-10", code: "A05:2021" },

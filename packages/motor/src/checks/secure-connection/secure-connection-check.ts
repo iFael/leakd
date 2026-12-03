@@ -34,6 +34,7 @@ export const secureConnectionCheck: Check = {
   id: CHECK_ID,
   title: "Conexão segura (HTTPS)",
   category: "connection",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A02:2021" },
     { source: "owasp-secure-headers", code: "Strict-Transport-Security" },

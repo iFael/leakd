@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Check } from "../check/check";
+import type { Check, CheckSource } from "../check/check";
 import { failedWith, passed } from "../check/check-outcome";
 import { createFinding } from "../finding/finding";
 import { createFakeDnsClient, createFakeWebClient } from "../testing/fake-clients.test-helper";
@@ -10,11 +10,12 @@ import { analyzeApp } from "./analyze-app";
 const PAGE = "https://app.example/";
 const PROBLEM = { id: "example", severity: "low", title: "Exemplo" } as const;
 
-function createCheck(id: string, run: Check["run"]): Check {
+function createCheck(id: string, run: Check["run"], source: CheckSource = "site"): Check {
   return {
     id,
     title: id,
     category: "exposure",
+    source,
     references: [{ source: "owasp-top-10", code: "A05:2021" }],
     problems: [PROBLEM],
     run,
@@ -58,6 +59,64 @@ describe("analyzeApp", () => {
       "general",
     ]);
     expect(seen).toEqual([PAGE, "nextjs", "react"]);
+  });
+});
+
+const CODE = { projectLabel: "ana/loja", files: [], recentChanges: [], skippedFiles: 0 };
+
+function analyzeWithCode(check: Check) {
+  return analyzeApp(
+    {
+      target: { url: PAGE },
+      web: createFakeWebClient({ [PAGE]: { body: "<html></html>" } }).client,
+      dns: createFakeDnsClient({}),
+      signal,
+      inside: { code: CODE },
+    },
+    catalogWith({ generalChecks: [check] }),
+  );
+}
+
+describe("analyzeApp from the inside", () => {
+  it("gives the inside checks what the connectors read", async () => {
+    const seen: string[] = [];
+    const codeCheck = createCheck(
+      "code",
+      (context) => {
+        seen.push(context.inside.code?.projectLabel ?? "");
+        return Promise.resolve(passed());
+      },
+      "code",
+    );
+
+    const analysis = await analyzeWithCode(codeCheck);
+
+    expect(analysis.status === "completed" && analysis.reports).toEqual([
+      { checkId: "code", outcome: { status: "passed" } },
+    ]);
+    expect(seen).toEqual(["ana/loja"]);
+  });
+
+  it("never runs an inside check whose platform is not connected", async () => {
+    const calls: string[] = [];
+    const databaseCheck = createCheck(
+      "database",
+      () => {
+        calls.push("database");
+        return Promise.resolve(passed());
+      },
+      "database",
+    );
+
+    const analysis = await analyzeWithCode(databaseCheck);
+
+    expect(analysis.status === "completed" && analysis.reports).toEqual([
+      {
+        checkId: "database",
+        outcome: { status: "not-applicable", reason: "platform-not-connected" },
+      },
+    ]);
+    expect(calls).toEqual([]);
   });
 });
 

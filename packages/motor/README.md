@@ -15,6 +15,7 @@ O coração do Leakd: as verificações de segurança e o cálculo da nota de 0 
 - `summarizeReports` e `calculateScore`: a nota de 0 a 100, que conta só o que foi verificado de verdade. O que não deu para verificar aparece separado.
 - `Result`: sucesso ou falha com motivo, em vez de erros soltos.
 - `analyzeApp`: a análise de ponta a ponta. Visita a página uma vez, descobre as tecnologias e roda as verificações que se aplicam. Cada verificação recebe a página já lida (`site`), para não pedir a mesma coisa de novo ao app.
+- `InsideSources`: o que os conectores leram do app por dentro (código, hospedagem e banco), já no formato do Leakd. O motor não sabe de que plataforma veio cada parte. Cada verificação diz de onde olha o app (`source`): de fora, pela página (`site`), ou por dentro (`code`, `hosting` ou `database`). Uma verificação por dentro cuja plataforma não está ligada não roda e aparece como "não se aplica" (`platform-not-connected`).
 - `checks/`: as verificações, uma pasta para cada. Cada uma lista os problemas que sabe apontar (`problems`) e tem um guia para cada problema. O teste do catálogo confere que todo problema tem guia completo, que toda instrução para a IA termina pedindo para não mexer no resto do app e que nenhum texto promete segurança total.
 - `GENERAL_CHECKS` e `CHECK_MODULES`: o catálogo. Verificação nova entra numa pasta nova e numa linha do catálogo.
 

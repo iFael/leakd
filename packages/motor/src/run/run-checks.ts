@@ -1,6 +1,6 @@
 import type { Check, CheckContext } from "../check/check";
 import type { CheckOutcome } from "../check/check-outcome";
-import { inconclusive } from "../check/check-outcome";
+import { inconclusive, notApplicable } from "../check/check-outcome";
 
 /** O resultado de uma verificação dentro de uma análise. */
 export interface CheckReport {
@@ -41,6 +41,7 @@ export async function runChecks(options: RunChecksOptions): Promise<readonly Che
 }
 
 async function runOneCheck(check: Check, options: RunChecksOptions): Promise<CheckOutcome> {
+  if (!hasItsSource(check, options.context)) return notApplicable("platform-not-connected");
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -63,4 +64,9 @@ async function runOneCheck(check: Check, options: RunChecksOptions): Promise<Che
     clearTimeout(timer);
     controller.abort();
   }
+}
+
+/** Uma verificação por dentro precisa do que o conector da plataforma dela leu. */
+function hasItsSource(check: Check, context: RunChecksOptions["context"]): boolean {
+  return check.source === "site" || context.inside[check.source] !== undefined;
 }

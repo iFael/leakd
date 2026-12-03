@@ -1,5 +1,7 @@
 import type { Check } from "../check/check";
 import { CHECK_MODULES, GENERAL_CHECKS } from "../checks/check-catalog";
+import type { InsideSources } from "../inside/inside-sources";
+import { NO_INSIDE_SOURCES } from "../inside/inside-sources";
 import type { CheckModule } from "../module/check-module";
 import { selectChecks } from "../module/check-module";
 import type { CheckReport } from "../run/run-checks";
@@ -29,6 +31,12 @@ const DEFAULT_CATALOG: AnalysisCatalog = {
   ...ANALYSIS_SETTINGS,
 };
 
+/** O que a análise recebe: o app, as portas para a internet e o que foi lido por dentro. */
+export interface AnalysisSources extends SnapshotSources {
+  /** O que os conectores leram. Sem nada ligado, a análise olha só de fora. */
+  readonly inside?: InsideSources;
+}
+
 export type AppAnalysis =
   | {
       readonly status: "completed";
@@ -49,11 +57,11 @@ const ACCESS_BLOCKED_STATUSES: ReadonlySet<number> = new Set([401, 403]);
 
 /**
  * Analisa um app de ponta a ponta: visita a página só lendo, descobre do que o
- * app é feito e roda as verificações que se aplicam. A prova de que o app é da
+ * app é feito e roda as verificações que se aplicam, de fora e por dentro. A prova de que o app é da
  * pessoa é conferida antes, por quem pede a análise.
  */
 export async function analyzeApp(
-  sources: SnapshotSources,
+  sources: AnalysisSources,
   catalog: AnalysisCatalog = DEFAULT_CATALOG,
 ): Promise<AppAnalysis> {
   const site = await collectSnapshot(sources);
@@ -75,6 +83,7 @@ export async function analyzeApp(
       technologies,
       web: sources.web,
       dns: sources.dns,
+      inside: sources.inside ?? NO_INSIDE_SOURCES,
     },
     timeLimitPerCheckMs: catalog.timeLimitPerCheckMs,
     concurrency: catalog.concurrency,

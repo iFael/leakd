@@ -21,6 +21,7 @@ export const developmentPagesCheck: Check = {
   id: CHECK_ID,
   title: "Nada de desenvolvimento no ar",
   category: "exposure",
+  source: "site",
   references: [{ source: "owasp-top-10", code: "A05:2021" }],
   problems: Object.values(PROBLEMS),
   run: checkDevelopmentPages,

@@ -29,6 +29,7 @@ export const informationLeakCheck: Check = {
   id: CHECK_ID,
   title: "Sem informação demais",
   category: "exposure",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A05:2021" },
     { source: "owasp-secure-headers", code: "Server" },
