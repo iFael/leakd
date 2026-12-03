@@ -1,7 +1,7 @@
 // Entrada separada (`@leakd/dados/motor`): o acesso do motor abre conexão direta com o
 // banco e só pode existir no servidor. Fora da entrada principal, nenhuma tela leva isso
 // para o navegador por engano.
-export type { AnalysisRecorder, CompletedAnalysis } from "./analysis-recorder";
+export type { AnalysisRecorder, AnalysisRequester, CompletedAnalysis } from "./analysis-recorder";
 export { ANALYSIS_RECORDER_ERRORS, createAnalysisRecorder } from "./analysis-recorder";
 export type { MotorDatabase, MotorRow, MotorValue } from "./motor-database";
 export { connectMotorDatabase, isMotorDatabaseUrl } from "./motor-database";

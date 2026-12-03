@@ -139,6 +139,24 @@ const dataRules = {
   },
 };
 
+const executionRules = {
+  files: ["packages/execucao/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...forbidPackages(
+            ["@leakd/interface", "@leakd/conectores"],
+            "A execução junta o motor, a sonda e os dados, sem interface nem conectores.",
+          ),
+          { group: UI_LIBRARIES, message: "A execução não usa React nem Next.js." },
+        ],
+      },
+    ],
+  },
+};
+
 const interfaceRules = {
   files: ["packages/interface/**"],
   rules: {
@@ -172,6 +190,7 @@ export const boundaryRules = [
   laboratorioRules,
   connectorRules,
   dataRules,
+  executionRules,
   interfaceRules,
   appRules,
   labClientRules,

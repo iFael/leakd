@@ -1,6 +1,8 @@
 import type { AnalysisRecorder } from "@leakd/dados/motor";
 import { analyzeApp, summarizeReports } from "@leakd/motor";
-import type { CheckReport, DnsClient, WebClient } from "@leakd/motor";
+import type { CheckReport } from "@leakd/motor";
+
+import type { InternetClients } from "./internet-clients";
 
 /** O tempo total de uma análise. O servidor da Vercel dá até 300 segundos; sobra folga para gravar. */
 export const ANALYSIS_TIME_LIMIT_IN_MS = 240_000;
@@ -14,7 +16,7 @@ export interface AnalysisJob {
   readonly analysisId: string;
   readonly address: string;
   readonly recorder: AnalysisRecorder;
-  readonly clients: { readonly web: WebClient; readonly dns: DnsClient };
+  readonly clients: InternetClients;
   readonly timeLimitInMs?: number;
 }
 

@@ -42,6 +42,7 @@ Mais tarde entram `apps/cli` (`npx leakd`) e `apps/mcp`, reaproveitando o mesmo 
 | `packages/laboratorio` | `motor`, `sonda`, `node:*`      | `interface`, `conectores`, `dados`, `apps`, Next.js, React; e ninguém o usa fora dos testes |
 | `packages/conectores`  | `motor` (só os tipos)           | `interface`, `dados`, `sonda`, `apps`                                                       |
 | `packages/dados`       | `motor` (só os tipos)           | `interface`, `conectores`, `apps`, Next.js, React                                           |
+| `packages/execucao`    | `motor`, `sonda`, `dados`       | `interface`, `conectores`, `apps`, Next.js, React                                           |
 | `packages/interface`   | React e o guia de identidade    | `motor`, `conectores`, `dados`, regra de negócio                                            |
 
 Essas fronteiras são conferidas pelo lint. Importação proibida quebra o PR. O cliente de laboratório (`@leakd/sonda/testing`), que aceita a própria máquina, e os sites de exemplo (`@leakd/laboratorio`) só podem ser usados nos testes.

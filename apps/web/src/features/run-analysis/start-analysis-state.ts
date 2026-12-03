@@ -9,5 +9,6 @@ export const START_ANALYSIS_ERRORS = {
   proofGone:
     "O código de prova não está mais no seu site ou domínio. Coloque o código de volta e confirme de novo.",
   alreadyRunning: "Este app já está sendo verificado. Aguarde terminar.",
+  tooMany: "Este app já foi verificado várias vezes na última hora. Tente de novo mais tarde.",
   unavailable: "Não conseguimos começar a verificação agora. Tente de novo em alguns minutos.",
 } as const;

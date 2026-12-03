@@ -43,11 +43,13 @@ describe("analysis recorder: start", () => {
   it("closes a stuck analysis of the app and starts a new one", async () => {
     const { database, calls } = fakeDatabase({ rows: [{ id: ANALYSIS_ID }] });
 
-    await expect(createAnalysisRecorder(database).start(APP_ID, OWNER_ID)).resolves.toEqual({
+    await expect(
+      createAnalysisRecorder(database).start(APP_ID, OWNER_ID, "person"),
+    ).resolves.toEqual({
       isSuccess: true,
       value: ANALYSIS_ID,
     });
-    expect(calls.map((call) => call.values)).toEqual([[APP_ID], [APP_ID, OWNER_ID]]);
+    expect(calls.map((call) => call.values)).toEqual([[APP_ID], [APP_ID, OWNER_ID, "person"]]);
     expect(calls[0]?.statement).toMatch(/interval '10 minutes'/);
     expect(calls[1]?.statement).toMatch(/returning id$/);
   });
@@ -55,11 +57,14 @@ describe("analysis recorder: start", () => {
   it.each([
     ["23505", ANALYSIS_RECORDER_ERRORS.alreadyRunning],
     ["42501", ANALYSIS_RECORDER_ERRORS.notAllowed],
+    ["LK429", ANALYSIS_RECORDER_ERRORS.tooMany],
     ["08006", ANALYSIS_RECORDER_ERRORS.unavailable],
   ])("explains the database code %s", async (code, reason) => {
     const { database } = fakeDatabase({ error: Object.assign(new Error("x"), { code }) });
 
-    await expect(createAnalysisRecorder(database).start(APP_ID, OWNER_ID)).resolves.toEqual({
+    await expect(
+      createAnalysisRecorder(database).start(APP_ID, OWNER_ID, "person"),
+    ).resolves.toEqual({
       isSuccess: false,
       reason,
     });
@@ -68,7 +73,9 @@ describe("analysis recorder: start", () => {
   it("does not trust an answer without the new id", async () => {
     const { database } = fakeDatabase({ rows: [{ id: 7 }] });
 
-    expect((await createAnalysisRecorder(database).start(APP_ID, OWNER_ID)).isSuccess).toBe(false);
+    expect(
+      (await createAnalysisRecorder(database).start(APP_ID, OWNER_ID, "person")).isSuccess,
+    ).toBe(false);
   });
 });
 

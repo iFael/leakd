@@ -2,6 +2,8 @@ import { createAppStore, readCurrentPerson } from "@leakd/dados";
 import type { AppStore, MonitoredApp } from "@leakd/dados";
 import { verifyOwnership } from "@leakd/motor";
 import type * as Motor from "@leakd/motor";
+import { runAndRecord } from "@leakd/execucao";
+import type * as Execution from "@leakd/execucao";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +11,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAnalysisRecorder, getOwnershipRegistry } from "@/shared/motor/motor-services";
 
 import { startAnalysis } from "./run-analysis-actions";
-import { runAndRecord } from "./run-and-record";
 import { START_ANALYSIS_ERRORS } from "./start-analysis-state";
 
 vi.mock("server-only", () => ({}));
@@ -21,10 +22,13 @@ vi.mock("@/shared/supabase/server-client", () => ({
 vi.mock("@/shared/motor/motor-services", () => ({
   getOwnershipRegistry: vi.fn(),
   getAnalysisRecorder: vi.fn(),
-  createInternetClients: vi.fn(() => ({ web: {}, dns: {} })),
 }));
 vi.mock("@leakd/dados", () => ({ createAppStore: vi.fn(), readCurrentPerson: vi.fn() }));
-vi.mock("./run-and-record", () => ({ runAndRecord: vi.fn() }));
+vi.mock("@leakd/execucao", async (importOriginal) => ({
+  ...(await importOriginal<typeof Execution>()),
+  createInternetClients: vi.fn(() => ({ web: {}, dns: {} })),
+  runAndRecord: vi.fn(),
+}));
 vi.mock("@leakd/motor", async (importOriginal) => ({
   ...(await importOriginal<typeof Motor>()),
   verifyOwnership: vi.fn(),
@@ -72,7 +76,7 @@ describe("start analysis", () => {
   it("checks the proof again, starts the analysis for the owner and runs it after answering", async () => {
     await startAnalysis("app-1");
 
-    expect(recorder.start).toHaveBeenCalledWith("app-1", "pessoa-1");
+    expect(recorder.start).toHaveBeenCalledWith("app-1", "pessoa-1", "person");
     expect(redirect).toHaveBeenCalledWith("/analises/analise-1");
     const [job] = vi.mocked(after).mock.calls[0] ?? [];
     await (job as () => Promise<void>)();
@@ -117,6 +121,7 @@ describe("start analysis when something is in the way", () => {
   it.each([
     ["Já existe uma análise deste app em andamento.", START_ANALYSIS_ERRORS.alreadyRunning],
     ["Este app ainda não tem a prova de dono.", START_ANALYSIS_ERRORS.notProven],
+    ["Este app já foi verificado muitas vezes na última hora.", START_ANALYSIS_ERRORS.tooMany],
     ["Não foi possível falar com o banco agora.", START_ANALYSIS_ERRORS.unavailable],
   ])("explains why it could not start: %s", async (reason, message) => {
     recorder.start.mockResolvedValue({ isSuccess: false, reason });
