@@ -1,5 +1,7 @@
 export type {
   Account,
+  AlertChoices,
+  AlertId,
   AnalysisDetails,
   AnalysisStatus,
   MonitoredApp,

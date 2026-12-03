@@ -10,6 +10,8 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
     status: "danger",
     lastCheck: "há 2 minutos",
     analysisId: "analise-meuapp",
+    isProven: true,
+    isMonitored: true,
   },
   {
     id: "agenda-pro",
@@ -19,6 +21,8 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
     status: "warning",
     lastCheck: "ontem",
     analysisId: "analise-agenda",
+    isProven: true,
+    isMonitored: false,
   },
   {
     id: "portfolio",
@@ -28,5 +32,7 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
     status: "idle",
     lastCheck: "nunca verificado",
     analysisId: null,
+    isProven: false,
+    isMonitored: false,
   },
 ];

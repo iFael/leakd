@@ -37,7 +37,21 @@ describe("toAppSummary", () => {
       status: "idle",
       lastCheck: "nunca verificado",
       analysisId: null,
+      isProven: false,
+      isMonitored: false,
     });
+  });
+});
+
+describe("toAppSummary details", () => {
+  it("tells whether the app is proven and monitored", () => {
+    const proven = {
+      ...APP,
+      isMonitored: true,
+      ownership: { ...APP.ownership, method: "dns-txt" as const, verifiedAt: NOW },
+    };
+
+    expect(toAppSummary(proven, null, NOW)).toMatchObject({ isProven: true, isMonitored: true });
   });
 
   it("turns the score into a status", () => {

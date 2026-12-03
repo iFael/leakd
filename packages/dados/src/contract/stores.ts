@@ -1,6 +1,6 @@
 import type { OwnershipMethod, Result } from "@leakd/motor";
 
-import type { Account, AnalysisDetails, MonitoredApp, StoredAnalysis } from "./records";
+import type { Account, AlertId, AnalysisDetails, MonitoredApp, StoredAnalysis } from "./records";
 
 /**
  * O contrato de acesso aos dados. As telas falam só com ele, nunca direto com o
@@ -11,6 +11,8 @@ export interface AccountStore {
   getCurrentAccount(): Promise<Result<Account>>;
   updateDisplayName(displayName: string): Promise<Result<Account>>;
   markWelcomeAsSeen(): Promise<Result<Account>>;
+  /** Liga ou desliga um aviso por e-mail. */
+  setAlert(alert: AlertId, isOn: boolean): Promise<Result<Account>>;
   /** Apaga o login e tudo que é da pessoa (LGPD). Não tem volta. */
   deleteAccount(): Promise<Result<null>>;
 }

@@ -15,6 +15,10 @@ export interface AppSummary {
   readonly lastCheck: string;
   /** A última análise, ou null quando o app ainda não foi verificado. */
   readonly analysisId: string | null;
+  /** O dono já provou que o app é dele. Só app provado é analisado e vigiado. */
+  readonly isProven: boolean;
+  /** O vigia analisa o app de novo toda semana. */
+  readonly isMonitored: boolean;
 }
 
 // Faixas provisórias da nota. A Etapa 4 (motor) passa a decidir pelo peso das falhas.
@@ -52,6 +56,8 @@ export function toAppSummary(
     status: statusFor(latest),
     lastCheck: describeLastCheck(latest?.finishedAt ?? latest?.startedAt ?? null, now),
     analysisId: latest?.id ?? null,
+    isProven: app.ownership.verifiedAt !== null,
+    isMonitored: app.isMonitored,
   };
 }
 

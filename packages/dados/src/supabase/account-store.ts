@@ -1,13 +1,20 @@
 import type { Result } from "@leakd/motor";
 
-import type { Account } from "../contract/records";
+import type { Account, AlertId } from "../contract/records";
 import type { AccountStore } from "../contract/stores";
 import { readCurrentPerson } from "./current-person";
 import type { LeakdClient } from "./leakd-client";
 import type { ProfileRow } from "./rows";
 import { toAccount } from "./to-records";
 
-const PROFILE_COLUMNS = "id, display_name, has_seen_welcome, created_at";
+const PROFILE_COLUMNS =
+  "id, display_name, has_seen_welcome, created_at, alert_new_problem_email, alert_weekly_summary";
+
+/** A coluna do banco de cada aviso. */
+const ALERT_COLUMNS = {
+  newProblemEmail: "alert_new_problem_email",
+  weeklySummary: "alert_weekly_summary",
+} as const satisfies Record<AlertId, string>;
 
 export const MAXIMUM_NAME_LENGTH = 100;
 
@@ -17,7 +24,11 @@ export const ACCOUNT_ERRORS = {
   unavailable: "Não foi possível falar com o banco agora.",
 } as const;
 
-type ProfileChange = { display_name: string } | { has_seen_welcome: true };
+type ProfileChange =
+  | { display_name: string }
+  | { has_seen_welcome: true }
+  | { alert_new_problem_email: boolean }
+  | { alert_weekly_summary: boolean };
 
 interface ProfileAnswer {
   readonly data: ProfileRow | null;
@@ -81,6 +92,8 @@ export function createAccountStore(client: LeakdClient): AccountStore {
       return changeProfile(client, { display_name: name });
     },
     markWelcomeAsSeen: () => changeProfile(client, { has_seen_welcome: true }),
+    setAlert: (alert, isOn) =>
+      changeProfile(client, { [ALERT_COLUMNS[alert]]: isOn } as ProfileChange),
     deleteAccount: () => deleteAccount(client),
   };
 }

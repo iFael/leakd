@@ -17,6 +17,10 @@ export function toAccount(row: ProfileRow, email: string): Account {
     displayName: row.display_name,
     email,
     hasSeenWelcome: row.has_seen_welcome,
+    alerts: {
+      newProblemEmail: row.alert_new_problem_email,
+      weeklySummary: row.alert_weekly_summary,
+    },
   };
 }
 

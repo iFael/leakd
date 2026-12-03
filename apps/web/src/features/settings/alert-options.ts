@@ -1,4 +1,4 @@
-export type AlertId = "newProblemEmail" | "criticalWhatsapp" | "weeklySummary";
+import type { AlertId } from "@leakd/dados";
 
 export interface AlertSetting {
   readonly id: AlertId;
@@ -6,21 +6,18 @@ export interface AlertSetting {
   readonly hint: string;
 }
 
-/** Os avisos que a pessoa vai poder escolher quando a vigilância dos apps existir. */
+/** Os avisos por e-mail que a pessoa escolhe. Valem para os apps com a vigilância ligada. */
 export const ALERT_SETTINGS: readonly AlertSetting[] = [
   {
     id: "newProblemEmail",
     label: "E-mail quando aparecer um problema novo",
-    hint: "Assim que uma atualização abrir uma falha.",
-  },
-  {
-    id: "criticalWhatsapp",
-    label: "WhatsApp para problemas graves",
-    hint: "Só o que precisa de atenção na hora.",
+    hint: "Quando a verificação semanal achar uma falha que não existia antes.",
   },
   {
     id: "weeklySummary",
     label: "Resumo semanal",
-    hint: "A nota de cada app, toda segunda-feira.",
+    hint: "A nota de cada app vigiado, toda segunda-feira.",
   },
 ];
+
+export const ALERT_SAVE_ERROR = "Não conseguimos salvar agora. Tente de novo em alguns minutos.";
