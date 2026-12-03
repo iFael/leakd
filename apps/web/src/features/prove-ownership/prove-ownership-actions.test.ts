@@ -16,9 +16,11 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/shared/supabase/server-client", () => ({
   createSupabaseServerClient: vi.fn(() => Promise.resolve({})),
 }));
+vi.mock("@leakd/execucao", () => ({
+  createInternetClients: vi.fn(() => ({ web: {}, dns: {} })),
+}));
 vi.mock("@/shared/motor/motor-services", () => ({
   getOwnershipRegistry: vi.fn(),
-  createInternetClients: vi.fn(() => ({ web: {}, dns: {} })),
 }));
 vi.mock("@leakd/dados", () => ({ createAppStore: vi.fn() }));
 vi.mock("@leakd/motor", async (importOriginal) => ({

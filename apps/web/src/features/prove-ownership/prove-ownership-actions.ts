@@ -4,10 +4,11 @@ import { createAppStore } from "@leakd/dados";
 import type { MonitoredApp } from "@leakd/dados";
 import { OWNERSHIP_METHODS, verifyOwnership } from "@leakd/motor";
 import type { OwnershipMethod, Result } from "@leakd/motor";
+import { createInternetClients } from "@leakd/execucao";
 import { redirect } from "next/navigation";
 
 import { normalizeAppAddress } from "@/shared/app-address/app-address";
-import { createInternetClients, getOwnershipRegistry } from "@/shared/motor/motor-services";
+import { getOwnershipRegistry } from "@/shared/motor/motor-services";
 import { proveOwnershipPath } from "@/shared/routes/routes";
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 

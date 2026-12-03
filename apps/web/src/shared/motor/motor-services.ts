@@ -7,8 +7,6 @@ import {
   createAnalysisRecorder,
   createOwnershipRegistry,
 } from "@leakd/dados/motor";
-import type { DnsClient, WebClient } from "@leakd/motor";
-import { createDnsClient, createWebClient } from "@leakd/sonda";
 
 let database: MotorDatabase | undefined;
 
@@ -33,9 +31,4 @@ export function getOwnershipRegistry(): OwnershipRegistry | undefined {
 export function getAnalysisRecorder(): AnalysisRecorder | undefined {
   const motorDatabase = getMotorDatabase();
   return motorDatabase && createAnalysisRecorder(motorDatabase);
-}
-
-/** Clientes novos a cada conferência: os limites de pedidos valem por conferência. */
-export function createInternetClients(): { readonly web: WebClient; readonly dns: DnsClient } {
-  return { web: createWebClient(), dns: createDnsClient() };
 }

@@ -8,7 +8,11 @@ export const ANALYSIS_RECORDER_ERRORS = {
   alreadyRunning: "Já existe uma análise deste app em andamento.",
   notAllowed: "Este app ainda não tem a prova de dono.",
   unavailable: "Não foi possível falar com o banco agora.",
+  tooMany: "Este app já foi verificado muitas vezes na última hora.",
 } as const;
+
+/** Quem pediu a análise: a pessoa, pelo botão, ou o vigia, na rodada semanal. */
+export type AnalysisRequester = "person" | "monitor";
 
 /** O que fica guardado de uma análise que terminou. Nada de segredo nem de dado pessoal. */
 export interface CompletedAnalysis {
@@ -21,7 +25,7 @@ export interface CompletedAnalysis {
 
 /** Grava o começo e o fim das análises. Só o motor usa, com o acesso próprio dele. */
 export interface AnalysisRecorder {
-  start(appId: string, ownerId: string): Promise<Result<string>>;
+  start(appId: string, ownerId: string, requestedBy: AnalysisRequester): Promise<Result<string>>;
   finishCompleted(analysisId: string, result: CompletedAnalysis): Promise<Result<null>>;
   finishUnreachable(analysisId: string, reason: string): Promise<Result<null>>;
 }
@@ -32,8 +36,8 @@ const CLOSE_STALE = `update public.analyses
   where app_id = $1 and status = 'scanning'
     and started_at < now() - interval '${String(STALE_ANALYSIS_MINUTES)} minutes'`;
 
-const START = `insert into public.analyses (app_id, owner_id, status)
-  values ($1, $2, 'scanning') returning id`;
+const START = `insert into public.analyses (app_id, owner_id, status, requested_by)
+  values ($1, $2, 'scanning', $3) returning id`;
 
 const FINISH_COMPLETED = `update public.analyses
   set status = 'completed', score = $2::smallint, findings = $3::jsonb, reports = $4::jsonb,
@@ -44,16 +48,18 @@ const FINISH_UNREACHABLE = `update public.analyses
   set status = 'unreachable', unreachable_reason = $2, finished_at = now()
   where id = $1 and status = 'scanning'`;
 
-// Códigos do Postgres: repetido (já tem uma rodando) e recusado pela trava (app sem prova).
+// Códigos do Postgres: repetido (já tem uma rodando), recusado pela trava (app sem prova)
+// e o limite de análises por hora, criado pelo Leakd.
 const UNIQUE_VIOLATION = "23505";
 const POLICY_VIOLATION = "42501";
+const HOURLY_LIMIT_REACHED = "LK429";
 
 export function createAnalysisRecorder(database: MotorDatabase): AnalysisRecorder {
   return {
-    start: async (appId, ownerId) => {
+    start: async (appId, ownerId, requestedBy) => {
       try {
         await database.execute(CLOSE_STALE, [appId]);
-        const [row] = await database.queryRows(START, [appId, ownerId]);
+        const [row] = await database.queryRows(START, [appId, ownerId, requestedBy]);
         return typeof row?.id === "string"
           ? { isSuccess: true, value: row.id }
           : { isSuccess: false, reason: ANALYSIS_RECORDER_ERRORS.unavailable };
@@ -78,6 +84,7 @@ function describeStartError(error: unknown): string {
     typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
   if (code === UNIQUE_VIOLATION) return ANALYSIS_RECORDER_ERRORS.alreadyRunning;
   if (code === POLICY_VIOLATION) return ANALYSIS_RECORDER_ERRORS.notAllowed;
+  if (code === HOURLY_LIMIT_REACHED) return ANALYSIS_RECORDER_ERRORS.tooMany;
   return ANALYSIS_RECORDER_ERRORS.unavailable;
 }
 
