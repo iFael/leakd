@@ -21,6 +21,7 @@ O laboratório do Leakd: sites de exemplo que imitam apps reais, com e sem falha
 | `vite-dev-server`         | App publicado por engano em modo de desenvolvimento              |
 | `s3-behind-cloudfront`    | Site na Amazon, com imagens no S3 e CloudFront                   |
 | `leaky-bundle-site`       | Chave secreta no código, mapas publicados e biblioteca sem trava |
+| `forgotten-files-site`    | .env, pasta .git, documentação da API e phpinfo esquecidos no ar |
 | `well-protected-site`     | O site certo: nenhuma verificação pode acusar nada               |
 
 ## Regras
