@@ -21,6 +21,7 @@ export type {
   OwnerContact,
   SummaryApp,
   SummaryRecipient,
+  WatchedCodeApp,
 } from "./monitor-desk";
 export { createMonitorDesk, MONITOR_DESK_ERROR, MONITOR_INTERVAL_DAYS } from "./monitor-desk";
 export type { ConnectionVault, VaultBinding } from "./connection-vault";

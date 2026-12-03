@@ -3,7 +3,7 @@ import type { AppSource, ConnectionDesk, StoredConnection } from "@leakd/dados/m
 import type { CodeSource } from "@leakd/motor";
 import { describe, expect, it } from "vitest";
 
-import { createInsideReader } from "./read-inside";
+import { createInsideReader, readCodeVersion } from "./read-inside";
 
 const CODE: CodeSource = {
   projectLabel: "ana/loja",
@@ -79,6 +79,7 @@ function sessionReading(
       renewedAccess,
       listProjects: () => Promise.resolve({ isSuccess: true, value: [] }),
       read: () => Promise.resolve(reading),
+      currentVersion: () => Promise.resolve({ isSuccess: true, value: "v1" }),
     },
   };
 }
@@ -139,5 +140,33 @@ describe("createInsideReader when something fails", () => {
     await expect(createInsideReader("app", { connectors: [], desk })(signal)).resolves.toEqual({
       unreadable: ["code", "hosting", "database"],
     });
+  });
+});
+
+describe("readCodeVersion", () => {
+  it("asks the platform for the version of the linked code, without reading it", async () => {
+    const { desk } = fakeDesk([source("github", "code")]);
+    const connectors = [fakeGithub(sessionReading({ isSuccess: true, value: CODE }))];
+
+    await expect(readCodeVersion("app", { connectors, desk }, signal)).resolves.toBe("v1");
+  });
+
+  it("gives nothing without code linked, without connector or when the session fails", async () => {
+    const noCode = fakeDesk([]).desk;
+    const linked = fakeDesk([source("github", "code")]).desk;
+    const refused = [fakeGithub({ isSuccess: false, reason: "access-revoked" })];
+
+    await expect(readCodeVersion("app", { connectors: [], desk: noCode }, signal)).resolves.toBe(
+      undefined,
+    );
+    await expect(readCodeVersion("app", { connectors: [], desk: linked }, signal)).resolves.toBe(
+      undefined,
+    );
+    await expect(
+      readCodeVersion("app", { connectors: refused, desk: linked }, signal),
+    ).resolves.toBeUndefined();
+    await expect(
+      readCodeVersion("app", { connectors: refused, desk: fakeDesk("unavailable").desk }, signal),
+    ).resolves.toBeUndefined();
   });
 });

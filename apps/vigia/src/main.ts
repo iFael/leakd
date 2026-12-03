@@ -13,7 +13,9 @@ import { createInternetClients } from "@leakd/execucao";
 import type { InsideReaderParts } from "@leakd/execucao";
 
 import { createResendSender } from "./email/send-email";
+import type { MonitorDeps } from "./check-app";
 import { runRound } from "./run-round";
+import { watchCode } from "./watch-code";
 
 /**
  * O vigia semanal. Roda todo dia na tarefa "vigilancia" do GitHub. O registro da
@@ -43,7 +45,7 @@ function insideParts(database: MotorDatabase): InsideReaderParts | undefined {
 async function main(): Promise<void> {
   const database = connectMotorDatabase(requiredSetting("MOTOR_BANCO_URL"));
   const inside = insideParts(database);
-  const report = await runRound({
+  const deps: MonitorDeps = {
     desk: createMonitorDesk(database),
     recorder: createAnalysisRecorder(database),
     registry: createOwnershipRegistry(database),
@@ -53,7 +55,16 @@ async function main(): Promise<void> {
     ...(inside === undefined ? {} : { inside }),
     siteUrl: requiredSetting("SITE_URL"),
     now: new Date(),
-  });
+  };
+  // "--mudancas": a rodada de hora em hora que procura código novo. Sem ela, a rodada diária.
+  const isCodeWatch = process.argv.includes("--mudancas");
+  if (isCodeWatch && inside === undefined) {
+    throw new Error("Falta a configuração COFRE_CONECTORES_CHAVE.");
+  }
+  const report =
+    isCodeWatch && inside !== undefined
+      ? await watchCode({ ...deps, inside })
+      : await runRound(deps);
   process.stdout.write(`${JSON.stringify(report)}\n`);
   process.exit(report.isAttentionNeeded ? 1 : 0);
 }

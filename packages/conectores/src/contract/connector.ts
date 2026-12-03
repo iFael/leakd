@@ -43,6 +43,12 @@ export interface PlatformSession<Platform extends PlatformId> {
   readonly renewedAccess: string | null;
   listProjects(): Promise<ConnectorResult<readonly PlatformProject[]>>;
   read(projectId: string): Promise<ConnectorResult<PlatformReading<Platform>>>;
+  /**
+   * Uma marca curta da versão atual do projeto, que muda sempre que o projeto muda
+   * (no GitHub, a última mudança da branch principal). Serve para saber quando analisar
+   * de novo sem ler o projeto inteiro.
+   */
+  currentVersion(projectId: string): Promise<ConnectorResult<string>>;
 }
 
 /**

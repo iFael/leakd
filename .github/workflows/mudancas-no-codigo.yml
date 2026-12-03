@@ -1,0 +1,46 @@
+name: mudancas-no-codigo
+
+# De hora em hora: pergunta ao GitHub qual é a última mudança do código de cada app
+# vigiado com repositório ligado. Se o código mudou, analisa o app de novo e avisa o
+# dono por e-mail quando aparece problema novo. Só lê. O registro desta tarefa é
+# público, por isso só mostra contagens: nunca endereço, nome ou e-mail.
+on:
+  schedule:
+    - cron: "23 * * * *" # de hora em hora, aos 23 minutos
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mudancas-no-codigo
+  cancel-in-progress: false
+
+jobs:
+  mudancas:
+    name: mudancas-no-codigo
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências (versões travadas)
+        run: pnpm install --frozen-lockfile
+      - name: Procurar código novo
+        env:
+          MOTOR_BANCO_URL: ${{ secrets.MOTOR_BANCO_URL }}
+          RESEND_CHAVE: ${{ secrets.RESEND_CHAVE }}
+          # Para ler os apps por dentro. O vigia só lê: não recebe o segredo que liga contas.
+          # O nome curto e o Client ID do app do GitHub são públicos; a chave privada não.
+          COFRE_CONECTORES_CHAVE: ${{ secrets.COFRE_CONECTORES_CHAVE }}
+          GITHUB_APP_SLUG: leakd-app
+          GITHUB_APP_CLIENT_ID: Iv23liwWg0aelUyMM6Bs
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.APP_GITHUB_CHAVE_PRIVADA }}
+          SITE_URL: https://leakd.com.br
+        run: pnpm --filter @leakd/vigia start --mudancas

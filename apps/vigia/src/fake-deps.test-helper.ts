@@ -26,6 +26,8 @@ type RecorderMocks = { [K in keyof AnalysisRecorder]: Mock<AnalysisRecorder[K]> 
 export function fakeDesk(change: Partial<DeskAnswers> = {}): DeskMocks {
   const answers: DeskAnswers = {
     listDueApps: () => ok([APP]),
+    listWatchedCode: () => ok([{ ...APP, checkedVersion: "v1" }]),
+    saveCheckedVersion: () => ok(null),
     getOwnerContact: () => ok(OWNER),
     getFindings: () => ok([{ checkId: "c", problemId: "novo", severity: "high", title: "Novo" }]),
     getPreviousFindings: () => ok([]),
@@ -38,6 +40,8 @@ export function fakeDesk(change: Partial<DeskAnswers> = {}): DeskMocks {
   };
   return {
     listDueApps: vi.fn(answers.listDueApps),
+    listWatchedCode: vi.fn(answers.listWatchedCode),
+    saveCheckedVersion: vi.fn(answers.saveCheckedVersion),
     getOwnerContact: vi.fn(answers.getOwnerContact),
     getFindings: vi.fn(answers.getFindings),
     getPreviousFindings: vi.fn(answers.getPreviousFindings),

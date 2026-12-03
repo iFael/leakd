@@ -13,7 +13,7 @@ import { GITHUB_API, GITHUB_CODELOAD, GITHUB_WEB } from "./github-settings";
 import { createInstallationAccess, removeInstallation } from "./installation-access";
 import { listRepositories } from "./list-repositories";
 import type { RepositoryReader } from "./read-repository";
-import { readRepository } from "./read-repository";
+import { readCurrentVersion, readRepository } from "./read-repository";
 
 /** O código compactado que o Leakd aceita baixar. Maior que isso, "não deu para verificar". */
 const MAXIMUM_DOWNLOAD_BYTES = 50 * 1024 * 1024;
@@ -57,6 +57,7 @@ function createSession(reader: RepositoryReader): PlatformSession<"github"> {
     renewedAccess: null,
     listProjects: () => listRepositories(reader.http.api, reader.token, reader.signal),
     read: (repositoryId) => readRepository(reader, repositoryId),
+    currentVersion: (repositoryId) => readCurrentVersion(reader, repositoryId),
   };
 }
 
