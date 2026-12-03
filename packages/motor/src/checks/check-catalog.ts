@@ -3,6 +3,7 @@ import type { CheckModule } from "../module/check-module";
 import { abandonedSubdomainCheck } from "./abandoned-subdomain/abandoned-subdomain-check";
 import { browserProtectionCheck } from "./browser-protection/browser-protection-check";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
+import { codeSecretsCheck } from "./code-secrets/code-secrets-check";
 import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-check";
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
 import { emailSpoofingCheck } from "./email-spoofing/email-spoofing-check";
@@ -13,6 +14,7 @@ import { openStorageCheck } from "./open-storage/open-storage-check";
 import { personalDataApiCheck } from "./personal-data-api/personal-data-api-check";
 import { privacyCheck } from "./privacy/privacy-check";
 import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
+import { secretFilesCheck } from "./secret-files/secret-files-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
 import { sessionCookiesCheck } from "./session-cookies/session-cookies-check";
 import { sourceMapsCheck } from "./source-maps/source-maps-check";
@@ -22,6 +24,8 @@ import { vulnerableLibrariesCheck } from "./vulnerable-libraries/vulnerable-libr
 export const GENERAL_CHECKS: readonly Check[] = [
   secureConnectionCheck,
   clientSecretsCheck,
+  codeSecretsCheck,
+  secretFilesCheck,
   sourceMapsCheck,
   scriptIntegrityCheck,
   vulnerableLibrariesCheck,
