@@ -3,7 +3,8 @@ export interface GitHubAppSettings {
   /** O nome curto do app na página pública (github.com/apps/<slug>). */
   readonly slug: string;
   readonly clientId: string;
-  readonly clientSecret: string;
+  /** Só quem liga contas (o site) precisa. Quem só lê, como o vigia, fica sem ele. */
+  readonly clientSecret: string | null;
   /** A chave privada do app (PEM), que assina o pedido de acesso de 1 hora. */
   readonly privateKey: string;
 }

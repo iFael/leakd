@@ -29,6 +29,9 @@ importers:
 
   apps/vigia:
     dependencies:
+      '@leakd/conectores':
+        specifier: workspace:*
+        version: link:../../packages/conectores
       '@leakd/dados':
         specifier: workspace:*
         version: link:../../packages/dados

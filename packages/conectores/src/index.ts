@@ -30,3 +30,5 @@ export { DEFAULT_CODE_LIMITS, readTarball } from "./code/read-tarball";
 export type { GitHubConnectorOptions } from "./github/github-connector";
 export { createGitHubConnector } from "./github/github-connector";
 export type { GitHubAppSettings } from "./github/github-settings";
+export type { ConnectorUse, Environment } from "./registry/connectors-from-environment";
+export { connectorsFromEnvironment } from "./registry/connectors-from-environment";

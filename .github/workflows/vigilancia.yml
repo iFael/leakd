@@ -37,5 +37,11 @@ jobs:
         env:
           MOTOR_BANCO_URL: ${{ secrets.MOTOR_BANCO_URL }}
           RESEND_CHAVE: ${{ secrets.RESEND_CHAVE }}
+          # Para ler os apps por dentro. O vigia só lê: não recebe o segredo que liga contas.
+          # O nome curto e o Client ID do app do GitHub são públicos; a chave privada não.
+          COFRE_CONECTORES_CHAVE: ${{ secrets.COFRE_CONECTORES_CHAVE }}
+          GITHUB_APP_SLUG: leakd-app
+          GITHUB_APP_CLIENT_ID: Iv23liwWg0aelUyMM6Bs
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.APP_GITHUB_CHAVE_PRIVADA }}
           SITE_URL: https://leakd.com.br
         run: pnpm --filter @leakd/vigia start

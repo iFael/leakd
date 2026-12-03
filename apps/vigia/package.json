@@ -9,6 +9,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "@leakd/conectores": "workspace:*",
     "@leakd/dados": "workspace:*",
     "@leakd/execucao": "workspace:*",
     "@leakd/motor": "workspace:*",
