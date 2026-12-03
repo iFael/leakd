@@ -3,22 +3,16 @@ import { describe, expect, it } from "vitest";
 import { TECHNOLOGY_CATALOG } from "./catalog/technology-catalog";
 import { detectTechnologies } from "./detect-technologies";
 import type { SiteSnapshot } from "./site-snapshot";
-
-const EMPTY_SNAPSHOT: SiteSnapshot = {
-  url: "https://app.example/",
-  headers: {},
-  cookieNames: [],
-  html: "",
-  resourceUrls: [],
-  scripts: [],
-  aliases: [],
-};
+import { cookies, EMPTY_SNAPSHOT, scripts } from "../testing/site-snapshot.test-helper";
 
 const RECOGNIZED_CLUES: readonly (readonly [string, Partial<SiteSnapshot>])[] = [
-  ["supabase", { scripts: ['createClient("https://abcdefghijklmnopqrst.supabase.co", key)'] }],
-  ["supabase", { cookieNames: ["sb-abcdefghijklmnopqrst-auth-token"] }],
-  ["firebase", { scripts: ['databaseURL:"https://meu-app.firebaseio.com"'] }],
-  ["firebase-storage", { scripts: ['storageBucket:"meu-app.appspot.com"'] }],
+  [
+    "supabase",
+    { scripts: scripts('createClient("https://abcdefghijklmnopqrst.supabase.co", key)') },
+  ],
+  ["supabase", { cookies: cookies("sb-abcdefghijklmnopqrst-auth-token=valor") }],
+  ["firebase", { scripts: scripts('databaseURL:"https://meu-app.firebaseio.com"') }],
+  ["firebase-storage", { scripts: scripts('storageBucket:"meu-app.appspot.com"') }],
   ["aws-s3", { resourceUrls: ["https://fotos.s3.sa-east-1.amazonaws.com/a.png"] }],
   ["google-cloud-storage", { resourceUrls: ["https://storage.googleapis.com/b/a.png"] }],
   ["azure-blob-storage", { resourceUrls: ["https://conta.blob.core.windows.net/c/a.png"] }],
@@ -31,11 +25,11 @@ const RECOGNIZED_CLUES: readonly (readonly [string, Partial<SiteSnapshot>])[] = 
   ["nuxt", { html: "<script>window.__NUXT__={}</script>" }],
   ["vite-dev-server", { html: '<script type="module" src="/@vite/client"></script>' }],
   ["express", { headers: { "x-powered-by": "Express" } }],
-  ["php", { cookieNames: ["PHPSESSID"] }],
+  ["php", { cookies: cookies("PHPSESSID=valor") }],
   ["wordpress", { html: '<link href="/wp-content/themes/a/style.css">' }],
   ["stripe", { resourceUrls: ["https://js.stripe.com/v3/"] }],
   ["google-analytics", { resourceUrls: ["https://www.googletagmanager.com/gtag/js?id=G-1"] }],
-  ["sentry", { scripts: ['dsn:"https://abc@o1.ingest.us.sentry.io/2"'] }],
+  ["sentry", { scripts: scripts('dsn:"https://abc@o1.ingest.us.sentry.io/2"') }],
 ];
 
 function detectedIds(snapshot: Partial<SiteSnapshot>): readonly string[] {

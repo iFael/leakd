@@ -6,7 +6,12 @@ import type { CheckReport } from "../run/run-checks";
 import { MAXIMUM_SCORE, PENALTY_BY_SEVERITY } from "./calculate-score";
 import { summarizeReports } from "./summarize-reports";
 
-const FINDING: Finding = { checkId: "secrets", severity: "high", title: "Chave exposta" };
+const FINDING: Finding = {
+  checkId: "secrets",
+  problemId: "payment-key",
+  severity: "high",
+  title: "Chave exposta",
+};
 
 describe("summarizeReports", () => {
   it("scores only the findings of the checks that concluded", () => {

@@ -5,7 +5,11 @@ export const FIREBASE_SPA_ON_NETLIFY: LabSite = {
   description: "App de página única na Netlify, com banco e arquivos no Firebase",
   pages: {
     "/": {
-      headers: { "content-type": "text/html", "x-nf-request-id": "01EXEMPLO" },
+      headers: {
+        "content-type": "text/html",
+        "strict-transport-security": "max-age=31536000",
+        "x-nf-request-id": "01EXEMPLO",
+      },
       body: [
         "<html><head>",
         '<script async src="https://www.googletagmanager.com/gtag/js?id=G-EXEMPLO"></script>',
@@ -23,4 +27,6 @@ export const FIREBASE_SPA_ON_NETLIFY: LabSite = {
     },
   },
   expectedTechnologies: ["firebase", "firebase-storage", "netlify", "google-analytics"],
+  isSecure: true,
+  expectedFindings: [],
 };

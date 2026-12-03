@@ -9,6 +9,7 @@ export const NEXT_SUPABASE_ON_VERCEL: LabSite = {
     "/": {
       headers: {
         "content-type": "text/html",
+        "strict-transport-security": "max-age=63072000",
         "x-vercel-id": "gru1::iad1::exemplo",
         "x-powered-by": "Next.js",
       },
@@ -27,4 +28,6 @@ export const NEXT_SUPABASE_ON_VERCEL: LabSite = {
   },
   dns: { CNAME: ["cname.vercel-dns.com."] },
   expectedTechnologies: ["supabase", "vercel", "nextjs", "react"],
+  isSecure: true,
+  expectedFindings: [],
 };

@@ -42,14 +42,14 @@ function matchesHeader(signal: HeaderSignal, snapshot: SiteSnapshot): boolean {
 function textsFor(source: PatternSignal["source"], snapshot: SiteSnapshot): readonly string[] {
   switch (source) {
     case "cookie":
-      return snapshot.cookieNames;
+      return snapshot.cookies.map((cookie) => cookie.name);
     case "html":
       return [snapshot.html];
     case "resource-url":
       return snapshot.resourceUrls;
     case "script":
       // Scripts escritos dentro da própria página também contam.
-      return [snapshot.html, ...snapshot.scripts];
+      return [snapshot.html, ...snapshot.scripts.map((script) => script.content)];
     case "dns-alias":
       return snapshot.aliases;
   }

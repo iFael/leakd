@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import type { Finding } from "../finding/finding";
 import { failedWith, inconclusive, notApplicable, passed } from "./check-outcome";
 
-const FINDING: Finding = { checkId: "example-check", severity: "high", title: "Problema" };
+const FINDING: Finding = {
+  checkId: "example-check",
+  problemId: "example",
+  severity: "high",
+  title: "Problema",
+};
 
 describe("check outcome", () => {
   it("creates a passed outcome", () => {

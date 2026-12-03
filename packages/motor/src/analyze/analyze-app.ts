@@ -1,0 +1,71 @@
+import type { Check } from "../check/check";
+import { CHECK_MODULES, GENERAL_CHECKS } from "../checks/check-catalog";
+import type { CheckModule } from "../module/check-module";
+import { selectChecks } from "../module/check-module";
+import type { CheckReport } from "../run/run-checks";
+import { runChecks } from "../run/run-checks";
+import type { SnapshotSources } from "../technology/collect-snapshot";
+import { collectSnapshot } from "../technology/collect-snapshot";
+import type { DetectedTechnology } from "../technology/detect-technologies";
+import { detectTechnologies } from "../technology/detect-technologies";
+
+/** Quanto tempo cada verificação tem e quantas rodam juntas, para não pesar no app. */
+export const ANALYSIS_SETTINGS = {
+  timeLimitPerCheckMs: 45_000,
+  concurrency: 3,
+} as const;
+
+/** O que a análise pode trocar: as verificações e os tempos, para os testes. */
+export interface AnalysisCatalog {
+  readonly generalChecks: readonly Check[];
+  readonly modules: readonly CheckModule[];
+  readonly timeLimitPerCheckMs: number;
+  readonly concurrency: number;
+}
+
+const DEFAULT_CATALOG: AnalysisCatalog = {
+  generalChecks: GENERAL_CHECKS,
+  modules: CHECK_MODULES,
+  ...ANALYSIS_SETTINGS,
+};
+
+export type AppAnalysis =
+  | {
+      readonly status: "completed";
+      readonly technologies: readonly DetectedTechnology[];
+      readonly reports: readonly CheckReport[];
+    }
+  /** A página do app não abriu. O motivo é um dos de WEB_FAILURES. */
+  | { readonly status: "unreachable"; readonly reason: string };
+
+/**
+ * Analisa um app de ponta a ponta: visita a página só lendo, descobre do que o
+ * app é feito e roda as verificações que se aplicam. A prova de que o app é da
+ * pessoa é conferida antes, por quem pede a análise.
+ */
+export async function analyzeApp(
+  sources: SnapshotSources,
+  catalog: AnalysisCatalog = DEFAULT_CATALOG,
+): Promise<AppAnalysis> {
+  const site = await collectSnapshot(sources);
+  if (!site.isSuccess) return { status: "unreachable", reason: site.reason };
+  const technologies = detectTechnologies(site.value);
+  const checks = selectChecks({
+    generalChecks: catalog.generalChecks,
+    modules: catalog.modules,
+    detected: technologies,
+  });
+  const reports = await runChecks({
+    checks,
+    context: {
+      target: sources.target,
+      site: site.value,
+      technologies,
+      web: sources.web,
+      dns: sources.dns,
+    },
+    timeLimitPerCheckMs: catalog.timeLimitPerCheckMs,
+    concurrency: catalog.concurrency,
+  });
+  return { status: "completed", technologies, reports };
+}

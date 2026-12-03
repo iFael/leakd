@@ -16,7 +16,7 @@ async function serve(handler: Handler): Promise<TestServer> {
 }
 
 function fetchWith(url: string, limits = DEFAULT_WEB_LIMITS) {
-  return createLabWebClient(limits).fetch({ url }, new AbortController().signal);
+  return createLabWebClient({ limits }).fetch({ url }, new AbortController().signal);
 }
 
 afterEach(async () => {
@@ -116,7 +116,7 @@ describe("web client limits", () => {
 describe("web client request limit", () => {
   it("refuses new requests after the analysis limit", async () => {
     const server = await serve((_request, response) => response.end());
-    const client = createLabWebClient({ ...DEFAULT_WEB_LIMITS, maximumRequests: 2 });
+    const client = createLabWebClient({ limits: { ...DEFAULT_WEB_LIMITS, maximumRequests: 2 } });
     const signal = new AbortController().signal;
 
     await client.fetch({ url: server.url }, signal);

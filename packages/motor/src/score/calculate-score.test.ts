@@ -10,7 +10,7 @@ import {
 } from "./calculate-score";
 
 function createFinding(severity: Severity): Finding {
-  return { checkId: "example-check", severity, title: "Problema de exemplo" };
+  return { checkId: "example-check", problemId: "example", severity, title: "Problema de exemplo" };
 }
 
 describe("calculateScore", () => {

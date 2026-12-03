@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DnsClient, DnsFailure } from "../dns/dns-client";
 import { fail } from "../result/result";
-import { createFakeDnsClient, createFakeWebClient } from "../technology/fake-clients.test-helper";
+import { createFakeDnsClient, createFakeWebClient } from "../testing/fake-clients.test-helper";
 import { type OwnershipCheck, verifyOwnership } from "./verify-ownership";
 
 const TOKEN = `lkd-${"ab".repeat(16)}`;

@@ -11,4 +11,5 @@ export const S3_BEHIND_CLOUDFRONT: LabSite = {
   },
   dns: { CNAME: ["d111111abcdef8.cloudfront.net."] },
   expectedTechnologies: ["aws-s3", "aws-cloudfront"],
+  expectedFindings: ["secure-connection/no-https"],
 };

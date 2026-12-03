@@ -25,4 +25,9 @@ export interface ClientSettings {
   readonly limits: WebLimits;
   readonly isAddressAllowed: AddressPolicy;
   readonly isPortAllowed: (port: string) => boolean;
+  /**
+   * Certificados aceitos além dos da internet. Só o laboratório usa, para os
+   * sites de exemplo abrirem com HTTPS na própria máquina.
+   */
+  readonly trustedCertificates?: readonly string[];
 }

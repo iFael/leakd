@@ -12,6 +12,7 @@ function createCheck(id: string): Check {
     title: id,
     category: "database",
     references: [],
+    problems: [],
     run: () => Promise.resolve(passed()),
     describeFix: () => ({
       explanation: "",
