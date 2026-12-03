@@ -1,11 +1,12 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 export const VITE_DEV_SERVER: LabSite = {
   name: "vite-dev-server",
   description: "App publicado por engano em modo de desenvolvimento do Vite",
   pages: {
     "/": {
-      headers: { "content-type": "text/html" },
+      headers: { ...PROTECTIVE_HEADERS, "content-type": "text/html" },
       body: [
         "<html><head>",
         '<script type="module" src="/@vite/client"></script>',

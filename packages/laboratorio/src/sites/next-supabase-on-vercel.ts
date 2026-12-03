@@ -1,4 +1,5 @@
 import type { LabSite } from "../lab-site";
+import { PROTECTIVE_HEADERS } from "./protective-headers";
 
 const SUPABASE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
@@ -8,6 +9,7 @@ export const NEXT_SUPABASE_ON_VERCEL: LabSite = {
   pages: {
     "/": {
       headers: {
+        ...PROTECTIVE_HEADERS,
         "content-type": "text/html",
         "strict-transport-security": "max-age=63072000",
         "x-vercel-id": "gru1::iad1::exemplo",
@@ -29,5 +31,5 @@ export const NEXT_SUPABASE_ON_VERCEL: LabSite = {
   dns: { CNAME: ["cname.vercel-dns.com."] },
   expectedTechnologies: ["supabase", "vercel", "nextjs", "react"],
   isSecure: true,
-  expectedFindings: [],
+  expectedFindings: ["session-cookies/session-cookie-not-secure"],
 };
