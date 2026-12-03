@@ -361,6 +361,52 @@ exception when sqlstate 'LK429' then
 end;
 $$;
 
+-- Registros do sistema: só o servidor registra, ninguém de fora lê, e somem depois de 30 dias.
+set local role leakd_motor;
+insert into public.system_events (source, level, event, outcome, duration_ms, details)
+  values ('web', 'info', 'analysis.finished', 'completed', 1200, '{"analysisId": "x"}');
+reset role;
+insert into public.system_events (occurred_at, source, level, event)
+  values (now() - interval '31 days', 'monitor', 'info', 'monitor.run');
+select tests.assert(
+  (select count(*) from public.system_events) = 2,
+  'o servidor registra um evento');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'select * from public.system_events',
+  'a pessoa não enxerga os registros do sistema');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.system_events (source, level, event) values (''web'', ''error'', ''fake'')',
+  'a pessoa não escreve registros do sistema');
+select tests.assert_denied(null, 'select public.prune_system_events()',
+  'quem não entrou não apaga registros');
+do $$
+declare
+  command text;
+begin
+  foreach command in array array[
+    'update public.system_events set level = ''info''',
+    'delete from public.system_events',
+    'select details from public.system_events',
+    'insert into public.system_events (source, level, event) values (''web'', ''info'', ''Endereço https://x'')'
+  ] loop
+    begin
+      set local role leakd_motor;
+      execute command;
+      raise exception 'FALHOU (deveria ter sido recusado): motor fez %', command;
+    exception when insufficient_privilege or check_violation then
+      reset role;
+      raise notice 'ok: o motor não pode %', command;
+    end;
+  end loop;
+end;
+$$;
+set local role leakd_motor;
+select tests.assert(public.prune_system_events() = 1, 'a limpeza apaga só o que tem mais de 30 dias');
+reset role;
+select tests.assert(
+  (select count(*) from public.system_events) = 1,
+  'o registro recente continua guardado');
+
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
   'quem não entrou não exclui conta nenhuma');

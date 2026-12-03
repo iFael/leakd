@@ -13,11 +13,12 @@ O Leakd usa o Supabase (plano gratuito, servidor em São Paulo) para o banco e o
 
 Todas as tabelas têm Row Level Security: cada pessoa só enxerga e muda o que é dela.
 
-| Tabela     | O que guarda                        | Quem entrou pode                                     |
-| ---------- | ----------------------------------- | ---------------------------------------------------- |
-| `profiles` | A conta (nome, boas-vindas, avisos) | Ver e mudar a própria conta                          |
-| `apps`     | Os apps vigiados                    | Ver, cadastrar, mudar e apagar os próprios apps      |
-| `analyses` | O resultado de cada verificação     | Só ver as próprias. Quem escreve é o motor (Etapa 4) |
+| Tabela          | O que guarda                             | Quem entrou pode                                     |
+| --------------- | ---------------------------------------- | ---------------------------------------------------- |
+| `profiles`      | A conta (nome, boas-vindas, avisos)      | Ver e mudar a própria conta                          |
+| `apps`          | Os apps vigiados                         | Ver, cadastrar, mudar e apagar os próprios apps      |
+| `analyses`      | O resultado de cada verificação          | Só ver as próprias. Quem escreve é o motor (Etapa 4) |
+| `system_events` | Registros do sistema (logs), por 30 dias | Nada. Só o servidor do Leakd registra                |
 
 Cada app pode ter no máximo 6 análises por hora; a sétima é recusada pelo próprio banco.
 
