@@ -6,6 +6,9 @@ import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-chec
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
 import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
 import { informationLeakCheck } from "./information-leak/information-leak-check";
+import { openDatabaseCheck } from "./open-database/open-database-check";
+import { openStorageCheck } from "./open-storage/open-storage-check";
+import { personalDataApiCheck } from "./personal-data-api/personal-data-api-check";
 import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
 import { sessionCookiesCheck } from "./session-cookies/session-cookies-check";
@@ -21,6 +24,9 @@ export const GENERAL_CHECKS: readonly Check[] = [
   vulnerableLibrariesCheck,
   exposedFilesCheck,
   developmentPagesCheck,
+  openDatabaseCheck,
+  openStorageCheck,
+  personalDataApiCheck,
   browserProtectionCheck,
   sessionCookiesCheck,
   crossSiteAccessCheck,

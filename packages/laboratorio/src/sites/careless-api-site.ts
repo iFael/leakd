@@ -4,10 +4,20 @@ import { PROTECTIVE_HEADERS } from "./protective-headers";
 /** O site de mentira que o motor usa para se passar por "outro site" nos pedidos. */
 const FOREIGN_ORIGIN = "https://site-de-teste.leakd.invalid";
 
-/** Uma API que libera qualquer site com o login junto e mostra detalhes internos quando dá erro. */
+/** Dados inventados de clientes, devolvidos sem login. */
+const CLIENTS = [
+  { id: 1, nome: "Cliente Um", email: "cliente1@exemplo.test", cpf: "000.000.000-01" },
+  { id: 2, nome: "Cliente Dois", email: "cliente2@exemplo.test", cpf: "000.000.000-02" },
+];
+
+/**
+ * Uma API que libera qualquer site com o login junto, entrega a lista de
+ * clientes sem login e mostra detalhes internos quando dá erro.
+ */
 export const CARELESS_API_SITE: LabSite = {
   name: "careless-api-site",
-  description: "API que aceita qualquer site com o login junto e mostra a pilha de erro",
+  description:
+    "API que aceita qualquer site com o login junto, lista clientes sem login e mostra a pilha de erro",
   isSecure: true,
   pages: {
     "/": {
@@ -17,7 +27,7 @@ export const CARELESS_API_SITE: LabSite = {
         "strict-transport-security": "max-age=31536000",
         server: "nginx/1.25.3",
       },
-      body: "<html><body>Painel</body></html>",
+      body: '<html><body>Painel<script>fetch("/api/clientes")</script></body></html>',
     },
     "/api/": {
       headers: {
@@ -26,6 +36,10 @@ export const CARELESS_API_SITE: LabSite = {
         "access-control-allow-credentials": "true",
       },
       body: '{"status":"ok"}',
+    },
+    "/api/clientes": {
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(CLIENTS),
     },
     "/leakd-pagina-que-nao-existe": {
       status: 500,
@@ -38,5 +52,6 @@ export const CARELESS_API_SITE: LabSite = {
     "cross-site-access/any-site-with-login",
     "information-leak/error-details",
     "information-leak/server-version",
+    "personal-data-api/personal-data-api",
   ],
 };
