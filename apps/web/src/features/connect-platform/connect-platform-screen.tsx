@@ -1,41 +1,47 @@
-"use client";
-
 import { Button } from "@leakd/interface";
 import type { ReactElement } from "react";
 
 import { BackLink } from "@/shared/back-link/back-link";
-import { useDemoDelay } from "@/shared/demo-delay/use-demo-delay";
-import { ROUTES } from "@/shared/routes/routes";
-
-import { ProjectPicker } from "./project-picker";
-
-/** Tempo da autorização na demonstração. Na Etapa 5 a pessoa autoriza na plataforma de verdade. */
-export const AUTHORIZATION_DURATION_IN_MS = 1200;
+import { connectStartPath, ROUTES } from "@/shared/routes/routes";
 
 interface ConnectPlatformScreenProps {
+  /** O nome da plataforma, como a pessoa conhece. */
   readonly platform: string;
+  /** O conector da plataforma, quando o Leakd já sabe ligar a ela. */
+  readonly connectorId: string | undefined;
+  readonly errorMessage?: string | undefined;
 }
 
-/** Conectar a plataforma onde está o código e escolher o projeto. */
-export function ConnectPlatformScreen({ platform }: ConnectPlatformScreenProps): ReactElement {
-  const authorization = useDemoDelay(AUTHORIZATION_DURATION_IN_MS);
-  const isAuthorizing = authorization.state === "waiting";
-
+/** Conectar a plataforma onde está o código: explica o que o Leakd pode e leva até ela. */
+export function ConnectPlatformScreen({
+  platform,
+  connectorId,
+  errorMessage,
+}: ConnectPlatformScreenProps): ReactElement {
   return (
     <section className="flex w-full max-w-[640px] flex-col gap-6">
       <BackLink href={ROUTES.home} />
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Conectar o {platform}</h1>
-      {authorization.state === "done" ? (
-        <ProjectPicker />
+      {connectorId === undefined ? (
+        <p className="text-body-lg">
+          O Leakd ainda não liga ao {platform}. Por enquanto, dá para analisar o app pelo endereço
+          dele, como um visitante veria.
+        </p>
       ) : (
         <div className="flex flex-col items-start gap-6">
           <p className="text-body-lg">
-            Você vai entrar no {platform} e autorizar o Leakd. Depois volta para cá para escolher o
-            projeto.
+            Você vai entrar no {platform} e escolher o que o Leakd pode ler. Depois volta para cá
+            para dizer de qual app é cada projeto.
           </p>
           <PermissionList />
-          <Button disabled={isAuthorizing} onClick={authorization.start}>
-            {isAuthorizing ? `Abrindo o ${platform}…` : `Autorizar no ${platform}`}
+          {errorMessage !== undefined && (
+            <p role="alert" className="text-small text-status-danger">
+              {errorMessage}
+            </p>
+          )}
+          <Button asChild>
+            {/* Link comum: a rota leva até a plataforma e não pode ser carregada antes do clique. */}
+            <a href={connectStartPath(connectorId)}>Autorizar no {platform}</a>
           </Button>
         </div>
       )}

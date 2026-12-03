@@ -1,39 +1,37 @@
 "use client";
 
+import type { PlatformProject } from "@leakd/conectores";
 import { Button, TextField, cn } from "@leakd/interface";
-import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import type { ReactElement } from "react";
 
-import { analysisPath } from "@/shared/routes/routes";
+import { linkProject } from "./link-project-action";
+import { INITIAL_LINK_PROJECT_STATE } from "./link-project-state";
+import type { AppChoice } from "./load-platform-projects";
 
-import { EXAMPLE_PROJECTS, shortProjectName } from "./example-projects";
-import type { PlatformProject } from "./example-projects";
-
-/** Enquanto o motor não roda de verdade (Etapa 4), a verificação leva à análise de exemplo. */
-const EXAMPLE_ANALYSIS_ID = "exemplo";
-
-const [FIRST_PROJECT] = EXAMPLE_PROJECTS;
-
-const PROJECT_CLASSES = cn(
-  "grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1",
-  "rounded-md border border-border px-4 py-3",
+const CHOICE_CLASSES = cn(
+  "flex cursor-pointer items-center gap-3 rounded-md border border-border px-4 py-3",
   "has-checked:border-foreground has-checked:bg-surface",
   "has-focus-visible:ring-3 has-focus-visible:ring-ring",
 );
 
-/** Lista os projetos da conta conectada para a pessoa escolher qual verificar. */
-export function ProjectPicker(): ReactElement {
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(FIRST_PROJECT);
-  const normalizedQuery = query.trim().toLowerCase();
-  const visibleProjects = EXAMPLE_PROJECTS.filter((project) =>
-    project.name.includes(normalizedQuery),
-  );
+interface ProjectPickerProps {
+  readonly connectionId: string;
+  readonly projects: readonly PlatformProject[];
+  readonly apps: readonly AppChoice[];
+}
 
+/** A pessoa escolhe qual projeto da conta ligada é de qual app dela. */
+export function ProjectPicker({ connectionId, projects, apps }: ProjectPickerProps): ReactElement {
+  const [state, formAction, isPending] = useActionState(linkProject, INITIAL_LINK_PROJECT_STATE);
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleProjects = projects.filter((project) =>
+    project.label.toLowerCase().includes(normalizedQuery),
+  );
   return (
-    <div className="flex flex-col gap-6">
-      <p className="text-body-lg">Conectado. Qual projeto você quer verificar?</p>
+    <form action={formAction} className="flex flex-col gap-6">
+      <input type="hidden" name="conexao" value={connectionId} />
       <TextField
         label="Buscar projeto"
         type="search"
@@ -42,46 +40,44 @@ export function ProjectPicker(): ReactElement {
           setQuery(event.target.value);
         }}
       />
-      <ProjectList projects={visibleProjects} selected={selected} onSelect={setSelected} />
-      {selected && (
-        <div className="flex flex-wrap items-center gap-4">
-          <Button asChild>
-            <Link href={analysisPath(EXAMPLE_ANALYSIS_ID)}>
-              Verificar {shortProjectName(selected)}
-            </Link>
-          </Button>
-          <span className="text-small text-muted-foreground">
-            Dá para adicionar outros projetos depois.
-          </span>
-        </div>
+      <ChoiceList
+        legend="Qual projeto?"
+        name="projeto"
+        choices={visibleProjects.map((project) => ({ id: project.id, label: project.label }))}
+        isCode
+      />
+      <ChoiceList
+        legend="É de qual app?"
+        name="app"
+        choices={apps.map((app) => ({ id: app.id, label: app.name }))}
+      />
+      {state.errorMessage !== undefined && (
+        <p role="alert" className="text-small text-status-danger">
+          {state.errorMessage}
+        </p>
       )}
-    </div>
+      <Button type="submit" disabled={isPending} className="self-start">
+        {isPending ? "Ligando…" : "Ligar ao app"}
+      </Button>
+    </form>
   );
 }
 
-interface ProjectListProps {
-  readonly projects: readonly PlatformProject[];
-  readonly selected: PlatformProject | undefined;
-  readonly onSelect: (project: PlatformProject) => void;
+interface ChoiceListProps {
+  readonly legend: string;
+  readonly name: string;
+  readonly choices: readonly { readonly id: string; readonly label: string }[];
+  readonly isCode?: boolean;
 }
 
-function ProjectList({ projects, selected, onSelect }: ProjectListProps): ReactElement {
+function ChoiceList({ legend, name, choices, isCode = false }: ChoiceListProps): ReactElement {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="sr-only">Projetos</legend>
-      {projects.map((project) => (
-        <label key={project.name} className={PROJECT_CLASSES}>
-          <input
-            className="row-span-2 accent-primary"
-            type="radio"
-            name="project"
-            checked={project === selected}
-            onChange={() => {
-              onSelect(project);
-            }}
-          />
-          <span className="font-mono text-code">{project.name}</span>
-          <span className="text-small text-muted-foreground">{project.details}</span>
+      <legend className="mb-2 font-semibold">{legend}</legend>
+      {choices.map((choice) => (
+        <label key={choice.id} className={CHOICE_CLASSES}>
+          <input className="accent-primary" type="radio" name={name} value={choice.id} required />
+          <span className={isCode ? "font-mono text-code" : undefined}>{choice.label}</span>
         </label>
       ))}
     </fieldset>

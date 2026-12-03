@@ -1,51 +1,34 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
-import { AUTHORIZATION_DURATION_IN_MS, ConnectPlatformScreen } from "./connect-platform-screen";
+import { ConnectPlatformScreen } from "./connect-platform-screen";
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
-
-function authorize(): void {
-  fireEvent.click(screen.getByRole("button", { name: "Autorizar no Vercel" }));
-  expect(screen.getByRole("button", { name: "Abrindo o Vercel…" })).toBeTruthy();
-  act(() => {
-    vi.advanceTimersByTime(AUTHORIZATION_DURATION_IN_MS);
-  });
-}
+afterEach(cleanup);
 
 describe("ConnectPlatformScreen", () => {
-  it("explains what the Leakd can and cannot do", () => {
-    render(<ConnectPlatformScreen platform="Vercel" />);
+  it("explains what the Leakd can and cannot do and leads to the platform", () => {
+    render(<ConnectPlatformScreen platform="GitHub" connectorId="github" />);
 
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Conectar o Vercel");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Conectar o GitHub");
     expect(screen.getByText("Alterar, apagar ou publicar nada")).toBeTruthy();
-  });
-
-  it("lists the projects after authorizing and checks the chosen one", () => {
-    render(<ConnectPlatformScreen platform="Vercel" />);
-    authorize();
-
-    fireEvent.click(screen.getByRole("radio", { name: /loja-da-ana/ }));
-
-    expect(screen.getByRole("link", { name: "Verificar loja-da-ana" }).getAttribute("href")).toBe(
-      "/analises/exemplo",
+    expect(screen.getByRole("link", { name: "Autorizar no GitHub" }).getAttribute("href")).toBe(
+      "/conectar/github/inicio",
     );
   });
 
-  it("searches the projects", () => {
-    render(<ConnectPlatformScreen platform="Vercel" />);
-    authorize();
+  it("shows what went wrong on the way back", () => {
+    render(
+      <ConnectPlatformScreen platform="GitHub" connectorId="github" errorMessage="Deu errado." />,
+    );
 
-    fireEvent.change(screen.getByLabelText("Buscar projeto"), { target: { value: " AGENDA " } });
+    expect(screen.getByRole("alert").textContent).toBe("Deu errado.");
+  });
 
-    expect(screen.getAllByRole("radio")).toHaveLength(1);
+  it("says when the Leakd does not connect to the platform yet", () => {
+    render(<ConnectPlatformScreen platform="Netlify" connectorId={undefined} />);
+
+    expect(screen.getByText(/O Leakd ainda não liga ao Netlify/)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Autorizar/ })).toBeNull();
   });
 });

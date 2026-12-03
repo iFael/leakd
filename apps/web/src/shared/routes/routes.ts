@@ -30,6 +30,21 @@ export function connectPlatformPath(platform: string): string {
   return `${ROUTES.connectPlatform}?${new URLSearchParams({ plataforma: platform }).toString()}`;
 }
 
+/** Começa a ligar a conta de uma plataforma (ex.: "github"): leva a pessoa até ela. */
+export function connectStartPath(platformId: string): string {
+  return `${ROUTES.connectPlatform}/${encodeURIComponent(platformId)}/inicio`;
+}
+
+/** Para onde a plataforma devolve a pessoa depois de autorizar o Leakd. */
+export function connectReturnPath(platformId: string): string {
+  return `${ROUTES.connectPlatform}/${encodeURIComponent(platformId)}/retorno`;
+}
+
+/** Escolher qual projeto da conta ligada pertence a qual app. */
+export function connectProjectsPath(connectionId: string): string {
+  return `${ROUTES.connectPlatform}/projetos?${new URLSearchParams({ conexao: connectionId }).toString()}`;
+}
+
 export function findingPath(analysisId: string, findingId: string): string {
   return `${analysisPath(analysisId)}/${encodeURIComponent(findingId)}`;
 }

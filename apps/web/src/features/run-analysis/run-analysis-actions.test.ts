@@ -4,12 +4,14 @@ import { verifyOwnership } from "@leakd/motor";
 import type * as Motor from "@leakd/motor";
 import { runAndRecord } from "@leakd/execucao";
 import type * as Execution from "@leakd/execucao";
+import type { ConnectionDesk } from "@leakd/dados/motor";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   getAnalysisRecorder,
+  getConnectionDesk,
   getEventLog,
   getOwnershipRegistry,
 } from "@/shared/motor/motor-services";
@@ -23,7 +25,9 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/shared/supabase/server-client", () => ({
   createSupabaseServerClient: vi.fn(() => Promise.resolve({})),
 }));
+vi.mock("@/shared/motor/connectors", () => ({ getConnectors: vi.fn(() => []) }));
 vi.mock("@/shared/motor/motor-services", () => ({
+  getConnectionDesk: vi.fn(),
   getOwnershipRegistry: vi.fn(),
   getAnalysisRecorder: vi.fn(),
   getEventLog: vi.fn(),
@@ -97,6 +101,18 @@ describe("start analysis", () => {
     expect(eventLog.record).toHaveBeenCalledWith(
       expect.objectContaining({ event: "analysis.started" }),
     );
+  });
+});
+
+describe("start analysis from the inside", () => {
+  it("reads the app from the inside when the connected platforms can be read", async () => {
+    vi.mocked(getConnectionDesk).mockReturnValue({} as ConnectionDesk);
+
+    await startAnalysis("app-1");
+    const [job] = vi.mocked(after).mock.calls[0] ?? [];
+    await (job as () => Promise<void>)();
+
+    expect(vi.mocked(runAndRecord).mock.calls[0]?.[0].readInside).toBeTypeOf("function");
   });
 
   it("refuses an app that is not the person's or has no proof", async () => {
