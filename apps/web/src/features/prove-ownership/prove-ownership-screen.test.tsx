@@ -53,9 +53,7 @@ describe("ProveOwnershipScreen", () => {
     expect(screen.getByRole("link", { name: "Conectar a Vercel" }).getAttribute("href")).toBe(
       "/conectar?plataforma=Vercel",
     );
-    expect(
-      screen.getByRole("button", { name: "Já coloquei, conferir" }).hasAttribute("disabled"),
-    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Já coloquei, conferir" })).toBeNull();
   });
 });
 

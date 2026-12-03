@@ -25,7 +25,7 @@ export function OwnershipCheck({
   appId,
   isProven,
   proofMethod,
-}: OwnershipCheckProps): ReactElement {
+}: OwnershipCheckProps): ReactElement | null {
   const [state, setState] = useState<OwnershipCheckState>(
     isProven ? CONFIRMED_STATE : INITIAL_OWNERSHIP_CHECK_STATE,
   );
@@ -38,6 +38,9 @@ export function OwnershipCheck({
       setState(await checkOwnership(appId, proofMethod));
     });
   }
+
+  // Um jeito que a pessoa não confere aqui (como a hospedagem) não mostra o botão de conferir.
+  if (proofMethod === undefined && state.status !== "confirmed") return null;
 
   return (
     <div
@@ -52,7 +55,7 @@ export function OwnershipCheck({
           {analysis.isStarting ? "Começando…" : "Começar a verificação"}
         </Button>
       ) : (
-        <Button disabled={isChecking || proofMethod === undefined} onClick={handleCheck}>
+        <Button disabled={isChecking} onClick={handleCheck}>
           {isChecking ? "Conferindo…" : "Já coloquei, conferir"}
         </Button>
       )}
