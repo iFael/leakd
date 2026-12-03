@@ -13,6 +13,13 @@ const GITHUB = {
     .replaceAll("\n", " "),
 };
 
+const VERCEL = {
+  VERCEL_INTEGRATION_SLUG: "leakd",
+  VERCEL_INTEGRATION_CLIENT_ID: "oac_teste",
+  VERCEL_INTEGRATION_CLIENT_SECRET: "segredo",
+  VERCEL_INTEGRATION_REDIRECT_URI: "https://leakd.test/conectar/vercel/retorno",
+};
+
 describe("connectorsFromEnvironment", () => {
   it("builds the GitHub connector when all its keys are configured", () => {
     const [github] = connectorsFromEnvironment(GITHUB, "link-and-read");
@@ -50,5 +57,34 @@ describe("connectorsFromEnvironment", () => {
     await expect(
       github?.completeAuthorization(callback, new AbortController().signal),
     ).resolves.toEqual({ isSuccess: false, reason: "authorization-refused" });
+  });
+});
+
+describe("connectorsFromEnvironment, Vercel", () => {
+  it("builds the Vercel connector next to GitHub when its keys are configured", () => {
+    const connectors = connectorsFromEnvironment({ ...GITHUB, ...VERCEL }, "link-and-read");
+
+    expect(connectors.map((connector) => connector.id)).toEqual(["github", "vercel"]);
+    expect(connectors[1]?.authorizationUrl("e")).toBe(
+      "https://vercel.com/integrations/leakd/new?state=e",
+    );
+  });
+
+  it("needs the Vercel secret even to read, and the return address only to link", () => {
+    expect(
+      connectorsFromEnvironment({ ...VERCEL, VERCEL_INTEGRATION_CLIENT_SECRET: "" }, "read-only"),
+    ).toEqual([]);
+    expect(
+      connectorsFromEnvironment(
+        { ...VERCEL, VERCEL_INTEGRATION_REDIRECT_URI: undefined },
+        "link-and-read",
+      ),
+    ).toEqual([]);
+    expect(
+      connectorsFromEnvironment(
+        { ...VERCEL, VERCEL_INTEGRATION_REDIRECT_URI: undefined },
+        "read-only",
+      ).map((connector) => connector.id),
+    ).toEqual(["vercel"]);
   });
 });

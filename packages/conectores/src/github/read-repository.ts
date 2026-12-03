@@ -3,7 +3,8 @@ import type { CodeChange, CodeSource } from "@leakd/motor";
 import type { ConnectorResult } from "../contract/connector";
 import type { CodeLimits } from "../code/read-tarball";
 import { readTarball } from "../code/read-tarball";
-import { callGitHub, describeStatus, readList, readString } from "./github-api";
+import { describeStatus, readList, readString } from "../http/api-fields";
+import { callGitHub } from "./github-api";
 import type { GitHubHttp } from "./github-context";
 import { GITHUB_API } from "./github-settings";
 

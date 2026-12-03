@@ -1,6 +1,7 @@
 import type { ConnectorResult } from "../contract/connector";
 import { createAppJwt } from "./app-jwt";
-import { callGitHub, readString } from "./github-api";
+import { readString } from "../http/api-fields";
+import { callGitHub } from "./github-api";
 import type { GitHubContext } from "./github-context";
 import type { GitHubAppSettings } from "./github-settings";
 import { READ_ONLY_PERMISSIONS } from "./github-settings";

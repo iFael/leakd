@@ -1,6 +1,7 @@
 import type { ConnectorResult, PlatformProject } from "../contract/connector";
 import type { PlatformHttp } from "../http/platform-http";
-import { callGitHub, readList, readString } from "./github-api";
+import { readList, readString } from "../http/api-fields";
+import { callGitHub } from "./github-api";
 
 const PAGE_SIZE = 100;
 /** Até 1.000 repositórios por conta ligada. */

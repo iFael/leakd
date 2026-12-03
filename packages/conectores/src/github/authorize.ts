@@ -4,7 +4,8 @@ import type {
   ConnectorResult,
 } from "../contract/connector";
 import { readJson } from "../http/platform-http";
-import { callGitHub, readList, readString } from "./github-api";
+import { readList, readString } from "../http/api-fields";
+import { callGitHub } from "./github-api";
 import type { GitHubContext } from "./github-context";
 import type { GitHubAppSettings } from "./github-settings";
 import { GITHUB_WEB } from "./github-settings";

@@ -2,6 +2,8 @@ import { createGitHubConnector } from "../github/github-connector";
 import type { GitHubAppSettings } from "../github/github-settings";
 import { normalizePrivateKey } from "../github/private-key";
 import type { Connector } from "../contract/connector";
+import { createVercelConnector } from "../vercel/vercel-connector";
+import type { VercelIntegrationSettings } from "../vercel/vercel-settings";
 
 export type Environment = Readonly<Record<string, string | undefined>>;
 
@@ -20,7 +22,11 @@ export function connectorsFromEnvironment(
   use: ConnectorUse,
 ): readonly Connector[] {
   const github = readGitHubSettings(environment, use);
-  return github === undefined ? [] : [createGitHubConnector(github)];
+  const vercel = readVercelSettings(environment, use);
+  return [
+    ...(github === undefined ? [] : [createGitHubConnector(github)]),
+    ...(vercel === undefined ? [] : [createVercelConnector(vercel)]),
+  ];
 }
 
 function readGitHubSettings(
@@ -38,5 +44,23 @@ function readGitHubSettings(
     clientId,
     clientSecret: use === "link-and-read" && clientSecret ? clientSecret : null,
     privateKey,
+  };
+}
+
+function readVercelSettings(
+  environment: Environment,
+  use: ConnectorUse,
+): VercelIntegrationSettings | undefined {
+  const slug = environment.VERCEL_INTEGRATION_SLUG;
+  const clientId = environment.VERCEL_INTEGRATION_CLIENT_ID;
+  const clientSecret = environment.VERCEL_INTEGRATION_CLIENT_SECRET;
+  const redirectUri = environment.VERCEL_INTEGRATION_REDIRECT_URI;
+  if (!slug || !clientId || !clientSecret) return undefined;
+  if (use === "link-and-read" && !redirectUri) return undefined;
+  return {
+    slug,
+    clientId,
+    clientSecret,
+    redirectUri: use === "link-and-read" && redirectUri ? redirectUri : null,
   };
 }

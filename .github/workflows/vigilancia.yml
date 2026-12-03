@@ -43,5 +43,8 @@ jobs:
           GITHUB_APP_SLUG: leakd-app
           GITHUB_APP_CLIENT_ID: Iv23liwWg0aelUyMM6Bs
           GITHUB_APP_PRIVATE_KEY: ${{ secrets.APP_GITHUB_CHAVE_PRIVADA }}
+          VERCEL_INTEGRATION_SLUG: leakd
+          VERCEL_INTEGRATION_CLIENT_ID: oac_BuUnlt7Uuo26j30oBPE6ffnv
+          VERCEL_INTEGRATION_CLIENT_SECRET: ${{ secrets.VERCEL_INTEGRACAO_SEGREDO }}
           SITE_URL: https://leakd.com.br
         run: pnpm --filter @leakd/vigia start
