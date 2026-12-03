@@ -62,6 +62,52 @@ export type Database = {
           },
         ];
       };
+      app_sources: {
+        Row: {
+          app_id: string;
+          connection_id: string;
+          created_at: string;
+          external_project_id: string;
+          kind: string;
+          owner_id: string;
+          project_label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_id: string;
+          connection_id: string;
+          created_at?: string;
+          external_project_id: string;
+          kind: string;
+          owner_id: string;
+          project_label: string;
+        };
+        Update: {
+          app_id?: string;
+          connection_id?: string;
+          created_at?: string;
+          external_project_id?: string;
+          kind?: string;
+          owner_id?: string;
+          project_label?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "app_sources_app_id_owner_id_fkey";
+            columns: ["app_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "apps";
+            referencedColumns: ["id", "owner_id"];
+          },
+          {
+            foreignKeyName: "app_sources_connection_id_owner_id_fkey";
+            columns: ["connection_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "platform_connections";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
       apps: {
         Row: {
           address: string;
@@ -96,6 +142,40 @@ export type Database = {
           ownership_method?: string | null;
           ownership_token?: string;
           ownership_verified_at?: string | null;
+        };
+        Relationships: [];
+      };
+      platform_connections: {
+        Row: {
+          account_label: string;
+          created_at: string;
+          external_account_id: string;
+          id: string;
+          owner_id: string;
+          platform: string;
+          sealed_access: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_label: string;
+          created_at?: string;
+          external_account_id: string;
+          id?: string;
+          owner_id: string;
+          platform: string;
+          sealed_access?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          account_label?: string;
+          created_at?: string;
+          external_account_id?: string;
+          id?: string;
+          owner_id?: string;
+          platform?: string;
+          sealed_access?: string | null;
+          updated_at?: string;
         };
         Relationships: [];
       };

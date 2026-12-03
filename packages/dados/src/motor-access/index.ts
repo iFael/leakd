@@ -23,3 +23,18 @@ export type {
   SummaryRecipient,
 } from "./monitor-desk";
 export { createMonitorDesk, MONITOR_DESK_ERROR, MONITOR_INTERVAL_DAYS } from "./monitor-desk";
+export type { ConnectionVault, VaultBinding } from "./connection-vault";
+export { createConnectionVault } from "./connection-vault";
+export type {
+  AppSource,
+  AppSourceLink,
+  ConnectedPlatform,
+  ConnectionDesk,
+  NewConnection,
+  StoredConnection,
+} from "./connection-desk";
+export {
+  CONNECTED_PLATFORMS,
+  CONNECTION_DESK_ERRORS,
+  createConnectionDesk,
+} from "./connection-desk";
