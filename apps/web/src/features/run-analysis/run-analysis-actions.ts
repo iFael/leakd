@@ -5,6 +5,7 @@ import type { MonitoredApp } from "@leakd/dados";
 import { ANALYSIS_RECORDER_ERRORS } from "@leakd/dados/motor";
 import type { EventLog } from "@leakd/dados/motor";
 import {
+  createHostingDomainsReader,
   createInsideReader,
   createInternetClients,
   recheckOwnership,
@@ -93,7 +94,15 @@ const PROOF_PROBLEMS = {
 } as const;
 
 async function checkProofStillHolds(app: MonitoredApp): Promise<StartProblem | undefined> {
-  const check = await recheckOwnership(app, createInternetClients(), getOwnershipRegistry());
+  const desk = getConnectionDesk();
+  const check = await recheckOwnership(app, {
+    clients: createInternetClients(),
+    registry: getOwnershipRegistry(),
+    readHostingDomains:
+      desk === undefined
+        ? undefined
+        : createHostingDomainsReader({ connectors: getConnectors(), desk }),
+  });
   const message = PROOF_PROBLEMS[check];
   return message === undefined ? undefined : { outcome: check, message };
 }

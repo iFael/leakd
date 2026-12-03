@@ -1,4 +1,4 @@
-import type { OwnershipCheckResult, OwnershipMethod } from "@leakd/motor";
+import type { OwnershipCheckResult, SiteOwnershipMethod } from "@leakd/motor";
 
 export interface OwnershipCheckState {
   readonly status: "idle" | "confirmed" | "failed";
@@ -21,7 +21,7 @@ export const OWNERSHIP_CHECK_ERRORS = {
     "Achamos o código, mas não conseguimos guardar a confirmação agora. Tente de novo daqui a pouco.",
 } as const;
 
-const NOT_FOUND_MESSAGES: Record<OwnershipMethod, string> = {
+const NOT_FOUND_MESSAGES: Record<SiteOwnershipMethod, string> = {
   "meta-tag":
     "Ainda não achamos o código na página inicial. Confira se a linha está dentro do <head> e se o site já foi publicado.",
   "dns-txt":
@@ -43,7 +43,7 @@ const FAILURE_MESSAGES: Record<
 /** Explica o resultado da conferência em português simples. */
 export function toOwnershipCheckState(
   result: OwnershipCheckResult,
-  method: OwnershipMethod,
+  method: SiteOwnershipMethod,
 ): OwnershipCheckState {
   if (result === "confirmed") return CONFIRMED_STATE;
   const message =

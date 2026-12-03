@@ -81,8 +81,9 @@ export type { PageCookie, PageScript, SiteSnapshot } from "./technology/site-sna
 export { parseCookie } from "./technology/parse-cookie";
 export type { Technology, TechnologyKind } from "./technology/technology";
 export { TECHNOLOGY_KINDS } from "./technology/technology";
-export type { OwnershipMethod } from "./ownership/ownership-method";
-export { OWNERSHIP_METHODS } from "./ownership/ownership-method";
+export type { OwnershipMethod, SiteOwnershipMethod } from "./ownership/ownership-method";
+export { OWNERSHIP_METHODS, SITE_OWNERSHIP_METHODS } from "./ownership/ownership-method";
+export { isAddressOnDomains } from "./ownership/hosting-proof";
 export { findMetaTokens, MAXIMUM_HEAD_CHARACTERS } from "./ownership/find-meta-tokens";
 export {
   isOwnershipToken,

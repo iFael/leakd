@@ -2,8 +2,8 @@
 
 import { createAppStore } from "@leakd/dados";
 import type { MonitoredApp } from "@leakd/dados";
-import { OWNERSHIP_METHODS, verifyOwnership } from "@leakd/motor";
-import type { OwnershipMethod, Result } from "@leakd/motor";
+import { SITE_OWNERSHIP_METHODS, verifyOwnership } from "@leakd/motor";
+import type { Result, SiteOwnershipMethod } from "@leakd/motor";
 import { createInternetClients } from "@leakd/execucao";
 import { redirect } from "next/navigation";
 
@@ -69,6 +69,6 @@ export async function checkOwnership(appId: string, method: string): Promise<Own
   return saved?.isSuccess === true ? CONFIRMED_STATE : failedState(OWNERSHIP_CHECK_ERRORS.notSaved);
 }
 
-function isProofMethod(method: string): method is OwnershipMethod {
-  return (OWNERSHIP_METHODS as readonly string[]).includes(method);
+function isProofMethod(method: string): method is SiteOwnershipMethod {
+  return (SITE_OWNERSHIP_METHODS as readonly string[]).includes(method);
 }
