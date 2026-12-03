@@ -222,6 +222,7 @@ function repositoryRoutes(): Route[] {
         ? new Response(tarball({ ".env": "SENHA=1", "src/a.ts": "ok" }))
         : undefined,
     on("GET", "/repositories/42/commits?sha=main&per_page=10", () => json([{ sha: SHA }])),
+    on("GET", "/repositories/42/commits?sha=main&per_page=1", () => json([{ sha: SHA }])),
     on("GET", `/repositories/42/commits/${SHA}`, () =>
       json({ files: [{ filename: "config.js", patch: "@@ -1 +1 @@\n-velho\n+const chave = 1;" }] }),
     ),
@@ -264,6 +265,38 @@ describe("GitHub connector, reading a repository", () => {
       reason: "project-not-found",
     });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("GitHub connector, watching for changes", () => {
+  it("tells the last change of the main branch", async () => {
+    const { connector } = fakeGitHub(...repositoryRoutes());
+    const session = await connector.openSession(INSTALLATION, signal);
+    if (!session.isSuccess) throw new Error("deveria abrir");
+
+    await expect(session.value.currentVersion("42")).resolves.toEqual({
+      isSuccess: true,
+      value: SHA,
+    });
+    await expect(session.value.currentVersion("../x")).resolves.toEqual({
+      isSuccess: false,
+      reason: "project-not-found",
+    });
+  });
+
+  it("refuses an answer that is not a change", async () => {
+    const { connector } = fakeGitHub(
+      installationToken(),
+      on("GET", "/repositories/42", () => json({ full_name: "ana/loja", default_branch: "main" })),
+      on("GET", "/repositories/42/commits?sha=main&per_page=1", () => json([{ sha: "x" }])),
+    );
+    const session = await connector.openSession(INSTALLATION, signal);
+    if (!session.isSuccess) throw new Error("deveria abrir");
+
+    await expect(session.value.currentVersion("42")).resolves.toEqual({
+      isSuccess: false,
+      reason: "unexpected-response",
+    });
   });
 });
 

@@ -14,6 +14,11 @@ export interface DueApp {
   readonly ownership: { readonly token: string; readonly method: OwnershipMethod | null };
 }
 
+/** Um app vigiado com código ligado, e a versão do código que o Leakd já conferiu. */
+export interface WatchedCodeApp extends DueApp {
+  readonly checkedVersion: string | null;
+}
+
 /** Para quem e como avisar. O e-mail só vem para dono de app provado e vigiado. */
 export interface OwnerContact {
   readonly email: string;
@@ -36,6 +41,10 @@ export interface SummaryRecipient extends Omit<OwnerContact, "wantsNewProblemEma
 /** O que o vigia lê e grava no banco, com o acesso próprio do motor. */
 export interface MonitorDesk {
   listDueApps(limit: number): Promise<Result<readonly DueApp[]>>;
+  /** Os apps vigiados, provados e com código ligado, sem análise rodando agora. */
+  listWatchedCode(limit: number): Promise<Result<readonly WatchedCodeApp[]>>;
+  /** Guarda a versão do código que acabou de ser conferida. */
+  saveCheckedVersion(appId: string, version: string): Promise<Result<null>>;
   getOwnerContact(ownerId: string): Promise<Result<OwnerContact | null>>;
   /** Os problemas de uma análise que terminou, como o motor gravou. */
   getFindings(analysisId: string): Promise<Result<readonly unknown[] | null>>;
@@ -67,6 +76,21 @@ const DUE_APPS = `select apps.id, apps.owner_id, apps.name, apps.address,
     )
   order by (select max(started_at) from public.analyses where analyses.app_id = apps.id) nulls first
   limit $1::integer`;
+
+const WATCHED_CODE = `select apps.id, apps.owner_id, apps.name, apps.address,
+    apps.ownership_token, apps.ownership_method, app_sources.checked_version
+  from public.apps
+  join public.app_sources on app_sources.app_id = apps.id and app_sources.kind = 'code'
+  where apps.is_monitored and apps.ownership_verified_at is not null
+    and not exists (
+      select 1 from public.analyses
+      where analyses.app_id = apps.id and analyses.status = 'scanning'
+    )
+  order by apps.id
+  limit $1::integer`;
+
+const SAVE_CHECKED_VERSION = `update public.app_sources set checked_version = $2
+  where app_id = $1 and kind = 'code'`;
 
 const OWNER_CONTACT = `select public.monitored_owner_email(id) as email, display_name,
     alert_new_problem_email
@@ -109,6 +133,13 @@ export function createMonitorDesk(database: MotorDatabase): MonitorDesk {
   return {
     listDueApps: async (limit) =>
       mapRows(await rows(DUE_APPS, [String(limit)]), (found) => found.flatMap(toDueApp)),
+    listWatchedCode: async (limit) =>
+      mapRows(await rows(WATCHED_CODE, [String(limit)]), (found) => found.flatMap(toWatchedCode)),
+    saveCheckedVersion: async (appId, version) =>
+      mapRows(
+        await attempt(() => database.execute(SAVE_CHECKED_VERSION, [appId, version])),
+        () => null,
+      ),
     getOwnerContact: async (ownerId) =>
       mapRows(await rows(OWNER_CONTACT, [ownerId]), ([row]) => toContact(row)),
     getFindings: async (analysisId) =>
@@ -153,6 +184,13 @@ function toDueApp(row: MotorRow): DueApp[] {
   const method = OWNERSHIP_METHODS.find((known) => known === row.ownership_method) ?? null;
   if (!id || !ownerId || !name || !address || !token) return [];
   return [{ id, ownerId, name, address, ownership: { token, method } }];
+}
+
+function toWatchedCode(row: MotorRow): WatchedCodeApp[] {
+  return toDueApp(row).map((app) => ({
+    ...app,
+    checkedVersion: text(row, "checked_version") ?? null,
+  }));
 }
 
 function toContact(row: MotorRow | undefined): OwnerContact | null {

@@ -5,4 +5,4 @@ export { PROOF_CHECK_TIME_LIMIT_IN_MS, recheckOwnership } from "./recheck-owners
 export type { AnalysisJob } from "./run-and-record";
 export { ANALYSIS_TIME_LIMIT_IN_MS, runAndRecord, UNEXPECTED_FAILURE } from "./run-and-record";
 export type { InsideReader, InsideReaderParts } from "./read-inside";
-export { createInsideReader } from "./read-inside";
+export { createInsideReader, readCodeVersion } from "./read-inside";

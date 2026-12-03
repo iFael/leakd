@@ -1,4 +1,4 @@
-import type { Connector } from "@leakd/conectores";
+import type { Connector, PlatformId, PlatformSession } from "@leakd/conectores";
 import { findConnector, PLATFORM_READS } from "@leakd/conectores";
 import type { AppSource, ConnectionDesk } from "@leakd/dados/motor";
 import type { InsideSourceKind, InsideSources } from "@leakd/motor";
@@ -39,16 +39,46 @@ async function readOne(
   signal: AbortSignal,
 ): Promise<Reading> {
   const unread: Reading = { kind: source.kind, isRead: false };
+  const session = await openSourceSession(source, parts, signal);
+  if (session === undefined) return unread;
+  const reading = await session.read(source.externalProjectId);
+  return reading.isSuccess ? { kind: source.kind, isRead: true, value: reading.value } : unread;
+}
+
+/**
+ * A versão atual do código ligado ao app (no GitHub, a última mudança da branch
+ * principal), sem ler o código. Nada quando o app não tem código ligado ou não deu
+ * para perguntar à plataforma.
+ */
+export async function readCodeVersion(
+  appId: string,
+  parts: InsideReaderParts,
+  signal: AbortSignal,
+): Promise<string | undefined> {
+  const sources = await parts.desk.listAppSources(appId);
+  const code = sources.isSuccess
+    ? sources.value.find((source) => source.kind === "code")
+    : undefined;
+  if (code === undefined) return undefined;
+  const session = await openSourceSession(code, parts, signal);
+  const version = await session?.currentVersion(code.externalProjectId);
+  return version?.isSuccess === true ? version.value : undefined;
+}
+
+async function openSourceSession(
+  source: AppSource,
+  parts: InsideReaderParts,
+  signal: AbortSignal,
+): Promise<PlatformSession<PlatformId> | undefined> {
   const { platform } = source.connection;
   const connector = findConnector(parts.connectors, platform);
-  if (connector === undefined || PLATFORM_READS[platform] !== source.kind) return unread;
+  if (connector === undefined || PLATFORM_READS[platform] !== source.kind) return undefined;
   const session = await connector.openSession(source.connection, signal);
-  if (!session.isSuccess) return unread;
+  if (!session.isSuccess) return undefined;
   const { renewedAccess } = session.value;
   // O acesso antigo deixa de valer quando a plataforma dá um novo: guardar antes de ler.
   if (renewedAccess !== null) await parts.desk.renewAccess(source.connection, renewedAccess);
-  const reading = await session.value.read(source.externalProjectId);
-  return reading.isSuccess ? { kind: source.kind, isRead: true, value: reading.value } : unread;
+  return session.value;
 }
 
 function combine(readings: readonly Reading[]): InsideSources {

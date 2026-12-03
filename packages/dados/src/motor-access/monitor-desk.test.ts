@@ -65,6 +65,43 @@ describe("monitor desk: due apps", () => {
   });
 });
 
+describe("monitor desk: watched code", () => {
+  it("lists the apps with code linked and the version already checked", async () => {
+    const app = {
+      id: "app-1",
+      owner_id: OWNER,
+      name: "Loja",
+      address: "https://loja.com.br",
+      ownership_token: "lkd-x",
+      ownership_method: "meta-tag",
+    };
+    const { desk, calls } = fakeDatabase([
+      { ...app, checked_version: "abc" },
+      { ...app, id: "app-2", checked_version: null },
+    ]);
+
+    const listed = await desk.listWatchedCode(200);
+
+    expect(listed.isSuccess && listed.value.map((found) => found.checkedVersion)).toEqual([
+      "abc",
+      null,
+    ]);
+    expect(calls[0]?.statement).toMatch(/kind = 'code'/);
+    expect(calls[0]?.statement).toMatch(/status = 'scanning'/);
+    expect(calls[0]?.values).toEqual(["200"]);
+  });
+
+  it("saves the version of the code it just checked", async () => {
+    const { desk, calls } = fakeDatabase([]);
+
+    await expect(desk.saveCheckedVersion("app-1", "abc")).resolves.toEqual({
+      isSuccess: true,
+      value: null,
+    });
+    expect(calls[0]?.values).toEqual(["app-1", "abc"]);
+  });
+});
+
 describe("monitor desk: owner and findings", () => {
   it("reads the owner's contact only when the database gives the e-mail", async () => {
     const withEmail = fakeDatabase([
