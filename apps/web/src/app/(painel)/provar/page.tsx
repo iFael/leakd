@@ -8,6 +8,9 @@ import { ROUTES } from "@/shared/routes/routes";
 
 export const metadata: Metadata = { title: "Provar que o app é seu" };
 
+/** "Começar a verificação" começa a análise daqui e ela segue no servidor: até 300 segundos. */
+export const maxDuration = 300;
+
 interface ProveOwnershipPageProps {
   readonly searchParams: Promise<{ readonly app?: string | string[] }>;
 }

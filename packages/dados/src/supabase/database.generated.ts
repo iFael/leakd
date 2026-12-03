@@ -18,9 +18,11 @@ export type Database = {
           finished_at: string | null;
           id: string;
           owner_id: string;
+          reports: NonNullable<Json>;
           score: number | null;
           started_at: string;
           status: string;
+          unreachable_reason: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -29,9 +31,11 @@ export type Database = {
           finished_at?: string | null;
           id?: string;
           owner_id: string;
+          reports?: NonNullable<Json>;
           score?: number | null;
           started_at?: string;
           status: string;
+          unreachable_reason?: string | null;
         };
         Update: {
           app_id?: string;
@@ -39,9 +43,11 @@ export type Database = {
           finished_at?: string | null;
           id?: string;
           owner_id?: string;
+          reports?: NonNullable<Json>;
           score?: number | null;
           started_at?: string;
           status?: string;
+          unreachable_reason?: string | null;
         };
         Relationships: [
           {

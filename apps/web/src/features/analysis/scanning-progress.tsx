@@ -24,17 +24,20 @@ const STEP_CLASSES = [
 ].join(" ");
 
 interface ScanningProgressProps {
-  readonly onFinish: () => void;
+  /** Na demonstração, avisa quando os passos acabam. Sem ele, a análise é de verdade e o
+   * último passo fica rodando até o servidor terminar. */
+  readonly onFinish?: () => void;
 }
 
-/** A análise em andamento, passo a passo. Avisa quando termina. */
+/** A análise em andamento, passo a passo. */
 export function ScanningProgress({ onFinish }: ScanningProgressProps): ReactElement {
   const [completedSteps, setCompletedSteps] = useState(0);
-  const isFinished = completedSteps >= SCANNING_STEPS.length;
+  const lastStep = onFinish === undefined ? SCANNING_STEPS.length - 1 : SCANNING_STEPS.length;
+  const isFinished = completedSteps >= lastStep;
 
   useEffect(() => {
     if (isFinished) {
-      onFinish();
+      onFinish?.();
       return;
     }
     const timer = setTimeout(() => {

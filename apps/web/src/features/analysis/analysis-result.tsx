@@ -24,10 +24,15 @@ import { PassedChecks } from "./passed-checks";
 interface AnalysisResultProps {
   readonly analysis: Analysis;
   readonly onCheckAgain: () => void;
+  readonly isCheckingAgain?: boolean;
 }
 
 /** A nota, os problemas do mais grave ao mais leve e o que já está certo. */
-export function AnalysisResult({ analysis, onCheckAgain }: AnalysisResultProps): ReactElement {
+export function AnalysisResult({
+  analysis,
+  onCheckAgain,
+  isCheckingAgain = false,
+}: AnalysisResultProps): ReactElement {
   const findings = sortBySeverity(analysis.findings);
   const isAllClear = !hasSeriousFindings(findings);
   const firstFinding = findings[0];
@@ -42,6 +47,7 @@ export function AnalysisResult({ analysis, onCheckAgain }: AnalysisResultProps):
       )}
       {findings.length > 0 && <FindingList analysisId={analysis.id} findings={findings} />}
       <PassedChecks checks={analysis.passedChecks} />
+      <InconclusiveChecks checks={analysis.inconclusiveChecks ?? []} />
       <div className="flex gap-3">
         {isAllClear ? (
           <Button disabled>Pegar o selo de verificado (em breve)</Button>
@@ -52,11 +58,33 @@ export function AnalysisResult({ analysis, onCheckAgain }: AnalysisResultProps):
             </Button>
           )
         )}
-        <Button variant="secondary" onClick={onCheckAgain}>
-          Verificar de novo
+        <Button variant="secondary" disabled={isCheckingAgain} onClick={onCheckAgain}>
+          {isCheckingAgain ? "Começando…" : "Verificar de novo"}
         </Button>
       </div>
     </section>
+  );
+}
+
+/** O que não deu para conferir desta vez. Fica à parte e nunca conta como aprovado. */
+function InconclusiveChecks({
+  checks,
+}: {
+  readonly checks: readonly string[];
+}): ReactElement | null {
+  if (checks.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
+      <p className="font-semibold">Não deu para conferir desta vez:</p>
+      <ul className="list-disc pl-6 text-muted-foreground">
+        {checks.map((check) => (
+          <li key={check}>{check}</li>
+        ))}
+      </ul>
+      <p className="text-small text-muted-foreground">
+        Isso não conta como aprovado. Verifique de novo mais tarde.
+      </p>
+    </div>
   );
 }
 

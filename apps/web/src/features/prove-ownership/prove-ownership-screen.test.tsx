@@ -2,12 +2,15 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { startAnalysis } from "@/features/run-analysis/run-analysis-actions";
+
 import type { AppToProve } from "./load-app-to-prove";
 import { CONFIRMED_STATE } from "./ownership-check-state";
 import { checkOwnership } from "./prove-ownership-actions";
 import { ProveOwnershipScreen } from "./prove-ownership-screen";
 
 vi.mock("./prove-ownership-actions", () => ({ checkOwnership: vi.fn() }));
+vi.mock("@/features/run-analysis/run-analysis-actions", () => ({ startAnalysis: vi.fn() }));
 
 const TOKEN = `lkd-${"0".repeat(32)}`;
 const APP: AppToProve = {
@@ -57,6 +60,7 @@ describe("ProveOwnershipScreen", () => {
 describe("ProveOwnershipScreen check", () => {
   it("checks the proof for real and then lets the analysis start", async () => {
     vi.mocked(checkOwnership).mockResolvedValue(CONFIRMED_STATE);
+    vi.mocked(startAnalysis).mockResolvedValue({ errorMessage: "" });
     render(<ProveOwnershipScreen app={APP} />);
 
     await act(async () => {
@@ -66,9 +70,32 @@ describe("ProveOwnershipScreen check", () => {
 
     expect(checkOwnership).toHaveBeenCalledWith("app-1", "meta-tag");
     expect(screen.getByText(CONFIRMED_STATE.message)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Começar a verificação" }).getAttribute("href")).toBe(
-      "/analises/exemplo",
-    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Começar a verificação" }));
+      await Promise.resolve();
+    });
+    expect(startAnalysis).toHaveBeenCalledWith("app-1");
+  });
+});
+
+describe("ProveOwnershipScreen start", () => {
+  it("explains why the analysis could not start", async () => {
+    vi.mocked(checkOwnership).mockResolvedValue(CONFIRMED_STATE);
+    vi.mocked(startAnalysis).mockResolvedValue({
+      errorMessage: "Este app já está sendo verificado.",
+    });
+    render(<ProveOwnershipScreen app={{ ...APP }} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Já coloquei, conferir" }));
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Começar a verificação" }));
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole("alert").textContent).toBe("Este app já está sendo verificado.");
   });
 
   it("explains what is missing when the code was not found", async () => {
@@ -90,6 +117,6 @@ describe("ProveOwnershipScreen check", () => {
   it("goes straight to the analysis when the app is already proven", () => {
     render(<ProveOwnershipScreen app={{ ...APP, isProven: true }} />);
 
-    expect(screen.getByRole("link", { name: "Começar a verificação" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Começar a verificação" })).toBeTruthy();
   });
 });

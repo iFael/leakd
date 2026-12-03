@@ -1,4 +1,4 @@
-import type { OwnershipMethod } from "@leakd/motor";
+import type { OwnershipMethod, Severity } from "@leakd/motor";
 
 /** A conta de quem usa o Leakd. */
 export interface Account {
@@ -41,4 +41,29 @@ export interface StoredAnalysis {
   readonly score: number | null;
   readonly startedAt: Date;
   readonly finishedAt: Date | null;
+}
+
+/** Um problema guardado. A pista já vem filtrada pelo motor: nunca é o segredo inteiro. */
+export interface StoredFinding {
+  readonly checkId: string;
+  readonly problemId: string;
+  readonly severity: Severity;
+  readonly title: string;
+  readonly location?: string;
+  readonly evidence?: string;
+}
+
+/** O que uma verificação concluiu: passou, problema, não se aplica ou não deu para saber. */
+export interface StoredCheckReport {
+  readonly checkId: string;
+  readonly status: "passed" | "failed" | "not-applicable" | "inconclusive";
+  readonly reason?: string;
+}
+
+/** Uma análise com tudo o que a tela do resultado mostra. */
+export interface AnalysisDetails extends StoredAnalysis {
+  readonly findings: readonly StoredFinding[];
+  readonly reports: readonly StoredCheckReport[];
+  /** Por que o app não abriu. Só existe quando a análise não conseguiu abrir o app. */
+  readonly unreachableReason: string | null;
 }

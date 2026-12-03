@@ -24,6 +24,8 @@ const ANALYSIS_ROW: AnalysisRow = {
   status: "completed",
   score: 96,
   findings: [],
+  reports: [],
+  unreachable_reason: null,
   started_at: "2026-12-01T12:00:00Z",
   finished_at: "2026-12-01T12:03:00Z",
 };

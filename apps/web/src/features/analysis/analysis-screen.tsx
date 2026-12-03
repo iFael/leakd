@@ -1,12 +1,18 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactElement } from "react";
+
+import { useStartAnalysis } from "@/features/run-analysis/use-start-analysis";
 
 import type { AnalysisRecord } from "./analysis";
 import { AnalysisResult } from "./analysis-result";
 import { ScanningProgress } from "./scanning-progress";
 import { UnreachableResult } from "./unreachable-result";
+
+/** De quanto em quanto tempo a tela pergunta ao servidor se a análise terminou. */
+export const REFRESH_INTERVAL_IN_MS = 4_000;
 
 interface AnalysisScreenProps {
   readonly analysis: AnalysisRecord;
@@ -14,6 +20,52 @@ interface AnalysisScreenProps {
 
 /** Mostra a análise em andamento e, quando termina, o resultado. */
 export function AnalysisScreen({ analysis }: AnalysisScreenProps): ReactElement {
+  return analysis.appId === undefined ? (
+    <ExampleAnalysis analysis={analysis} />
+  ) : (
+    <LiveAnalysis analysis={analysis} appId={analysis.appId} />
+  );
+}
+
+/** A análise de verdade: o progresso vem do servidor e "Verificar de novo" começa outra. */
+function LiveAnalysis({
+  analysis,
+  appId,
+}: AnalysisScreenProps & { readonly appId: string }): ReactElement {
+  const router = useRouter();
+  const { start, isStarting, errorMessage } = useStartAnalysis(appId);
+  const isScanning = analysis.status === "scanning";
+
+  useEffect(() => {
+    if (!isScanning) return;
+    const timer = setInterval(() => {
+      router.refresh();
+    }, REFRESH_INTERVAL_IN_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [isScanning, router]);
+
+  return (
+    <div className="flex w-full max-w-[820px] flex-col gap-4">
+      {analysis.status === "scanning" && <ScanningProgress />}
+      {analysis.status === "completed" && (
+        <AnalysisResult analysis={analysis} onCheckAgain={start} isCheckingAgain={isStarting} />
+      )}
+      {analysis.status === "unreachable" && (
+        <UnreachableResult analysis={analysis} onCheckAgain={start} isCheckingAgain={isStarting} />
+      )}
+      {errorMessage !== undefined && (
+        <p className="text-small text-status-danger" role="alert">
+          {errorMessage}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** As análises de exemplo: o progresso é só uma demonstração. */
+function ExampleAnalysis({ analysis }: AnalysisScreenProps): ReactElement {
   const [isScanning, setIsScanning] = useState(true);
   const finishScanning = useCallback(() => {
     setIsScanning(false);
