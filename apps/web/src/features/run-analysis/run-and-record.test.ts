@@ -1,0 +1,110 @@
+import type { AnalysisRecorder, CompletedAnalysis } from "@leakd/dados/motor";
+import type { DnsClient, WebClient } from "@leakd/motor";
+import { describe, expect, it, vi } from "vitest";
+
+import { runAndRecord, UNEXPECTED_FAILURE } from "./run-and-record";
+
+const PAGE = "https://loja.com.br/";
+
+function fakeRecorder() {
+  const completed: CompletedAnalysis[] = [];
+  const unreachable: string[] = [];
+  const recorder: AnalysisRecorder = {
+    start: vi.fn(),
+    finishCompleted: (_id, result) => {
+      completed.push(result);
+      return Promise.resolve({ isSuccess: true, value: null });
+    },
+    finishUnreachable: (_id, reason) => {
+      unreachable.push(reason);
+      return Promise.resolve({ isSuccess: true, value: null });
+    },
+  };
+  return { recorder, completed, unreachable };
+}
+
+const silentDns: DnsClient = {
+  resolve: () => Promise.resolve({ isSuccess: false, reason: "name-not-found" }),
+};
+
+function webAnswering(status: number, body: string): WebClient {
+  return {
+    fetch: ({ url }) =>
+      Promise.resolve({
+        isSuccess: true,
+        value: {
+          url,
+          status,
+          headers: { "content-type": "text/html" },
+          cookies: [],
+          body,
+          redirects: [],
+        },
+      }),
+  };
+}
+
+describe("run and record", () => {
+  it("runs every check on the app and saves the score, problems and what each check concluded", async () => {
+    const { recorder, completed } = fakeRecorder();
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: webAnswering(200, "<html><body>Loja</body></html>"), dns: silentDns },
+    });
+
+    const [result] = completed;
+    expect(result?.reports.length).toBeGreaterThan(10);
+    expect(result?.findings).toContainEqual(
+      expect.objectContaining({ problemId: "no-privacy-policy" }),
+    );
+    expect(typeof result?.score).toBe("number");
+  });
+
+  it("saves why the app did not open", async () => {
+    const { recorder, unreachable } = fakeRecorder();
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: webAnswering(401, "Log in"), dns: silentDns },
+    });
+
+    expect(unreachable).toEqual(["access-blocked"]);
+  });
+});
+
+describe("run and record when something goes wrong", () => {
+  it("never leaves the analysis stuck when something unexpected happens", async () => {
+    const { recorder, unreachable } = fakeRecorder();
+    const broken = { fetch: () => Promise.reject(new Error("quebrou")) } as unknown as WebClient;
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: broken, dns: silentDns },
+    });
+
+    expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
+  });
+
+  it("keeps only safe reason words from the engine", async () => {
+    const { recorder, unreachable } = fakeRecorder();
+    const failing = {
+      fetch: () => Promise.resolve({ isSuccess: false, reason: "Motivo Estranho; drop" }),
+    } as unknown as WebClient;
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: failing, dns: silentDns },
+    });
+
+    expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
+  });
+});

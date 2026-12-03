@@ -17,6 +17,7 @@ function fakeDatabase(changedRows: number | Error): {
         ? Promise.reject(changedRows)
         : Promise.resolve(changedRows);
     },
+    queryRows: () => Promise.resolve([]),
   };
   return { database, calls };
 }
