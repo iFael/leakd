@@ -19,6 +19,7 @@ const PROVEN_APP: AppSummary = {
   source: "link · loja.com.br",
   score: null,
   status: "idle",
+  statusLabel: null,
   lastCheck: "nunca verificado",
   analysisId: null,
   isProven: true,

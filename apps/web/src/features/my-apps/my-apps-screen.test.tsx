@@ -20,6 +20,17 @@ describe("MyAppsScreen", () => {
     expect(screen.getByRole("img", { name: "Ainda sem nota" })).toBeTruthy();
     expect(screen.getByText("nunca verificado")).toBeTruthy();
   });
+});
+
+describe("MyAppsScreen status", () => {
+  it("names the status by what really happened", () => {
+    const [, , neverChecked] = EXAMPLE_SUMMARIES;
+    if (neverChecked === undefined) throw new Error("Falta o exemplo.");
+    render(<MyAppsScreen apps={[{ ...neverChecked, statusLabel: "Não abriu" }]} />);
+
+    expect(screen.getByText("Não abriu")).toBeTruthy();
+    expect(screen.queryByText("Não monitorado")).toBeNull();
+  });
 
   it("links to a new check and to the plans", () => {
     render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);

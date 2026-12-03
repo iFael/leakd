@@ -37,6 +37,9 @@ describe("AlertSettings", () => {
     fireEvent.click(weeklySwitch());
 
     expect((await screen.findByRole("alert")).textContent).toBe(ALERT_SAVE_ERROR);
-    expect(weeklySwitch().getAttribute("aria-checked")).toBe("false");
+    // A chave volta quando a tentativa de salvar termina, logo depois do aviso aparecer.
+    await waitFor(() => {
+      expect(weeklySwitch().getAttribute("aria-checked")).toBe("false");
+    });
   });
 });

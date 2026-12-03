@@ -81,7 +81,10 @@ function AppRow({ app }: { readonly app: AppSummary }): ReactElement {
         <span className="text-small text-muted-foreground">{app.source}</span>
       </span>
       <Score value={app.score} size="medium" />
-      <StatusIndicator status={app.status} />
+      <StatusIndicator
+        status={app.status}
+        {...(app.statusLabel === null ? {} : { label: app.statusLabel })}
+      />
       <span className="text-small text-muted-foreground">{app.lastCheck}</span>
     </>
   );
