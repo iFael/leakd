@@ -156,6 +156,21 @@ describe("GitHub connector, opening a session", () => {
     });
   });
 
+  it("says the platform is unavailable when the app key cannot sign", async () => {
+    const connector = createGitHubConnector(
+      { ...SETTINGS, privateKey: "chave-quebrada" },
+      { fetchPage: () => Promise.reject(new Error("não deveria chamar")) },
+    );
+
+    await expect(connector.openSession(INSTALLATION, signal)).resolves.toEqual({
+      isSuccess: false,
+      reason: "platform-unavailable",
+    });
+    await expect(connector.disconnect(INSTALLATION, signal)).resolves.toMatchObject({
+      reason: "platform-unavailable",
+    });
+  });
+
   it("tells when the person removed the app on GitHub", async () => {
     const { connector } = fakeGitHub();
 

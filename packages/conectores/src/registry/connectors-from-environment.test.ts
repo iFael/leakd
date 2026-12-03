@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { connectorsFromEnvironment } from "./connectors-from-environment";
@@ -6,7 +8,9 @@ const GITHUB = {
   GITHUB_APP_SLUG: "leakd-app",
   GITHUB_APP_CLIENT_ID: "Iv1.teste",
   GITHUB_APP_CLIENT_SECRET: "segredo",
-  GITHUB_APP_PRIVATE_KEY: "chave",
+  GITHUB_APP_PRIVATE_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+    .privateKey.export({ type: "pkcs1", format: "pem" })
+    .replaceAll("\n", " "),
 };
 
 describe("connectorsFromEnvironment", () => {
@@ -25,6 +29,9 @@ describe("connectorsFromEnvironment", () => {
     ).toEqual([]);
     expect(
       connectorsFromEnvironment({ ...GITHUB, GITHUB_APP_CLIENT_SECRET: "" }, "link-and-read"),
+    ).toEqual([]);
+    expect(
+      connectorsFromEnvironment({ ...GITHUB, GITHUB_APP_PRIVATE_KEY: "chave" }, "read-only"),
     ).toEqual([]);
     expect(connectorsFromEnvironment({}, "read-only")).toEqual([]);
   });
