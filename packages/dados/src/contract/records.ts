@@ -33,6 +33,12 @@ export const ANALYSIS_STATUSES = ["scanning", "completed", "unreachable"] as con
 
 export type AnalysisStatus = (typeof ANALYSIS_STATUSES)[number];
 
+/**
+ * Depois deste tempo "rodando", a análise é dada como presa (o servidor caiu no
+ * meio): a tela mostra "não deu para terminar" e a próxima análise a fecha no banco.
+ */
+export const STALE_ANALYSIS_MINUTES = 10;
+
 /** Uma análise guardada. A nota só existe quando a análise terminou. */
 export interface StoredAnalysis {
   readonly id: string;
