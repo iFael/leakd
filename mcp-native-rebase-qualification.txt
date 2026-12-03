@@ -1,0 +1,1 @@
+Public synthetic Git rebase qualification fixture. Not application code. Do not merge.
