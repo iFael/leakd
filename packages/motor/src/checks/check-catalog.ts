@@ -1,9 +1,11 @@
 import type { Check } from "../check/check";
 import type { CheckModule } from "../module/check-module";
+import { abandonedSubdomainCheck } from "./abandoned-subdomain/abandoned-subdomain-check";
 import { browserProtectionCheck } from "./browser-protection/browser-protection-check";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
 import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-check";
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
+import { emailSpoofingCheck } from "./email-spoofing/email-spoofing-check";
 import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
 import { informationLeakCheck } from "./information-leak/information-leak-check";
 import { openDatabaseCheck } from "./open-database/open-database-check";
@@ -31,6 +33,8 @@ export const GENERAL_CHECKS: readonly Check[] = [
   sessionCookiesCheck,
   crossSiteAccessCheck,
   informationLeakCheck,
+  emailSpoofingCheck,
+  abandonedSubdomainCheck,
 ];
 
 /** Os módulos por tecnologia, que só rodam quando a tecnologia é encontrada no app. */
