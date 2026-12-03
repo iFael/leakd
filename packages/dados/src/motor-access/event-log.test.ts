@@ -5,17 +5,23 @@ import type { MotorDatabase, MotorValue } from "./motor-database";
 
 const ANALYSIS_ID = "5e6f7a8b-1111-4222-8333-944455556666";
 
-function fakeDatabase(isDown = false): { database: MotorDatabase; calls: MotorValue[][] } {
+function fakeDatabase(isDown = false): {
+  database: MotorDatabase;
+  calls: MotorValue[][];
+  statements: string[];
+} {
   const calls: MotorValue[][] = [];
+  const statements: string[] = [];
   const database: MotorDatabase = {
-    execute: async (_statement, values) => {
+    execute: async (statement, values) => {
       calls.push([...values]);
+      statements.push(statement);
       if (isDown) throw new Error("caiu");
       return Promise.resolve(1);
     },
     queryRows: () => Promise.resolve([]),
   };
-  return { database, calls };
+  return { database, calls, statements };
 }
 
 describe("toEventRow", () => {
@@ -79,13 +85,15 @@ describe("toEventRow limits", () => {
 
 describe("createEventLog", () => {
   it("saves the cleaned event apart from the command and echoes one JSON line", async () => {
-    const { database, calls } = fakeDatabase();
+    const { database, calls, statements } = fakeDatabase();
     const lines: string[] = [];
     const log = createEventLog({ source: "web", database, echo: (line) => lines.push(line) });
 
     await log.record({ level: "info", event: "analysis.started", details: { by: "person" } });
 
     expect(calls).toEqual([["web", "info", "analysis.started", null, null, '{"by":"person"}']]);
+    // Como texto: mandar como jsonb faria o cliente codificar de novo e o banco recusar.
+    expect(statements[0]).toMatch(/\$6::text::jsonb\)$/);
     expect(JSON.parse(lines[0] ?? "")).toMatchObject({ source: "web", event: "analysis.started" });
   });
 

@@ -35,9 +35,10 @@ const MAXIMUM_DETAILS = 12;
 const MAXIMUM_DURATION_MS = 86_400_000;
 const UNSAFE_VALUE = "unsafe-value";
 
+// Os detalhes vão como texto e o banco converte (veja analysis-recorder.ts).
 const INSERT_EVENT = `insert into public.system_events
   (source, level, event, outcome, duration_ms, details)
-  values ($1, $2, $3, $4, $5::integer, $6::jsonb)`;
+  values ($1, $2, $3, $4, $5::integer, $6::text::jsonb)`;
 
 /** Linha no formato que o banco guarda, já conferida. */
 export interface EventRow {
