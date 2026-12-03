@@ -8,7 +8,11 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getAnalysisRecorder, getOwnershipRegistry } from "@/shared/motor/motor-services";
+import {
+  getAnalysisRecorder,
+  getEventLog,
+  getOwnershipRegistry,
+} from "@/shared/motor/motor-services";
 
 import { startAnalysis } from "./run-analysis-actions";
 import { START_ANALYSIS_ERRORS } from "./start-analysis-state";
@@ -22,6 +26,7 @@ vi.mock("@/shared/supabase/server-client", () => ({
 vi.mock("@/shared/motor/motor-services", () => ({
   getOwnershipRegistry: vi.fn(),
   getAnalysisRecorder: vi.fn(),
+  getEventLog: vi.fn(),
 }));
 vi.mock("@leakd/dados", () => ({ createAppStore: vi.fn(), readCurrentPerson: vi.fn() }));
 vi.mock("@leakd/execucao", async (importOriginal) => ({
@@ -49,6 +54,7 @@ const PROVEN_APP: MonitoredApp = {
 
 const recorder = { start: vi.fn(), finishCompleted: vi.fn(), finishUnreachable: vi.fn() };
 const registry = { recordProof: vi.fn(), clearProof: vi.fn() };
+const eventLog = { record: vi.fn(() => Promise.resolve()) };
 
 function givenApp(app: MonitoredApp | undefined): void {
   const getApp = vi.fn(() =>
@@ -69,6 +75,7 @@ beforeEach(() => {
   vi.mocked(verifyOwnership).mockResolvedValue("confirmed");
   vi.mocked(getAnalysisRecorder).mockReturnValue(recorder);
   vi.mocked(getOwnershipRegistry).mockReturnValue(registry);
+  vi.mocked(getEventLog).mockReturnValue(eventLog);
   recorder.start.mockResolvedValue({ isSuccess: true, value: "analise-1" });
 });
 
@@ -81,7 +88,14 @@ describe("start analysis", () => {
     const [job] = vi.mocked(after).mock.calls[0] ?? [];
     await (job as () => Promise<void>)();
     expect(runAndRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ analysisId: "analise-1", address: "https://loja.com.br" }),
+      expect.objectContaining({
+        analysisId: "analise-1",
+        address: "https://loja.com.br",
+        log: eventLog,
+      }),
+    );
+    expect(eventLog.record).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "analysis.started" }),
     );
   });
 
@@ -128,6 +142,9 @@ describe("start analysis when something is in the way", () => {
 
     expect(await startAnalysis("app-1")).toEqual({ errorMessage: message });
     expect(after).not.toHaveBeenCalled();
+    expect(eventLog.record).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "analysis.start-refused" }),
+    );
   });
 
   it("does not start without the engine's database access", async () => {

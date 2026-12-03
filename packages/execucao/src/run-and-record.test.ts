@@ -1,4 +1,4 @@
-import type { AnalysisRecorder, CompletedAnalysis } from "@leakd/dados/motor";
+import type { AnalysisRecorder, CompletedAnalysis, SystemEvent } from "@leakd/dados/motor";
 import type { DnsClient, WebClient } from "@leakd/motor";
 import { describe, expect, it, vi } from "vitest";
 
@@ -124,5 +124,49 @@ describe("run and record when something goes wrong", () => {
     });
 
     expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
+  });
+});
+
+describe("run and record keeps a log", () => {
+  it("logs how the analysis ended, without the address", async () => {
+    const { recorder } = fakeRecorder();
+    const events: SystemEvent[] = [];
+    const log = { record: (event: SystemEvent) => Promise.resolve(void events.push(event)) };
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      log,
+      clients: { web: webAnswering(200, "<html></html>"), dns: silentDns },
+    });
+
+    expect(events).toEqual([
+      expect.objectContaining({
+        level: "info",
+        event: "analysis.finished",
+        outcome: "completed",
+        details: expect.objectContaining({ analysisId: "a-1" }) as unknown,
+      }),
+    ]);
+    expect(JSON.stringify(events)).not.toContain("loja.com.br");
+  });
+
+  it("logs an error when even closing the analysis fails", async () => {
+    const { recorder } = fakeRecorder();
+    const events: SystemEvent[] = [];
+    const log = { record: (event: SystemEvent) => Promise.resolve(void events.push(event)) };
+    const broken = { fetch: () => Promise.reject(new Error("quebrou")) } as unknown as WebClient;
+    recorder.finishUnreachable = () => Promise.resolve({ isSuccess: false, reason: "caiu" });
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      log,
+      clients: { web: broken, dns: silentDns },
+    });
+
+    expect(events[0]).toMatchObject({ level: "error", event: "analysis.save-failed" });
   });
 });

@@ -6,3 +6,12 @@ export { ANALYSIS_RECORDER_ERRORS, createAnalysisRecorder } from "./analysis-rec
 export type { MotorDatabase, MotorRow, MotorValue } from "./motor-database";
 export { connectMotorDatabase, isMotorDatabaseUrl } from "./motor-database";
 export { createOwnershipRegistry, OWNERSHIP_REGISTRY_ERRORS } from "./ownership-registry";
+export type {
+  EventDetails,
+  EventLevel,
+  EventLog,
+  EventLogOptions,
+  EventSource,
+  SystemEvent,
+} from "./event-log";
+export { createEventLog } from "./event-log";
