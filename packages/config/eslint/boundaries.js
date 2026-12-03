@@ -157,6 +157,24 @@ const executionRules = {
   },
 };
 
+const monitorRules = {
+  files: ["apps/vigia/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...forbidPackages(
+            ["@leakd/interface", "@leakd/conectores", "@leakd/sonda"],
+            "O vigia roda a análise pela execução, sem interface, conectores nem sonda direto.",
+          ),
+          { group: UI_LIBRARIES, message: "O vigia não usa React nem Next.js." },
+        ],
+      },
+    ],
+  },
+};
+
 const interfaceRules = {
   files: ["packages/interface/**"],
   rules: {
@@ -191,6 +209,7 @@ export const boundaryRules = [
   connectorRules,
   dataRules,
   executionRules,
+  monitorRules,
   interfaceRules,
   appRules,
   labClientRules,

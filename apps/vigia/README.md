@@ -1,0 +1,29 @@
+# @leakd/vigia
+
+O vigia semanal. Roda todo dia na tarefa `vigilancia` do GitHub (`.github/workflows/vigilancia.yml`) e usa o acesso próprio do motor ao banco (`leakd_motor`).
+
+## O que cada rodada faz
+
+1. **Apps vencidos:** pega até 60 apps vigiados, com prova de dono, cuja última análise do vigia tem mais de 7 dias e que não têm análise rodando.
+2. **Prova de dono:** confere de novo. Se o código sumiu, a prova é apagada, a vigilância para e o dono recebe um e-mail. Se não deu para conferir agora, a vez fica registrada e o app volta na semana seguinte.
+3. **Análise:** roda a mesma análise do botão "Começar a verificação" (`@leakd/execucao`), três apps por vez.
+4. **Problema novo:** compara com a análise anterior e, se apareceu problema novo, manda um e-mail ao dono (se ele não desligou esse aviso).
+5. **Resumo semanal:** às segundas (horário de Brasília), para quem pediu, com a nota de cada app.
+6. **Registros:** apaga os registros do sistema com mais de 30 dias e confere os erros das últimas 24 horas. Mais de 25 erros, ou banco fora do ar, fazem a tarefa falhar, e o GitHub avisa por e-mail.
+
+## Segurança
+
+- O registro da tarefa é público: só mostra contagens, nunca endereço, nome ou e-mail.
+- O e-mail do dono só sai do banco para quem tem app provado e vigiado (`monitored_owner_email`).
+- Cada e-mail vai com uma chave de repetição (`Idempotency-Key`), então rodar de novo não manda o mesmo aviso duas vezes.
+- Todo texto que vem de pessoas é escapado no HTML do e-mail.
+
+## Configuração
+
+| Nome              | O que é                                                     |
+| ----------------- | ----------------------------------------------------------- |
+| `MOTOR_BANCO_URL` | Endereço do banco com o usuário `leakd_motor` (segredo)     |
+| `RESEND_CHAVE`    | Chave do Resend só para envio pelo `leakd.com.br` (segredo) |
+| `SITE_URL`        | Endereço do site, usado nos links dos e-mails               |
+
+Para rodar na mão: na aba Actions do GitHub, tarefa `vigilancia`, botão "Run workflow".

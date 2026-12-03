@@ -1,0 +1,41 @@
+name: vigilancia
+
+# Todo dia: analisa de novo os apps vigiados cuja última análise tem mais de 7 dias,
+# avisa o dono por e-mail quando aparece problema novo, manda o resumo semanal às
+# segundas, apaga os registros do sistema com mais de 30 dias e confere o alarme de erros.
+# Se algo pedir atenção, a tarefa falha e o GitHub manda um e-mail. O registro desta
+# tarefa é público, por isso só mostra contagens: nunca endereço, nome ou e-mail.
+on:
+  schedule:
+    - cron: "41 10 * * *" # 7h41 no horário de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigilancia
+  cancel-in-progress: false
+
+jobs:
+  vigilancia:
+    name: vigilancia
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências (versões travadas)
+        run: pnpm install --frozen-lockfile
+      - name: Rodada do vigia
+        env:
+          MOTOR_BANCO_URL: ${{ secrets.MOTOR_BANCO_URL }}
+          RESEND_CHAVE: ${{ secrets.RESEND_CHAVE }}
+          SITE_URL: https://leakd.com.br
+        run: pnpm --filter @leakd/vigia start

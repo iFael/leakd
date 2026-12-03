@@ -17,6 +17,7 @@ O repositório é um monorepo (pnpm + Turborepo): várias partes independentes n
 | `packages/interface`   | Cores, fontes e componentes do guia de identidade     | Nada                                                             |
 | `packages/config`      | Regras compartilhadas de TypeScript, lint e testes    | Nada                                                             |
 | `apps/web`             | O site, em Next.js                                    | `interface`, `motor`, `conectores`, `dados`, `sonda`, `execucao` |
+| `apps/vigia`           | Vigia semanal: analisa os apps vigiados e avisa       | `motor`, `dados` e `execucao`                                    |
 | `supabase`             | Tabelas do banco, trava de acesso e seus testes       | Nada                                                             |
 
 A coluna "Pode usar" é conferida pelo lint: se uma parte usar outra que não pode, o Pull Request não passa.

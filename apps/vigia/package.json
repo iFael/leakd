@@ -1,0 +1,23 @@
+{
+  "name": "@leakd/vigia",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@leakd/dados": "workspace:*",
+    "@leakd/execucao": "workspace:*",
+    "@leakd/motor": "workspace:*",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@leakd/config": "workspace:*",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}

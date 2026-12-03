@@ -15,3 +15,11 @@ export type {
   SystemEvent,
 } from "./event-log";
 export { createEventLog } from "./event-log";
+export type {
+  DueApp,
+  MonitorDesk,
+  OwnerContact,
+  SummaryApp,
+  SummaryRecipient,
+} from "./monitor-desk";
+export { createMonitorDesk, MONITOR_DESK_ERROR, MONITOR_INTERVAL_DAYS } from "./monitor-desk";
