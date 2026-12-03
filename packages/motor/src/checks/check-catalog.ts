@@ -9,6 +9,7 @@ import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-chec
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
 import { emailSpoofingCheck } from "./email-spoofing/email-spoofing-check";
 import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
+import { openPreviewsCheck, publicSourceCheck } from "./hosting-settings/hosting-settings-checks";
 import { informationLeakCheck } from "./information-leak/information-leak-check";
 import { openDatabaseCheck } from "./open-database/open-database-check";
 import { openStorageCheck } from "./open-storage/open-storage-check";
@@ -33,6 +34,8 @@ export const GENERAL_CHECKS: readonly Check[] = [
   codeLibrariesCheck,
   exposedFilesCheck,
   developmentPagesCheck,
+  publicSourceCheck,
+  openPreviewsCheck,
   openDatabaseCheck,
   openStorageCheck,
   personalDataApiCheck,
