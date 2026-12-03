@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CheckOutcome } from "../../check/check-outcome";
 import { createCheckContext } from "../../testing/check-context.test-helper";
 import { scripts } from "../../testing/site-snapshot.test-helper";
+import { jwtWithRole } from "../../testing/token.test-helper";
 import { clientSecretsCheck } from "./client-secrets-check";
 
 // As chaves de teste são montadas na hora, para o texto do arquivo não ter
@@ -12,15 +13,6 @@ const STRIPE_PUBLIC = ["pk", "live", "a1B2".repeat(6)].join("_");
 const AWS_KEY_ID = ["AKIA", "EXEMPLO0EXEMPLO0"].join("");
 const OPENAI_KEY = ["sk", "proj", "x".repeat(40)].join("-");
 const DATABASE_URL = ["postgresql://usuario", "senha@banco.exemplo:5432/app"].join(":");
-
-function jwtWithRole(role: string): string {
-  const encode = (value: object): string => toBase64Url(JSON.stringify(value));
-  return [
-    encode({ alg: "HS256", typ: "JWT" }),
-    encode({ iss: "supabase", role }),
-    "assinatura0",
-  ].join(".");
-}
 
 function runOn(html: string, ...scriptContents: string[]): Promise<CheckOutcome> {
   return clientSecretsCheck.run(
@@ -93,20 +85,3 @@ describe("client secrets with hostile input", () => {
     expect(performance.now() - started).toBeLessThan(1_000);
   });
 });
-
-const BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-
-/** Base64url sem preenchimento, só para os testes montarem tokens (texto ASCII). */
-function toBase64Url(text: string): string {
-  let encoded = "";
-  for (let index = 0; index < text.length; index += 3) {
-    const bytes = [0, 1, 2].map((offset) => text.charCodeAt(index + offset));
-    const [first = 0, second = Number.NaN, third = Number.NaN] = bytes;
-    const chunk = (first << 16) | ((second || 0) << 8) | (third || 0);
-    const characters = Number.isNaN(second) ? 2 : Number.isNaN(third) ? 3 : 4;
-    for (let position = 0; position < characters; position += 1) {
-      encoded += BASE64URL[(chunk >> (18 - position * 6)) & 63] ?? "";
-    }
-  }
-  return encoded;
-}
