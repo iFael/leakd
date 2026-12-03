@@ -407,6 +407,79 @@ select tests.assert(
   (select count(*) from public.system_events) = 1,
   'o registro recente continua guardado');
 
+-- Contas ligadas: só o servidor liga, e a pessoa vê as próprias, nunca o acesso guardado.
+set local role leakd_motor;
+insert into public.platform_connections (id, owner_id, platform, external_account_id, account_label, sealed_access) values
+  ('20000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'github', '101', 'ana-souza', null),
+  ('20000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000000a', 'supabase', 'org-ana', 'Ana', 'v1:QUJDRA=='),
+  ('20000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'github', '202', 'bruno', null);
+insert into public.app_sources (app_id, owner_id, kind, connection_id, external_project_id, project_label) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'code',
+   '20000000-0000-0000-0000-00000000000a', '9001', 'ana-souza/loja');
+reset role;
+select tests.assert(
+  tests.count_as('00000000-0000-0000-0000-00000000000a', 'select id, platform, account_label from public.platform_connections') = 2,
+  'Ana vê só as próprias contas ligadas');
+select tests.assert(
+  tests.count_as('00000000-0000-0000-0000-00000000000b', 'select id from public.platform_connections') = 1,
+  'Bruno vê só a própria conta ligada');
+select tests.assert(
+  tests.count_as('00000000-0000-0000-0000-00000000000a', 'select * from public.app_sources') = 1
+  and tests.count_as('00000000-0000-0000-0000-00000000000b', 'select * from public.app_sources') = 0,
+  'cada um vê só de onde os próprios apps são lidos');
+select tests.assert_denied(null, 'select id from public.platform_connections',
+  'quem não entrou não vê contas ligadas');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'select sealed_access from public.platform_connections',
+  'a pessoa não lê o acesso guardado, nem o próprio');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.platform_connections (owner_id, platform, external_account_id, account_label) values (''00000000-0000-0000-0000-00000000000a'', ''github'', ''202'', ''bruno'')',
+  'a pessoa não liga uma conta sozinha, sem a plataforma confirmar');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.platform_connections set external_account_id = ''202''',
+  'a pessoa não troca a conta ligada por outra');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'delete from public.platform_connections',
+  'desligar passa pelo servidor, que também tira o acesso na plataforma');
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'insert into public.app_sources (app_id, owner_id, kind, connection_id, external_project_id, project_label) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000a'', ''database'', ''20000000-0000-0000-0000-0000000000a2'', ''x'', ''x'')',
+  'a pessoa não liga o app a um projeto sozinha');
+
+set local role leakd_motor;
+do $$
+declare
+  attempt record;
+begin
+  for attempt in select * from (values
+    ('o app da Ana numa conta do Bruno',
+     'insert into public.app_sources (app_id, owner_id, kind, connection_id, external_project_id, project_label) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000a'', ''hosting'', ''20000000-0000-0000-0000-00000000000b'', ''1'', ''x'')'),
+    ('o GitHub como leitura do banco',
+     'insert into public.app_sources (app_id, owner_id, kind, connection_id, external_project_id, project_label) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000a'', ''database'', ''20000000-0000-0000-0000-00000000000a'', ''1'', ''x'')'),
+    ('um acesso guardado sem criptografia',
+     'update public.platform_connections set sealed_access = ''token-aberto'' where id = ''20000000-0000-0000-0000-0000000000a2''')
+  ) as attempts (description, command) loop
+    begin
+      execute attempt.command;
+      raise exception 'FALHOU (deveria ter sido recusado): motor gravou %', attempt.description;
+    exception when check_violation or foreign_key_violation then
+      raise notice 'ok: o banco recusa %', attempt.description;
+    end;
+  end loop;
+end;
+$$;
+update public.apps set ownership_method = 'hosting', ownership_verified_at = now()
+  where id = '10000000-0000-0000-0000-00000000000a';
+update public.apps set ownership_method = null, ownership_verified_at = null
+  where id = '10000000-0000-0000-0000-00000000000a';
+delete from public.platform_connections where id = '20000000-0000-0000-0000-00000000000a';
+reset role;
+select tests.assert(
+  (select count(*) from public.app_sources where app_id = '10000000-0000-0000-0000-00000000000a') = 0,
+  'desligar a conta desliga os apps lidos por ela');
+select tests.assert(
+  (select count(*) from public.platform_connections where owner_id = '00000000-0000-0000-0000-00000000000a') = 1,
+  'desligar uma conta não mexe nas outras');
+
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
   'quem não entrou não exclui conta nenhuma');
@@ -418,8 +491,9 @@ select tests.assert(
   (select count(*) from auth.users where id = '00000000-0000-0000-0000-00000000000b') = 0
   and (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000b') = 0
   and (select count(*) from public.analyses where owner_id = '00000000-0000-0000-0000-00000000000b') = 0
-  and (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 0,
-  'Bruno exclui a própria conta, com apps e análises');
+  and (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 0
+  and (select count(*) from public.platform_connections where owner_id = '00000000-0000-0000-0000-00000000000b') = 0,
+  'Bruno exclui a própria conta, com apps, análises e contas ligadas');
 select tests.assert(
   (select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 1
   and (select count(*) from public.apps where owner_id = '00000000-0000-0000-0000-00000000000a') = 2,
