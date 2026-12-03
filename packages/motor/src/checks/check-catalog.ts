@@ -1,6 +1,8 @@
 import type { Check } from "../check/check";
 import type { CheckModule } from "../module/check-module";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
+import { developmentPagesCheck } from "./development-pages/development-pages-check";
+import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
 import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
 import { sourceMapsCheck } from "./source-maps/source-maps-check";
@@ -11,6 +13,8 @@ export const GENERAL_CHECKS: readonly Check[] = [
   clientSecretsCheck,
   sourceMapsCheck,
   scriptIntegrityCheck,
+  exposedFilesCheck,
+  developmentPagesCheck,
 ];
 
 /** Os módulos por tecnologia, que só rodam quando a tecnologia é encontrada no app. */
