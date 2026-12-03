@@ -1,5 +1,7 @@
 import type { Result } from "@leakd/motor";
 
+import { STALE_ANALYSIS_MINUTES } from "../contract/records";
+
 import type { MotorDatabase } from "./motor-database";
 
 export const ANALYSIS_RECORDER_ERRORS = {
@@ -25,8 +27,6 @@ export interface AnalysisRecorder {
 }
 
 /** Uma análise que ficou presa (o servidor caiu no meio) passa a "não deu para terminar". */
-export const STALE_ANALYSIS_MINUTES = 10;
-
 const CLOSE_STALE = `update public.analyses
   set status = 'unreachable', unreachable_reason = 'time-limit-reached', finished_at = now()
   where app_id = $1 and status = 'scanning'

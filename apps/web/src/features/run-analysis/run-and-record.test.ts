@@ -6,14 +6,18 @@ import { runAndRecord, UNEXPECTED_FAILURE } from "./run-and-record";
 
 const PAGE = "https://loja.com.br/";
 
-function fakeRecorder() {
+function fakeRecorder(options: { refusesResult?: boolean } = {}) {
   const completed: CompletedAnalysis[] = [];
   const unreachable: string[] = [];
   const recorder: AnalysisRecorder = {
     start: vi.fn(),
     finishCompleted: (_id, result) => {
       completed.push(result);
-      return Promise.resolve({ isSuccess: true, value: null });
+      return Promise.resolve(
+        options.refusesResult === true
+          ? { isSuccess: false, reason: "recusado" }
+          : { isSuccess: true, value: null },
+      );
     },
     finishUnreachable: (_id, reason) => {
       unreachable.push(reason);
@@ -89,6 +93,20 @@ describe("run and record when something goes wrong", () => {
       clients: { web: broken, dns: silentDns },
     });
 
+    expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
+  });
+
+  it("closes the analysis when the database refuses the result", async () => {
+    const { recorder, completed, unreachable } = fakeRecorder({ refusesResult: true });
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: webAnswering(200, "<html></html>"), dns: silentDns },
+    });
+
+    expect(completed).toHaveLength(1);
     expect(unreachable).toEqual([UNEXPECTED_FAILURE]);
   });
 

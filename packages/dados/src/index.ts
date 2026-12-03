@@ -7,7 +7,7 @@ export type {
   StoredCheckReport,
   StoredFinding,
 } from "./contract/records";
-export { ANALYSIS_STATUSES } from "./contract/records";
+export { ANALYSIS_STATUSES, STALE_ANALYSIS_MINUTES } from "./contract/records";
 export type {
   AccountStore,
   AnalysisStore,

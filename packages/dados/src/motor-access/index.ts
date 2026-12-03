@@ -2,11 +2,7 @@
 // banco e só pode existir no servidor. Fora da entrada principal, nenhuma tela leva isso
 // para o navegador por engano.
 export type { AnalysisRecorder, CompletedAnalysis } from "./analysis-recorder";
-export {
-  ANALYSIS_RECORDER_ERRORS,
-  createAnalysisRecorder,
-  STALE_ANALYSIS_MINUTES,
-} from "./analysis-recorder";
+export { ANALYSIS_RECORDER_ERRORS, createAnalysisRecorder } from "./analysis-recorder";
 export type { MotorDatabase, MotorRow, MotorValue } from "./motor-database";
 export { connectMotorDatabase, isMotorDatabaseUrl } from "./motor-database";
 export { createOwnershipRegistry, OWNERSHIP_REGISTRY_ERRORS } from "./ownership-registry";

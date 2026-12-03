@@ -69,6 +69,17 @@ describe("toAnalysisRecord", () => {
     expect(record.passedChecks).toHaveLength(1);
     expect(record.inconclusiveChecks).toHaveLength(1);
   });
+});
+
+describe("toAnalysisRecord while the analysis runs", () => {
+  it("gives up on an analysis stuck running for too long", () => {
+    const stuck = { ...DETAILS, status: "scanning", finishedAt: null } as const;
+
+    expect(toAnalysisRecord(stuck, APP, new Date("2026-12-03T12:11:00Z"))).toMatchObject({
+      status: "unreachable",
+      reason: "time-limit-reached",
+    });
+  });
 
   it("shows a running analysis and one that could not open the app", () => {
     expect(

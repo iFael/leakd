@@ -31,11 +31,13 @@ export async function runAndRecord(job: AnalysisJob): Promise<void> {
       return;
     }
     const summary = summarizeReports(analysis.reports);
-    await job.recorder.finishCompleted(job.analysisId, {
+    const saved = await job.recorder.finishCompleted(job.analysisId, {
       score: summary.score,
       findings: summary.findings,
       reports: analysis.reports.map(describeReport),
     });
+    // O banco recusou o resultado: a análise não pode ficar "rodando" para sempre.
+    if (!saved.isSuccess) await job.recorder.finishUnreachable(job.analysisId, UNEXPECTED_FAILURE);
   } catch {
     await job.recorder.finishUnreachable(job.analysisId, UNEXPECTED_FAILURE);
   }
