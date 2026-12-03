@@ -35,8 +35,17 @@ export type AppAnalysis =
       readonly technologies: readonly DetectedTechnology[];
       readonly reports: readonly CheckReport[];
     }
-  /** A página do app não abriu. O motivo é um dos de WEB_FAILURES. */
+  /** A página do app não abriu. O motivo é um dos de WEB_FAILURES ou ACCESS_BLOCKED. */
   | { readonly status: "unreachable"; readonly reason: string };
+
+/**
+ * A página respondeu pedindo login ou negando acesso (401 ou 403), como a
+ * proteção de prévias da Vercel. Analisar essa tela seria analisar o bloqueio,
+ * não o app: o resultado sairia quase todo "não se aplica" e enganaria a pessoa.
+ */
+export const ACCESS_BLOCKED = "access-blocked";
+
+const ACCESS_BLOCKED_STATUSES: ReadonlySet<number> = new Set([401, 403]);
 
 /**
  * Analisa um app de ponta a ponta: visita a página só lendo, descobre do que o
@@ -49,6 +58,9 @@ export async function analyzeApp(
 ): Promise<AppAnalysis> {
   const site = await collectSnapshot(sources);
   if (!site.isSuccess) return { status: "unreachable", reason: site.reason };
+  if (ACCESS_BLOCKED_STATUSES.has(site.value.status)) {
+    return { status: "unreachable", reason: ACCESS_BLOCKED };
+  }
   const technologies = detectTechnologies(site.value);
   const checks = selectChecks({
     generalChecks: catalog.generalChecks,
