@@ -7,7 +7,8 @@ const PAYMENT_SECRET = ["sk", "live", "Lab0".repeat(6)].join("_");
 /** Um app que entrega demais no código que vai para o navegador. */
 export const LEAKY_BUNDLE_SITE: LabSite = {
   name: "leaky-bundle-site",
-  description: "App com chave secreta no código, mapas do código publicados e biblioteca sem trava",
+  description:
+    "App com chave secreta no código, mapas do código publicados e biblioteca antiga e sem trava",
   isSecure: true,
   pages: {
     "/": {
@@ -18,7 +19,7 @@ export const LEAKY_BUNDLE_SITE: LabSite = {
       },
       body: [
         "<html><head>",
-        '<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>',
+        '<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>',
         '<script src="/assets/index-9f8e.js"></script>',
         "</head><body></body></html>",
       ].join(""),
@@ -37,5 +38,6 @@ export const LEAKY_BUNDLE_SITE: LabSite = {
     "client-secrets/payment-key",
     "source-maps/source-map-public",
     "script-integrity/script-without-integrity",
+    "vulnerable-libraries/vulnerable-library",
   ],
 };

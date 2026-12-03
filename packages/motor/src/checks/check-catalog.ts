@@ -10,6 +10,7 @@ import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check"
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
 import { sessionCookiesCheck } from "./session-cookies/session-cookies-check";
 import { sourceMapsCheck } from "./source-maps/source-maps-check";
+import { vulnerableLibrariesCheck } from "./vulnerable-libraries/vulnerable-libraries-check";
 
 /** As verificações que servem para qualquer app, na ordem em que aparecem para a pessoa. */
 export const GENERAL_CHECKS: readonly Check[] = [
@@ -17,6 +18,7 @@ export const GENERAL_CHECKS: readonly Check[] = [
   clientSecretsCheck,
   sourceMapsCheck,
   scriptIntegrityCheck,
+  vulnerableLibrariesCheck,
   exposedFilesCheck,
   developmentPagesCheck,
   browserProtectionCheck,
