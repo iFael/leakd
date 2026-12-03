@@ -12,15 +12,16 @@ O laboratório do Leakd: sites de exemplo que imitam apps reais, com e sem falha
 
 ## Sites de hoje
 
-| Site                      | O que imita                                         |
-| ------------------------- | --------------------------------------------------- |
-| `plain-site`              | Site simples, sem pistas de tecnologia              |
-| `next-supabase-on-vercel` | Next.js na Vercel, com banco e login no Supabase    |
-| `firebase-spa-on-netlify` | Página única na Netlify, com Firebase e Analytics   |
-| `wordpress-on-apache`     | WordPress num servidor Apache com PHP               |
-| `vite-dev-server`         | App publicado por engano em modo de desenvolvimento |
-| `s3-behind-cloudfront`    | Site na Amazon, com imagens no S3 e CloudFront      |
-| `well-protected-site`     | O site certo: nenhuma verificação pode acusar nada  |
+| Site                      | O que imita                                                      |
+| ------------------------- | ---------------------------------------------------------------- |
+| `plain-site`              | Site simples, sem pistas de tecnologia                           |
+| `next-supabase-on-vercel` | Next.js na Vercel, com banco e login no Supabase                 |
+| `firebase-spa-on-netlify` | Página única na Netlify, com Firebase e Analytics                |
+| `wordpress-on-apache`     | WordPress num servidor Apache com PHP                            |
+| `vite-dev-server`         | App publicado por engano em modo de desenvolvimento              |
+| `s3-behind-cloudfront`    | Site na Amazon, com imagens no S3 e CloudFront                   |
+| `leaky-bundle-site`       | Chave secreta no código, mapas publicados e biblioteca sem trava |
+| `well-protected-site`     | O site certo: nenhuma verificação pode acusar nada               |
 
 ## Regras
 

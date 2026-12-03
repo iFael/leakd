@@ -1,9 +1,17 @@
 import type { Check } from "../check/check";
 import type { CheckModule } from "../module/check-module";
+import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
+import { scriptIntegrityCheck } from "./script-integrity/script-integrity-check";
 import { secureConnectionCheck } from "./secure-connection/secure-connection-check";
+import { sourceMapsCheck } from "./source-maps/source-maps-check";
 
 /** As verificações que servem para qualquer app, na ordem em que aparecem para a pessoa. */
-export const GENERAL_CHECKS: readonly Check[] = [secureConnectionCheck];
+export const GENERAL_CHECKS: readonly Check[] = [
+  secureConnectionCheck,
+  clientSecretsCheck,
+  sourceMapsCheck,
+  scriptIntegrityCheck,
+];
 
 /** Os módulos por tecnologia, que só rodam quando a tecnologia é encontrada no app. */
 export const CHECK_MODULES: readonly CheckModule[] = [];

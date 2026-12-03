@@ -14,7 +14,17 @@ export const WELL_PROTECTED_SITE: LabSite = {
         "content-type": "text/html",
         "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
       },
-      body: "<html><body>Tudo certo por aqui</body></html>",
+      body: [
+        "<html><head>",
+        '<script src="https://cdn.jsdelivr.net/npm/biblioteca@1.2.3/dist/biblioteca.min.js"',
+        ' integrity="sha384-exemplo" crossorigin="anonymous"></script>',
+        '<script src="/assets/app-5d6e.js"></script>',
+        "</head><body>Tudo certo por aqui</body></html>",
+      ].join(""),
+    },
+    "/assets/app-5d6e.js": {
+      headers: { "content-type": "application/javascript" },
+      body: 'const configuracao = { endereco: "/api" };',
     },
   },
   expectedTechnologies: [],
