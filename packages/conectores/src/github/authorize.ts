@@ -29,20 +29,25 @@ export async function completeInstallation(
 ): Promise<ConnectorResult<ConnectionGrant>> {
   const installationId = callback.get("installation_id") ?? "";
   const code = callback.get("code") ?? "";
-  if (!INSTALLATION_ID.test(installationId) || !AUTHORIZATION_CODE.test(code)) {
+  const { clientSecret } = context.settings;
+  if (
+    clientSecret === null ||
+    !INSTALLATION_ID.test(installationId) ||
+    !AUTHORIZATION_CODE.test(code)
+  ) {
     return { isSuccess: false, reason: "authorization-refused" };
   }
-  const userToken = await exchangeCode(context, code);
+  const userToken = await exchangeCode(context, { code, clientSecret });
   if (!userToken.isSuccess) return userToken;
   const found = await findInstallation(context, userToken.value, installationId);
   // O acesso da pessoa só serviu para conferir: é devolvido ao GitHub na hora.
-  await forgetUserToken(context, userToken.value);
+  await forgetUserToken(context, { userToken: userToken.value, clientSecret });
   return found;
 }
 
 async function exchangeCode(
   { settings, http, signal }: GitHubContext,
-  code: string,
+  { code, clientSecret }: { readonly code: string; readonly clientSecret: string },
 ): Promise<ConnectorResult<string>> {
   const answer = await http.api(
     {
@@ -51,7 +56,7 @@ async function exchangeCode(
       headers: { accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({
         client_id: settings.clientId,
-        client_secret: settings.clientSecret,
+        client_secret: clientSecret,
         code,
       }),
     },
@@ -92,9 +97,9 @@ async function findInstallation(
 
 async function forgetUserToken(
   { settings, http, signal }: GitHubContext,
-  userToken: string,
+  { userToken, clientSecret }: { readonly userToken: string; readonly clientSecret: string },
 ): Promise<void> {
-  const basic = Buffer.from(`${settings.clientId}:${settings.clientSecret}`).toString("base64");
+  const basic = Buffer.from(`${settings.clientId}:${clientSecret}`).toString("base64");
   await callGitHub(
     http.api,
     {

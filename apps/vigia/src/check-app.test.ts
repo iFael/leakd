@@ -67,6 +67,18 @@ describe("checkApp with missing pieces", () => {
     expect(emails).toEqual([]);
   });
 
+  it("reads the app from inside only when the platforms are configured", async () => {
+    const outside = fakeDeps();
+    const inside = fakeDeps({ inside: { connectors: [], desk: {} as never } });
+
+    await checkApp(APP, outside.deps);
+    await checkApp(APP, inside.deps);
+
+    const [first, second] = vi.mocked(runAndRecord).mock.calls;
+    expect(first?.[0].readInside).toBeUndefined();
+    expect(second?.[0].readInside).toBeTypeOf("function");
+  });
+
   it("does not compare without the previous analysis", async () => {
     const { deps, emails } = fakeDeps({
       desk: fakeDesk({

@@ -1,8 +1,8 @@
 import type { DueApp, EventLog, MonitorDesk, OwnerContact } from "@leakd/dados/motor";
 import type { AnalysisRecorder } from "@leakd/dados/motor";
 import type { OwnershipRegistry } from "@leakd/dados";
-import { recheckOwnership, runAndRecord } from "@leakd/execucao";
-import type { InternetClients } from "@leakd/execucao";
+import { createInsideReader, recheckOwnership, runAndRecord } from "@leakd/execucao";
+import type { InsideReaderParts, InternetClients } from "@leakd/execucao";
 
 import { renderEmail } from "./email/layout";
 import { newProblemsEmail, proofGoneEmail } from "./email/messages";
@@ -16,6 +16,8 @@ export interface MonitorDeps {
   readonly log: EventLog;
   readonly sendEmail: SendEmail;
   readonly createClients: () => InternetClients;
+  /** Para ler os apps por dentro, pelas plataformas ligadas. Sem ele, só de fora. */
+  readonly inside?: InsideReaderParts;
   /** Endereço do site, para os links dos e-mails (ex.: https://leakd.com.br). */
   readonly siteUrl: string;
   readonly now: Date;
@@ -84,6 +86,7 @@ async function analyze(app: DueApp, deps: MonitorDeps): Promise<string | undefin
     recorder: deps.recorder,
     clients: deps.createClients(),
     log: deps.log,
+    ...(deps.inside === undefined ? {} : { readInside: createInsideReader(app.id, deps.inside) }),
     ...(timeLimit === undefined ? {} : { timeLimitInMs: timeLimit }),
   });
   return analysisId;
