@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@leakd/interface";
-import type { OwnershipMethod } from "@leakd/motor";
+import type { SiteOwnershipMethod } from "@leakd/motor";
 import { useState, useTransition } from "react";
 import type { ReactElement } from "react";
 
@@ -17,7 +17,7 @@ interface OwnershipCheckProps {
   readonly appId: string;
   readonly isProven: boolean;
   /** O jeito escolhido. Vazio quando ele ainda não pode ser conferido. */
-  readonly proofMethod: OwnershipMethod | undefined;
+  readonly proofMethod: SiteOwnershipMethod | undefined;
 }
 
 /** Confere a prova de verdade e libera a verificação. */

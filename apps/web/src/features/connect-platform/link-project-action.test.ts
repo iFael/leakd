@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openPlatformSession } from "@/features/connections/open-platform-session";
 import { getConnectionDesk, getEventLog } from "@/shared/motor/motor-services";
 
+import { afterHostingLink } from "./after-hosting-link";
 import { linkProject } from "./link-project-action";
 import { LINK_PROJECT_ERRORS } from "./link-project-state";
 
@@ -18,7 +19,9 @@ vi.mock("@/shared/supabase/server-client", () => ({
 vi.mock("@/shared/motor/motor-services", () => ({
   getConnectionDesk: vi.fn(),
   getEventLog: vi.fn(),
+  getOwnershipRegistry: vi.fn(),
 }));
+vi.mock("./after-hosting-link", () => ({ afterHostingLink: vi.fn() }));
 vi.mock("@/features/connections/open-platform-session", () => ({ openPlatformSession: vi.fn() }));
 vi.mock("@leakd/dados", () => ({ createAppStore: vi.fn(), readCurrentPerson: vi.fn() }));
 
@@ -81,6 +84,23 @@ describe("linkProject", () => {
       externalProjectId: "42",
       projectLabel: "ana/loja",
     });
+    expect(redirect).toHaveBeenCalledWith("/meus-apps");
+    expect(afterHostingLink).not.toHaveBeenCalled();
+  });
+
+  it("tries the proof and the code link after linking a hosting project", async () => {
+    getConnection.mockResolvedValueOnce({
+      isSuccess: true,
+      value: { ...CONNECTION, platform: "vercel" },
+    });
+    vi.mocked(afterHostingLink).mockResolvedValue({ isProven: true, isCodeLinked: false });
+
+    await linkProject({}, form());
+
+    expect(linkAppSource).toHaveBeenCalledWith(expect.objectContaining({ kind: "hosting" }));
+    const [hostingLink] = vi.mocked(afterHostingLink).mock.calls[0] ?? [];
+    expect(hostingLink?.ownerId).toBe("pessoa-1");
+    expect(hostingLink?.project.id).toBe("42");
     expect(redirect).toHaveBeenCalledWith("/meus-apps");
   });
 

@@ -1,14 +1,22 @@
 "use server";
 
 import { PLATFORM_READS } from "@leakd/conectores";
+import type { PlatformProject, PlatformSession } from "@leakd/conectores";
 import { createAppStore, readCurrentPerson } from "@leakd/dados";
+import type { MonitoredApp } from "@leakd/dados";
+import type { ConnectionDesk, StoredConnection } from "@leakd/dados/motor";
 import { redirect } from "next/navigation";
 
 import { openPlatformSession } from "@/features/connections/open-platform-session";
-import { getConnectionDesk, getEventLog } from "@/shared/motor/motor-services";
+import {
+  getConnectionDesk,
+  getEventLog,
+  getOwnershipRegistry,
+} from "@/shared/motor/motor-services";
 import { ROUTES } from "@/shared/routes/routes";
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 
+import { afterHostingLink } from "./after-hosting-link";
 import { LINK_PROJECT_ERRORS } from "./link-project-state";
 import type { LinkProjectState } from "./link-project-state";
 
@@ -53,23 +61,47 @@ async function saveLink(
   if (!connection.isSuccess) return LINK_PROJECT_ERRORS.unavailable;
   if (connection.value === null || !app.isSuccess) return LINK_PROJECT_ERRORS.notFound;
   const session = await openPlatformSession(connection.value, desk);
-  const projects = session.isSuccess ? await session.value.listProjects() : session;
+  if (!session.isSuccess) return LINK_PROJECT_ERRORS.unavailable;
+  const projects = await session.value.listProjects();
   if (!projects.isSuccess) return LINK_PROJECT_ERRORS.unavailable;
   const project = projects.value.find((item) => item.id === projectId);
   if (project === undefined) return LINK_PROJECT_ERRORS.notFound;
+  const chosen = { ownerId: person.value.id, app: app.value, project, session: session.value };
+  return recordLink(desk, connection.value, chosen);
+}
+
+interface ChosenProject {
+  readonly ownerId: string;
+  readonly app: MonitoredApp;
+  readonly project: PlatformProject;
+  readonly session: PlatformSession<StoredConnection["platform"]>;
+}
+
+async function recordLink(
+  desk: ConnectionDesk,
+  connection: StoredConnection,
+  { ownerId, app, project, session }: ChosenProject,
+): Promise<string | undefined> {
   const linked = await desk.linkAppSource({
-    appId,
-    ownerId: person.value.id,
-    kind: PLATFORM_READS[connection.value.platform],
-    connectionId,
+    appId: app.id,
+    ownerId,
+    kind: PLATFORM_READS[connection.platform],
+    connectionId: connection.id,
     externalProjectId: project.id,
     projectLabel: project.label,
   });
+  const extras =
+    linked.isSuccess && connection.platform === "vercel"
+      ? await afterHostingLink(
+          { ownerId, app, project, session: session as PlatformSession<"vercel"> },
+          { desk, registry: getOwnershipRegistry() },
+        )
+      : undefined;
   await getEventLog().record({
     level: linked.isSuccess ? "info" : "error",
     event: "app-source.linked",
     outcome: linked.isSuccess ? "saved" : "failed",
-    details: { platform: connection.value.platform },
+    details: { platform: connection.platform, ...extras },
   });
   return linked.isSuccess ? undefined : LINK_PROJECT_ERRORS.unavailable;
 }

@@ -1,8 +1,10 @@
-import type { Connector, PlatformId, PlatformSession } from "@leakd/conectores";
+import type { Connector, PlatformId, PlatformReading, PlatformSession } from "@leakd/conectores";
 import { findConnector, PLATFORM_READS } from "@leakd/conectores";
 import type { AppSource, ConnectionDesk } from "@leakd/dados/motor";
 import type { InsideSourceKind, InsideSources } from "@leakd/motor";
 import { INSIDE_SOURCE_KINDS } from "@leakd/motor";
+
+import type { HostingDomainsReader } from "./recheck-ownership";
 
 /** Lê o app por dentro, dentro do tempo da análise. */
 export type InsideReader = (signal: AbortSignal) => Promise<InsideSources>;
@@ -63,6 +65,25 @@ export async function readCodeVersion(
   const session = await openSourceSession(code, parts, signal);
   const version = await session?.currentVersion(code.externalProjectId);
   return version?.isSuccess === true ? version.value : undefined;
+}
+
+/**
+ * Os domínios confirmados do projeto da hospedagem ligado ao app, para conferir a prova
+ * pela hospedagem. `null` quando o app não tem hospedagem ligada; nada quando não deu
+ * para perguntar à plataforma agora.
+ */
+export function createHostingDomainsReader(parts: InsideReaderParts): HostingDomainsReader {
+  return async (appId, signal) => {
+    const sources = await parts.desk.listAppSources(appId);
+    if (!sources.isSuccess) return undefined;
+    const hosting = sources.value.find((source) => source.kind === "hosting");
+    if (hosting === undefined) return null;
+    const session = await openSourceSession(hosting, parts, signal);
+    const reading = await session?.read(hosting.externalProjectId);
+    if (reading?.isSuccess !== true) return undefined;
+    const { domains } = reading.value as PlatformReading<"vercel">;
+    return domains;
+  };
 }
 
 async function openSourceSession(

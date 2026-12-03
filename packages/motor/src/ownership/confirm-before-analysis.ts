@@ -1,13 +1,13 @@
 import type { DnsClient } from "../dns/dns-client";
 import type { WebClient } from "../web/web-client";
-import type { OwnershipMethod } from "./ownership-method";
+import type { SiteOwnershipMethod } from "./ownership-method";
 import { verifyOwnership } from "./verify-ownership";
 
 /** A prova guardada de um app: o método fica vazio enquanto ninguém provou. */
 export interface StoredOwnership {
   readonly address: string;
   readonly token: string;
-  readonly method: OwnershipMethod | null;
+  readonly method: SiteOwnershipMethod | null;
 }
 
 /** O que fazer antes de analisar um app. */

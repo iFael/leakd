@@ -45,12 +45,14 @@ describe("ProveOwnershipScreen", () => {
     expect(screen.getByText(/_leakd\.meuapp\.com\.br/)).toBeTruthy();
   });
 
-  it("does not offer a check for the hosting, which comes later", () => {
+  it("leads to connecting the hosting, where the proof happens by itself", () => {
     render(<ProveOwnershipScreen app={APP} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Pela hospedagem" }));
 
-    expect(screen.getByText(/Em breve/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Conectar a Vercel" }).getAttribute("href")).toBe(
+      "/conectar?plataforma=Vercel",
+    );
     expect(
       screen.getByRole("button", { name: "Já coloquei, conferir" }).hasAttribute("disabled"),
     ).toBe(true);

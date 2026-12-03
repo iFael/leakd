@@ -1,7 +1,7 @@
 import type { DnsClient } from "../dns/dns-client";
 import type { WebClient } from "../web/web-client";
 import { findMetaTokens } from "./find-meta-tokens";
-import type { OwnershipMethod } from "./ownership-method";
+import type { SiteOwnershipMethod } from "./ownership-method";
 import { isOwnershipToken, ownershipDnsRecord } from "./ownership-proof";
 
 /** O que a conferência da prova encontrou. */
@@ -20,7 +20,7 @@ export interface OwnershipCheck {
   /** O endereço cadastrado do app. A prova vale para o nome dele, como "loja.com.br". */
   readonly address: string;
   readonly token: string;
-  readonly method: OwnershipMethod;
+  readonly method: SiteOwnershipMethod;
   readonly web: WebClient;
   readonly dns: DnsClient;
   readonly signal: AbortSignal;

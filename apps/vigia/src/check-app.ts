@@ -1,7 +1,12 @@
 import type { DueApp, EventLog, MonitorDesk, OwnerContact } from "@leakd/dados/motor";
 import type { AnalysisRecorder } from "@leakd/dados/motor";
 import type { OwnershipRegistry } from "@leakd/dados";
-import { createInsideReader, recheckOwnership, runAndRecord } from "@leakd/execucao";
+import {
+  createHostingDomainsReader,
+  createInsideReader,
+  recheckOwnership,
+  runAndRecord,
+} from "@leakd/execucao";
 import type { InsideReaderParts, InternetClients } from "@leakd/execucao";
 
 import { renderEmail } from "./email/layout";
@@ -41,7 +46,11 @@ interface AppTurn {
 export async function checkApp(app: DueApp, deps: MonitorDeps): Promise<AppOutcome> {
   const contact = await deps.desk.getOwnerContact(app.ownerId);
   const turn = { app, owner: contact.isSuccess ? contact.value : null };
-  const proof = await recheckOwnership(app, deps.createClients(), deps.registry);
+  const proof = await recheckOwnership(app, {
+    clients: deps.createClients(),
+    registry: deps.registry,
+    readHostingDomains: deps.inside && createHostingDomainsReader(deps.inside),
+  });
   if (proof === "proof-gone") {
     await deps.log.record({
       level: "warn",

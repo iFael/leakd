@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@leakd/interface";
+import Link from "next/link";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
@@ -52,6 +54,11 @@ function MethodInstructions({ method }: { readonly method: OwnershipMethod }): R
       <p className="leading-(--text-body-lg--line-height)">{method.instruction}</p>
       {method.textToCopy !== undefined && (
         <CommandBox className="bg-background" text={method.textToCopy} description={method.label} />
+      )}
+      {method.action !== undefined && (
+        <Button asChild className="self-start">
+          <Link href={method.action.href}>{method.action.label}</Link>
+        </Button>
       )}
       <p className="text-small text-muted-foreground">{method.tip}</p>
     </div>

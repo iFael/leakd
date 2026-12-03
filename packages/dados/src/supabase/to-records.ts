@@ -39,6 +39,7 @@ export function toMonitoredApp(row: AppRow): MonitoredApp {
 const KNOWN_OWNERSHIP_METHODS: Readonly<Record<OwnershipMethod, true>> = {
   "meta-tag": true,
   "dns-txt": true,
+  hosting: true,
 };
 
 /** Uma prova incompleta ou de um jeito desconhecido conta como "ainda não provado". */

@@ -1,5 +1,7 @@
 import { ownershipDnsRecord, ownershipMetaTag } from "@leakd/motor";
-import type { OwnershipMethod as ProofMethod } from "@leakd/motor";
+import type { SiteOwnershipMethod as ProofMethod } from "@leakd/motor";
+
+import { connectPlatformPath } from "@/shared/routes/routes";
 
 export type OwnershipMethodId = "metaTag" | "dnsRecord" | "hosting";
 
@@ -10,8 +12,10 @@ export interface OwnershipMethod {
   /** O que a pessoa copia. Vazio quando o jeito ainda não está disponível. */
   readonly textToCopy?: string;
   readonly tip: string;
-  /** Como o motor confere este jeito. Vazio quando ainda não dá para conferir. */
+  /** Como o motor confere este jeito. Vazio quando a prova não é conferida nesta tela. */
   readonly proofMethod?: ProofMethod;
+  /** Para onde a pessoa vai fazer a prova, quando ela acontece em outra tela. */
+  readonly action?: { readonly href: string; readonly label: string };
 }
 
 /** Os jeitos de provar que o app é seu, do mais simples ao mais técnico, com o código do app. */
@@ -38,8 +42,9 @@ export function ownershipMethods(token: string, hostname: string): readonly Owne
       id: "hosting",
       label: "Pela hospedagem",
       instruction:
-        "Em breve: se o app está na Vercel, Netlify ou outra hospedagem, você vai poder conectar a conta e a gente confirma sozinho.",
-      tip: "Por enquanto, use o código no site ou o registro no domínio.",
+        "Se o app está na Vercel, conecte a sua conta e escolha o projeto dele. Se o endereço do app estiver no projeto, a gente confirma sozinho, sem colar nada.",
+      tip: "Por enquanto, só a Vercel. Em outra hospedagem, use o código no site ou o registro no domínio.",
+      action: { href: connectPlatformPath("Vercel"), label: "Conectar a Vercel" },
     },
   ];
 }
