@@ -1,6 +1,6 @@
 import type { OwnershipMethod, Result } from "@leakd/motor";
 
-import type { Account, MonitoredApp, StoredAnalysis } from "./records";
+import type { Account, AnalysisDetails, MonitoredApp, StoredAnalysis } from "./records";
 
 /**
  * O contrato de acesso aos dados. As telas falam só com ele, nunca direto com o
@@ -34,6 +34,8 @@ export interface AnalysisStore {
   listAnalyses(appId: string): Promise<Result<readonly StoredAnalysis[]>>;
   /** A análise mais nova de um app, ou null se ele ainda não foi verificado. */
   getLatestAnalysis(appId: string): Promise<Result<StoredAnalysis | null>>;
+  /** Uma análise completa da pessoa. A de outra pessoa aparece como não encontrada (null). */
+  getAnalysisDetails(analysisId: string): Promise<Result<AnalysisDetails | null>>;
 }
 
 /**

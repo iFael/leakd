@@ -7,6 +7,8 @@ export interface AnalysisFinding extends Finding {
 
 interface AnalysisBase {
   readonly id: string;
+  /** O app analisado. Vazio nas análises de exemplo, que não podem ser refeitas. */
+  readonly appId?: string;
   readonly appAddress: string;
   readonly checkedAt: string;
 }
@@ -17,11 +19,20 @@ export interface Analysis extends AnalysisBase {
   readonly findings: readonly AnalysisFinding[];
   /** Verificações que passaram: o que já está certo no app. */
   readonly passedChecks: readonly string[];
+  /** Verificações que não deu para concluir. Nunca contam como aprovadas. */
+  readonly inconclusiveChecks?: readonly string[];
+}
+
+/** Uma análise que ainda está rodando no servidor. */
+export interface ScanningAnalysis extends AnalysisBase {
+  readonly status: "scanning";
 }
 
 /** Uma análise que não conseguiu abrir o app (fora do ar, endereço errado ou bloqueio). */
 export interface UnreachableAnalysis extends AnalysisBase {
   readonly status: "unreachable";
+  /** O motivo dado pelo motor (ex.: "access-blocked"). Sem motivo, a tela mostra os mais comuns. */
+  readonly reason?: string;
 }
 
-export type AnalysisRecord = Analysis | UnreachableAnalysis;
+export type AnalysisRecord = Analysis | ScanningAnalysis | UnreachableAnalysis;

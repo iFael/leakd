@@ -10,6 +10,8 @@ const ROW = {
   status: "completed",
   score: 96,
   findings: [],
+  reports: [],
+  unreachable_reason: null,
   started_at: "2026-12-01T12:00:00Z",
   finished_at: "2026-12-01T12:03:00Z",
 };
@@ -54,5 +56,27 @@ describe("createAnalysisStore", () => {
       isSuccess: false,
       reason: ANALYSIS_ERRORS.unavailable,
     });
+  });
+});
+
+describe("createAnalysisStore details", () => {
+  it("gives one analysis with everything the result screen shows", async () => {
+    const { client, calls } = createFakeClient({ answer: { data: ROW, error: null } });
+
+    const details = await createAnalysisStore(client).getAnalysisDetails("analise-1");
+
+    expect(details.isSuccess && details.value?.id).toBe("analise-1");
+    expect(calls[0]?.steps).toContainEqual(["eq", "id", "analise-1"]);
+  });
+
+  it("says when the analysis is not the person's or the database is down", async () => {
+    const missing = createFakeClient({ answer: { data: null, error: null } });
+    const down = createFakeClient({ answer: { data: null, error: { message: "caiu" } } });
+
+    expect(await createAnalysisStore(missing.client).getAnalysisDetails("x")).toEqual({
+      isSuccess: true,
+      value: null,
+    });
+    expect((await createAnalysisStore(down.client).getAnalysisDetails("x")).isSuccess).toBe(false);
   });
 });
