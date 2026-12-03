@@ -1,10 +1,11 @@
 import "server-only";
 
 import type { OwnershipRegistry } from "@leakd/dados";
-import type { AnalysisRecorder, MotorDatabase } from "@leakd/dados/motor";
+import type { AnalysisRecorder, EventLog, MotorDatabase } from "@leakd/dados/motor";
 import {
   connectMotorDatabase,
   createAnalysisRecorder,
+  createEventLog,
   createOwnershipRegistry,
 } from "@leakd/dados/motor";
 
@@ -31,4 +32,18 @@ export function getOwnershipRegistry(): OwnershipRegistry | undefined {
 export function getAnalysisRecorder(): AnalysisRecorder | undefined {
   const motorDatabase = getMotorDatabase();
   return motorDatabase && createAnalysisRecorder(motorDatabase);
+}
+
+/**
+ * Os registros do sistema do site. Cada evento vai para o banco (guardado 30 dias)
+ * e também sai numa linha JSON nos registros da Vercel.
+ */
+export function getEventLog(): EventLog {
+  return createEventLog({
+    source: "web",
+    database: getMotorDatabase(),
+    echo: (line) => {
+      process.stdout.write(`${line}\n`);
+    },
+  });
 }

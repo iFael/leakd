@@ -3,11 +3,16 @@
 import { createAppStore, readCurrentPerson } from "@leakd/dados";
 import type { MonitoredApp } from "@leakd/dados";
 import { ANALYSIS_RECORDER_ERRORS } from "@leakd/dados/motor";
+import type { EventLog } from "@leakd/dados/motor";
 import { createInternetClients, recheckOwnership, runAndRecord } from "@leakd/execucao";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 
-import { getAnalysisRecorder, getOwnershipRegistry } from "@/shared/motor/motor-services";
+import {
+  getAnalysisRecorder,
+  getEventLog,
+  getOwnershipRegistry,
+} from "@/shared/motor/motor-services";
 import { analysisPath } from "@/shared/routes/routes";
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 
@@ -26,26 +31,41 @@ export async function startAnalysis(appId: string): Promise<StartAnalysisState> 
   ]);
   if (!app.isSuccess || !person.isSuccess)
     return { errorMessage: START_ANALYSIS_ERRORS.appNotFound };
+  const log = getEventLog();
   const proofProblem = await checkProofStillHolds(app.value);
-  if (proofProblem !== undefined) return { errorMessage: proofProblem };
+  if (proofProblem !== undefined) return refuseStart(log, proofProblem);
   const recorder = getAnalysisRecorder();
   const started = await recorder?.start(app.value.id, person.value.id, "person");
   if (recorder === undefined || !started?.isSuccess) {
-    return {
-      errorMessage: describeStartFailure(started?.isSuccess === false ? started.reason : undefined),
-    };
+    return refuseStart(
+      log,
+      describeStartFailure(started?.isSuccess === false ? started.reason : undefined),
+    );
   }
   const analysisId = started.value;
+  await log.record({
+    level: "info",
+    event: "analysis.started",
+    details: { analysisId, by: "person" },
+  });
   // A análise segue depois da resposta: a pessoa já vê a tela de progresso.
   after(() =>
     runAndRecord({
       analysisId,
       address: app.value.address,
       recorder,
+      log,
       clients: createInternetClients(),
     }),
   );
   redirect(analysisPath(analysisId));
+}
+
+interface StartProblem {
+  /** Palavra curta para o registro do sistema. */
+  readonly outcome: string;
+  /** O que a pessoa lê na tela. */
+  readonly message: string;
 }
 
 const PROOF_PROBLEMS = {
@@ -55,15 +75,23 @@ const PROOF_PROBLEMS = {
   unavailable: START_ANALYSIS_ERRORS.unavailable,
 } as const;
 
-async function checkProofStillHolds(app: MonitoredApp): Promise<string | undefined> {
+async function checkProofStillHolds(app: MonitoredApp): Promise<StartProblem | undefined> {
   const check = await recheckOwnership(app, createInternetClients(), getOwnershipRegistry());
-  return PROOF_PROBLEMS[check];
+  const message = PROOF_PROBLEMS[check];
+  return message === undefined ? undefined : { outcome: check, message };
 }
 
-function describeStartFailure(reason: string | undefined): string {
+async function refuseStart(log: EventLog, problem: StartProblem): Promise<StartAnalysisState> {
+  await log.record({ level: "warn", event: "analysis.start-refused", outcome: problem.outcome });
+  return { errorMessage: problem.message };
+}
+
+function describeStartFailure(reason: string | undefined): StartProblem {
   if (reason === ANALYSIS_RECORDER_ERRORS.alreadyRunning)
-    return START_ANALYSIS_ERRORS.alreadyRunning;
-  if (reason === ANALYSIS_RECORDER_ERRORS.notAllowed) return START_ANALYSIS_ERRORS.notProven;
-  if (reason === ANALYSIS_RECORDER_ERRORS.tooMany) return START_ANALYSIS_ERRORS.tooMany;
-  return START_ANALYSIS_ERRORS.unavailable;
+    return { outcome: "already-running", message: START_ANALYSIS_ERRORS.alreadyRunning };
+  if (reason === ANALYSIS_RECORDER_ERRORS.notAllowed)
+    return { outcome: "not-proven", message: START_ANALYSIS_ERRORS.notProven };
+  if (reason === ANALYSIS_RECORDER_ERRORS.tooMany)
+    return { outcome: "hourly-limit", message: START_ANALYSIS_ERRORS.tooMany };
+  return { outcome: "database-unavailable", message: START_ANALYSIS_ERRORS.unavailable };
 }
