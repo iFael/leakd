@@ -41,6 +41,7 @@ export const personalDataApiCheck: Check = {
   id: CHECK_ID,
   title: "Dados pessoais protegidos na API",
   category: "exposure",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A01:2021" },
     { source: "lgpd", code: "art. 46" },

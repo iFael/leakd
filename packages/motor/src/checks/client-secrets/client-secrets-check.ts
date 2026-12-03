@@ -16,6 +16,7 @@ export const clientSecretsCheck: Check = {
   id: CHECK_ID,
   title: "Nenhuma chave secreta no código do site",
   category: "secrets",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A02:2021" },
     { source: "owasp-top-10", code: "A05:2021" },

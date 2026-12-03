@@ -31,6 +31,7 @@ export const emailSpoofingCheck: Check = {
   id: CHECK_ID,
   title: "E-mails falsos em nome do seu domínio",
   category: "domain",
+  source: "site",
   references: [{ source: "owasp-top-10", code: "A05:2021" }],
   problems: Object.values(PROBLEMS),
   run: async (context) => {

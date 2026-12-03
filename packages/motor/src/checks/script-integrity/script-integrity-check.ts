@@ -41,6 +41,7 @@ export const scriptIntegrityCheck: Check = {
   id: CHECK_ID,
   title: "Scripts de outros sites com trava de integridade",
   category: "dependencies",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A08:2021" },
     { source: "owasp-secure-headers", code: "Subresource Integrity" },

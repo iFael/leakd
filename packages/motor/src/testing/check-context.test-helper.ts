@@ -1,5 +1,7 @@
 import type { CheckContext } from "../check/check";
 import type { DnsClient } from "../dns/dns-client";
+import type { InsideSources } from "../inside/inside-sources";
+import { NO_INSIDE_SOURCES } from "../inside/inside-sources";
 import type { SiteSnapshot } from "../technology/site-snapshot";
 import type { WebClient } from "../web/web-client";
 import { createFakeDnsClient, createFakeWebClient } from "./fake-clients.test-helper";
@@ -10,6 +12,7 @@ export interface ContextChanges {
   readonly web?: WebClient;
   readonly dns?: DnsClient;
   readonly technologyIds?: readonly string[];
+  readonly inside?: InsideSources;
 }
 
 /** O que uma verificação recebe, com a página vazia e clientes que não acham nada. */
@@ -24,6 +27,7 @@ export function createCheckContext(changes: ContextChanges = {}): CheckContext {
     })),
     web: changes.web ?? createFakeWebClient({}).client,
     dns: changes.dns ?? createFakeDnsClient({}),
+    inside: changes.inside ?? NO_INSIDE_SOURCES,
     signal: new AbortController().signal,
   };
 }

@@ -11,6 +11,7 @@ function createCheck(id: string): Check {
     id,
     title: id,
     category: "database",
+    source: "site",
     references: [],
     problems: [],
     run: () => Promise.resolve(passed()),

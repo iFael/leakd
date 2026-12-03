@@ -1,7 +1,14 @@
 import type { Finding } from "../finding/finding";
 
-/** Por que uma verificação não se aplica ao app (ex.: o app não usa Supabase). */
-export const NOT_APPLICABLE_REASONS = ["technology-not-used", "feature-not-found"] as const;
+/**
+ * Por que uma verificação não se aplica ao app: o app não usa a tecnologia (ex.: Supabase),
+ * não tem o recurso, ou a verificação é por dentro e a plataforma dela não está ligada.
+ */
+export const NOT_APPLICABLE_REASONS = [
+  "technology-not-used",
+  "feature-not-found",
+  "platform-not-connected",
+] as const;
 
 export type NotApplicableReason = (typeof NOT_APPLICABLE_REASONS)[number];
 

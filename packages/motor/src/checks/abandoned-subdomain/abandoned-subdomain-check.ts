@@ -46,6 +46,7 @@ export const abandonedSubdomainCheck: Check = {
   id: CHECK_ID,
   title: "Subdomínios sem dono",
   category: "domain",
+  source: "site",
   references: [{ source: "owasp-top-10", code: "A05:2021" }],
   problems: [PROBLEM],
   run: async (context) => {

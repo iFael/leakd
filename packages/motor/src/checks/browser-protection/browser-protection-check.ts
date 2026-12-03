@@ -18,6 +18,7 @@ export const browserProtectionCheck: Check = {
   id: BROWSER_PROTECTION_CHECK_ID,
   title: "Proteções do navegador",
   category: "browser-protection",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A05:2021" },
     { source: "owasp-secure-headers", code: "Content-Security-Policy" },

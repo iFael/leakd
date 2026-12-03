@@ -17,6 +17,7 @@ export const privacyCheck: Check = {
   id: CHECK_ID,
   title: "Privacidade e LGPD",
   category: "privacy",
+  source: "site",
   references: [
     { source: "lgpd", code: "art. 9º" },
     { source: "lgpd", code: "art. 41" },

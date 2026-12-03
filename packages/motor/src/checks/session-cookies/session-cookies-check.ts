@@ -18,6 +18,7 @@ export const sessionCookiesCheck: Check = {
   id: CHECK_ID,
   title: "Login bem protegido",
   category: "session",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A07:2021" },
     { source: "owasp-secure-headers", code: "Set-Cookie" },

@@ -3,6 +3,7 @@ export type {
   CheckCategory,
   CheckContext,
   CheckReference,
+  CheckSource,
   ReferenceSource,
   Target,
 } from "./check/check";
@@ -91,6 +92,21 @@ export type {
   StoredOwnership,
 } from "./ownership/confirm-before-analysis";
 export { ANALYSIS_PERMISSIONS, confirmBeforeAnalysis } from "./ownership/confirm-before-analysis";
-export type { AnalysisCatalog, AppAnalysis } from "./analyze/analyze-app";
+export type { AnalysisCatalog, AnalysisSources, AppAnalysis } from "./analyze/analyze-app";
 export { ACCESS_BLOCKED, ANALYSIS_SETTINGS, analyzeApp } from "./analyze/analyze-app";
 export { CHECK_MODULES, GENERAL_CHECKS, listAllChecks } from "./checks/check-catalog";
+export type {
+  CodeChange,
+  CodeFile,
+  CodeSource,
+  DatabaseCommand,
+  DatabaseFunction,
+  DatabasePolicy,
+  DatabaseSource,
+  DatabaseTable,
+  HostingSource,
+  InsideSourceKind,
+  InsideSources,
+  StorageBucket,
+} from "./inside/inside-sources";
+export { DATABASE_COMMANDS, INSIDE_SOURCE_KINDS, NO_INSIDE_SOURCES } from "./inside/inside-sources";

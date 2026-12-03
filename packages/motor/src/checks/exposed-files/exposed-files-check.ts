@@ -19,6 +19,7 @@ export const exposedFilesCheck: Check = {
   id: CHECK_ID,
   title: "Arquivos internos fora do alcance",
   category: "exposure",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A05:2021" },
     { source: "lgpd", code: "art. 46" },

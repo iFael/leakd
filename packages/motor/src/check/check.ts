@@ -1,6 +1,7 @@
 import type { DnsClient } from "../dns/dns-client";
 import type { CheckProblem, Finding } from "../finding/finding";
 import type { FixGuide } from "../guide/fix-guide";
+import type { InsideSourceKind, InsideSources } from "../inside/inside-sources";
 import type { DetectedTechnology } from "../technology/detect-technologies";
 import type { SiteSnapshot } from "../technology/site-snapshot";
 import type { WebClient } from "../web/web-client";
@@ -31,6 +32,12 @@ export const REFERENCE_SOURCES = ["owasp-top-10", "owasp-secure-headers", "lgpd"
 
 export type ReferenceSource = (typeof REFERENCE_SOURCES)[number];
 
+/**
+ * De onde a verificação olha o app: de fora, pela página, como um visitante (`site`),
+ * ou por dentro, pelo que um conector leu (código, hospedagem ou banco).
+ */
+export type CheckSource = "site" | InsideSourceKind;
+
 /** Uma regra real que justifica a verificação, como "A05:2021" ou "art. 46". */
 export interface CheckReference {
   readonly source: ReferenceSource;
@@ -48,6 +55,8 @@ export interface CheckContext {
   readonly web: WebClient;
   /** A porta para o DNS, para conferir domínio, e-mail e subdomínios. */
   readonly dns: DnsClient;
+  /** O que os conectores leram por dentro. Vazio quando nenhuma plataforma está ligada. */
+  readonly inside: InsideSources;
   /** Avisa que o tempo da verificação acabou e ela deve parar. */
   readonly signal: AbortSignal;
 }
@@ -60,6 +69,8 @@ export interface Check {
   readonly id: string;
   readonly title: string;
   readonly category: CheckCategory;
+  /** Uma verificação por dentro só roda quando a plataforma dela está ligada. */
+  readonly source: CheckSource;
   readonly references: readonly CheckReference[];
   /** Todos os problemas que a verificação sabe apontar, cada um com o seu guia. */
   readonly problems: readonly CheckProblem[];

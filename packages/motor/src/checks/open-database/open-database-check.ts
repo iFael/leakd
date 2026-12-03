@@ -23,6 +23,7 @@ export const openDatabaseCheck: Check = {
   id: CHECK_ID,
   title: "Banco de dados fechado para quem não fez login",
   category: "database",
+  source: "site",
   references: [
     { source: "owasp-top-10", code: "A01:2021" },
     { source: "lgpd", code: "art. 46" },

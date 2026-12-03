@@ -40,6 +40,7 @@ export const sourceMapsCheck: Check = {
   id: CHECK_ID,
   title: "Código original fora do ar",
   category: "exposure",
+  source: "site",
   references: [{ source: "owasp-top-10", code: "A05:2021" }],
   problems: [PROBLEM],
   run: checkSourceMaps,
