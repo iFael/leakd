@@ -39,8 +39,11 @@ const CLOSE_STALE = `update public.analyses
 const START = `insert into public.analyses (app_id, owner_id, status, requested_by)
   values ($1, $2, 'scanning', $3) returning id`;
 
+// O JSON vai como texto e o banco converte. Mandar direto como jsonb faz o cliente
+// do Postgres codificar de novo, e o banco guardaria um texto em vez da lista.
 const FINISH_COMPLETED = `update public.analyses
-  set status = 'completed', score = $2::smallint, findings = $3::jsonb, reports = $4::jsonb,
+  set status = 'completed', score = $2::smallint,
+      findings = $3::text::jsonb, reports = $4::text::jsonb,
       finished_at = now()
   where id = $1 and status = 'scanning'`;
 

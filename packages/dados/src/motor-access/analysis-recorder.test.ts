@@ -96,6 +96,7 @@ describe("analysis recorder: finish", () => {
       '[{"problemId":"no-hsts"}]',
       '[{"checkId":"x"}]',
     ]);
+    expect(calls[0]?.statement).toMatch(/findings = \$3::text::jsonb, reports = \$4::text::jsonb/);
   });
 
   it("saves an analysis without a score and one that could not open the app", async () => {
