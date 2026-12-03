@@ -1,6 +1,13 @@
 import type { OwnershipMethod, Result } from "@leakd/motor";
 
-import type { Account, AlertId, AnalysisDetails, MonitoredApp, StoredAnalysis } from "./records";
+import type {
+  Account,
+  AlertId,
+  AnalysisDetails,
+  MonitoredApp,
+  PlatformConnection,
+  StoredAnalysis,
+} from "./records";
 
 /**
  * O contrato de acesso aos dados. As telas falam só com ele, nunca direto com o
@@ -48,4 +55,12 @@ export interface OwnershipRegistry {
   recordProof(appId: string, method: OwnershipMethod): Promise<Result<null>>;
   /** O código sumiu do site ou do domínio: a prova deixa de valer. */
   clearProof(appId: string): Promise<Result<null>>;
+}
+
+/**
+ * As contas de plataforma que a pessoa ligou. Ela só lê: ligar e desligar passa pelo
+ * servidor, que confere com a plataforma e cuida do acesso guardado.
+ */
+export interface ConnectionStore {
+  listConnections(): Promise<Result<readonly PlatformConnection[]>>;
 }

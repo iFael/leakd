@@ -52,6 +52,7 @@ function fakeDesk(sources: readonly AppSource[] | "unavailable") {
     removeConnection: unused,
     linkAppSource: unused,
     unlinkAppSource: unused,
+    listConnections: unused,
   };
   return { desk, renewed };
 }

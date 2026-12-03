@@ -72,7 +72,12 @@ function withGuides(findings: readonly StoredFinding[]): AnalysisFinding[] {
     const count = (seen.get(stored.problemId) ?? 0) + 1;
     seen.set(stored.problemId, count);
     return [
-      { ...finding, id: `${stored.problemId}-${String(count)}`, guide: check.describeFix(finding) },
+      {
+        ...finding,
+        id: `${stored.problemId}-${String(count)}`,
+        guide: check.describeFix(finding),
+        source: check.source,
+      },
     ];
   });
 }

@@ -16,6 +16,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
       problemId: "open-table",
       severity: "high",
       title: "Qualquer pessoa consegue ver os pedidos guardados no seu banco",
+      source: "site",
       guide: {
         explanation:
           "O banco de dados do seu app não confere quem está pedindo as informações. Testamos sem fazer login e conseguimos ler nome, e-mail e endereço dos pedidos.",
@@ -35,6 +36,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
       severity: "high",
       title: "Uma chave secreta do seu sistema aparece no código do site",
       location: "src/lib/checkout.js",
+      source: "site",
       guide: {
         explanation:
           "A chave do seu meio de pagamento está escrita no código que vai para o navegador. Qualquer pessoa que abrir o site consegue copiar e usar essa chave.",
@@ -54,6 +56,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
       severity: "medium",
       title: "A área de administrador abre sem pedir login",
       location: "/admin",
+      source: "site",
       guide: {
         explanation:
           "O endereço /admin do seu app abre direto, sem pedir senha. Quem descobrir esse endereço consegue ver a lista de usuários.",

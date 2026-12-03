@@ -1,3 +1,4 @@
+import type { CheckSource } from "@leakd/motor";
 import { SeverityIndicator } from "@leakd/interface";
 import type { ReactElement } from "react";
 
@@ -7,6 +8,14 @@ import { analysisPath } from "@/shared/routes/routes";
 import { FixInstructions } from "./fix-instructions";
 import type { LocatedFinding } from "./locate-finding";
 import { RecheckPanel } from "./recheck-panel";
+
+/** De onde veio o problema, como a pessoa entende. */
+const SOURCE_LABELS = {
+  site: "visto de fora, na página do app",
+  code: "visto por dentro, no código",
+  hosting: "visto por dentro, na hospedagem",
+  database: "visto por dentro, no banco",
+} as const satisfies Record<CheckSource, string>;
 
 interface FindingScreenProps {
   readonly analysisId: string;
@@ -23,7 +32,7 @@ export function FindingScreen({ analysisId, located }: FindingScreenProps): Reac
       <p className="flex items-center gap-2 text-small text-muted-foreground">
         <SeverityIndicator severity={finding.severity} />
         <span>
-          · problema {position} de {total}
+          · problema {position} de {total} · {SOURCE_LABELS[finding.source]}
         </span>
       </p>
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">{finding.title}</h1>

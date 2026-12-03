@@ -1,12 +1,9 @@
 import type { InsideSourceKind, Result } from "@leakd/motor";
 
+import type { ConnectedPlatform } from "../contract/records";
+import { CONNECTED_PLATFORMS } from "../contract/records";
 import type { ConnectionVault } from "./connection-vault";
 import type { MotorDatabase, MotorRow } from "./motor-database";
-
-/** As plataformas que o banco aceita, na mesma ordem da trava da tabela. */
-export const CONNECTED_PLATFORMS = ["github", "vercel", "supabase"] as const;
-
-export type ConnectedPlatform = (typeof CONNECTED_PLATFORMS)[number];
 
 /** Uma conta de plataforma ligada, com o acesso já aberto pelo cofre. */
 export interface StoredConnection {
@@ -43,6 +40,8 @@ export interface ConnectionDesk {
   /** Liga a conta, ou atualiza o nome e o acesso se ela já estava ligada. Devolve o número dela. */
   saveConnection(connection: NewConnection): Promise<Result<string>>;
   getConnection(ownerId: string, connectionId: string): Promise<Result<StoredConnection | null>>;
+  /** Todas as contas ligadas da pessoa, para desligar tudo ao excluir a conta. */
+  listConnections(ownerId: string): Promise<Result<readonly StoredConnection[]>>;
   /** Troca o acesso guardado, quando a plataforma dá um novo a cada uso. */
   renewAccess(connection: StoredConnection, access: string): Promise<Result<null>>;
   removeConnection(ownerId: string, connectionId: string): Promise<Result<null>>;
@@ -70,6 +69,9 @@ const SAVE_CONNECTION = `insert into public.platform_connections
 
 const GET_CONNECTION = `select ${CONNECTION_COLUMNS} from public.platform_connections
   where id = $1 and owner_id = $2`;
+
+const LIST_CONNECTIONS = `select ${CONNECTION_COLUMNS} from public.platform_connections
+  where owner_id = $1 order by created_at`;
 
 const RENEW_ACCESS = `update public.platform_connections
   set sealed_access = $3, updated_at = now() where id = $1 and owner_id = $2`;
@@ -111,7 +113,7 @@ export function createConnectionDesk(
 
 type ConnectionMethods = Pick<
   ConnectionDesk,
-  "saveConnection" | "getConnection" | "renewAccess" | "removeConnection"
+  "saveConnection" | "getConnection" | "listConnections" | "renewAccess" | "removeConnection"
 >;
 
 function connectionMethods(database: MotorDatabase, vault: ConnectionVault): ConnectionMethods {
@@ -133,6 +135,11 @@ function connectionMethods(database: MotorDatabase, vault: ConnectionVault): Con
       guard(async () => {
         const rows = await database.queryRows(GET_CONNECTION, [connectionId, ownerId]);
         return rows[0] === undefined ? null : (readConnection(rows[0], vault) ?? null);
+      }),
+    listConnections: (ownerId) =>
+      guard(async () => {
+        const rows = await database.queryRows(LIST_CONNECTIONS, [ownerId]);
+        return rows.flatMap((row) => readConnection(row, vault) ?? []);
       }),
     renewAccess: (connection, access) =>
       changeOne(database, RENEW_ACCESS, [

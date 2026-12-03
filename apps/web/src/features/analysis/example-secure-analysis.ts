@@ -13,6 +13,7 @@ export const SECURE_EXAMPLE_ANALYSIS: Analysis = {
       problemId: "no-frame-protection",
       severity: "low",
       title: "O site pode ser aberto dentro de outro site",
+      source: "site",
       guide: {
         explanation:
           "O seu app não avisa o navegador para impedir que outro site o mostre dentro de uma janela. Um golpista poderia usar isso para enganar quem clica.",
@@ -32,6 +33,7 @@ export const SECURE_EXAMPLE_ANALYSIS: Analysis = {
       severity: "low",
       title: "O formulário de contato aceita envios sem limite",
       location: "/contato",
+      source: "site",
       guide: {
         explanation:
           "Dá para enviar o formulário de contato centenas de vezes seguidas. Alguém pode lotar a sua caixa de e-mail ou gerar custo com o serviço de envio.",

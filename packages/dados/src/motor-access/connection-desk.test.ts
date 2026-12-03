@@ -118,6 +118,20 @@ describe("connection desk, reading", () => {
       createConnectionDesk(database, VAULT).getConnection(OWNER, CONNECTION_ID),
     ).resolves.toEqual({ isSuccess: true, value: null });
   });
+});
+
+describe("connection desk, listing", () => {
+  it("lists every connection of the person", async () => {
+    const { database, calls } = fakeDatabase([storedRow(null), { id: 7 }]);
+
+    const listed = await createConnectionDesk(database, VAULT).listConnections(OWNER);
+
+    expect(listed).toEqual({
+      isSuccess: true,
+      value: [{ id: CONNECTION_ID, ...SUPABASE, access: null }],
+    });
+    expect(calls[0]?.values).toEqual([OWNER]);
+  });
 
   it("lists where an app is read from, skipping rows it does not understand", async () => {
     const row = { ...storedRow(null), platform: "github", kind: "code" };

@@ -59,6 +59,7 @@ describe("toAnalysisRecord", () => {
       "payment-key-1",
       "payment-key-2",
     ]);
+    expect(record.findings[0]?.source).toBe("site");
     expect(record.findings[1]?.guide.aiInstruction).toMatch(
       /Não altere nenhuma outra parte do app\.$/,
     );

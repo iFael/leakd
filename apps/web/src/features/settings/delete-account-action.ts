@@ -1,8 +1,9 @@
 "use server";
 
-import { createAccountStore } from "@leakd/dados";
+import { createAccountStore, readCurrentPerson } from "@leakd/dados";
 import { redirect } from "next/navigation";
 
+import { revokeAllConnections } from "@/features/connections/revoke-connection";
 import { signInWithNoticePath } from "@/features/sign-in/sign-in-notice";
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 
@@ -18,6 +19,9 @@ export async function deleteAccount(
     return { errorMessage: DELETE_ACCOUNT_ERRORS.notConfirmed };
   }
   const supabase = await createSupabaseServerClient();
+  // Antes de apagar, tira o acesso do Leakd nas plataformas que a pessoa ligou.
+  const person = await readCurrentPerson(supabase);
+  if (person.isSuccess) await revokeAllConnections(person.value.id);
   const result = await createAccountStore(supabase).deleteAccount();
   if (!result.isSuccess) {
     return { errorMessage: DELETE_ACCOUNT_ERRORS.unavailable };

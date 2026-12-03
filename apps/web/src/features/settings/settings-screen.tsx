@@ -1,4 +1,4 @@
-import type { AlertChoices } from "@leakd/dados";
+import type { AlertChoices, PlatformConnection } from "@leakd/dados";
 import { Button, Card } from "@leakd/interface";
 import Link from "next/link";
 import type { ReactElement } from "react";
@@ -18,16 +18,18 @@ interface SettingsScreenProps {
     readonly email: string;
     readonly alerts: AlertChoices;
   };
+  /** As contas de plataforma ligadas, ou nada quando não deu para carregar. */
+  readonly connections: readonly PlatformConnection[] | undefined;
 }
 
 /** Configurações: conta, avisos, plataformas conectadas, plano e saída. */
-export function SettingsScreen({ account }: SettingsScreenProps): ReactElement {
+export function SettingsScreen({ account, connections }: SettingsScreenProps): ReactElement {
   return (
     <div className="flex w-full max-w-[640px] flex-col gap-6">
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Configurações</h1>
       <AccountSettings name={account.name} email={account.email} />
       <AlertSettings alerts={account.alerts} />
-      <ConnectionSettings />
+      <ConnectionSettings connections={connections} />
       <PlanSummary />
       <AccountActions />
     </div>

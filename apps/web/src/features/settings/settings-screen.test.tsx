@@ -8,6 +8,7 @@ vi.mock("@/features/session/sign-out-action", () => ({ signOut: vi.fn() }));
 vi.mock("./account-actions", () => ({ saveAccountName: vi.fn() }));
 vi.mock("./delete-account-action", () => ({ deleteAccount: vi.fn() }));
 vi.mock("./alert-actions", () => ({ saveAlert: vi.fn() }));
+vi.mock("@/features/connections/disconnect-action", () => ({ disconnectPlatform: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -19,7 +20,7 @@ const ACCOUNT = {
 
 describe("SettingsScreen", () => {
   it("shows every section of the settings", () => {
-    render(<SettingsScreen account={ACCOUNT} />);
+    render(<SettingsScreen account={ACCOUNT} connections={[]} />);
 
     for (const section of ["Conta", "Avisos", "Conexões", "Plano"]) {
       expect(screen.getByRole("region", { name: section })).toBeTruthy();
@@ -29,7 +30,7 @@ describe("SettingsScreen", () => {
   });
 
   it("shows the real name and the login e-mail, which cannot be edited here", () => {
-    render(<SettingsScreen account={ACCOUNT} />);
+    render(<SettingsScreen account={ACCOUNT} connections={[]} />);
 
     expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Nome" }).value).toBe("Ana Souza");
     const email = screen.getByRole<HTMLInputElement>("textbox", { name: "E-mail" });
@@ -39,7 +40,7 @@ describe("SettingsScreen", () => {
   });
 
   it("shows the alerts the person chose, without WhatsApp", () => {
-    render(<SettingsScreen account={ACCOUNT} />);
+    render(<SettingsScreen account={ACCOUNT} connections={[]} />);
 
     const newProblem = screen.getByRole("switch", {
       name: "E-mail quando aparecer um problema novo",
@@ -49,11 +50,33 @@ describe("SettingsScreen", () => {
     expect(weekly.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText(/WhatsApp/)).toBeNull();
   });
+});
 
+describe("SettingsScreen connections", () => {
   it("shows that no platform is connected yet", () => {
-    render(<SettingsScreen account={ACCOUNT} />);
+    render(<SettingsScreen account={ACCOUNT} connections={[]} />);
 
     expect(screen.getByText("Nenhuma plataforma conectada ainda.")).toBeTruthy();
+  });
+
+  it("shows each connected account with a button to disconnect it", () => {
+    const connectedAt = new Date("2026-12-03T12:00:00Z");
+    render(
+      <SettingsScreen
+        account={ACCOUNT}
+        connections={[{ id: "c-1", platform: "github", accountLabel: "ana-souza", connectedAt }]}
+      />,
+    );
+
+    expect(screen.getByText("GitHub")).toBeTruthy();
+    expect(screen.getByText("ana-souza")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Desligar o GitHub" })).toBeTruthy();
+  });
+
+  it("says when the connections could not be loaded", () => {
+    render(<SettingsScreen account={ACCOUNT} connections={undefined} />);
+
+    expect(screen.getByRole("alert").textContent).toContain("Não conseguimos carregar as conexões");
   });
 });
 
