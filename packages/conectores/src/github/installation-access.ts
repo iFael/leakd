@@ -13,11 +13,13 @@ export async function createInstallationAccess(
   { settings, http, signal }: GitHubContext,
   installationId: string,
 ): Promise<ConnectorResult<string>> {
+  const jwt = appJwt(settings);
+  if (jwt === undefined) return { isSuccess: false, reason: "platform-unavailable" };
   const created = await callGitHub(
     http.api,
     {
       path: `/app/installations/${encodeURIComponent(installationId)}/access_tokens`,
-      authorization: `Bearer ${appJwt(settings)}`,
+      authorization: `Bearer ${jwt}`,
       method: "POST",
       body: { permissions: READ_ONLY_PERMISSIONS },
     },
@@ -35,11 +37,13 @@ export async function removeInstallation(
   { settings, http, signal }: GitHubContext,
   installationId: string,
 ): Promise<ConnectorResult<null>> {
+  const jwt = appJwt(settings);
+  if (jwt === undefined) return { isSuccess: false, reason: "platform-unavailable" };
   const removed = await callGitHub(
     http.api,
     {
       path: `/app/installations/${encodeURIComponent(installationId)}`,
-      authorization: `Bearer ${appJwt(settings)}`,
+      authorization: `Bearer ${jwt}`,
       method: "DELETE",
     },
     signal,
@@ -47,8 +51,13 @@ export async function removeInstallation(
   return removed.isSuccess ? { isSuccess: true, value: null } : withRevokedWhenGone(removed);
 }
 
-function appJwt(settings: GitHubAppSettings): string {
-  return createAppJwt(settings.clientId, settings.privateKey, new Date());
+/** A assinatura do app. Nada se a chave não assina: a plataforma fica indisponível, sem derrubar a tela. */
+function appJwt(settings: GitHubAppSettings): string | undefined {
+  try {
+    return createAppJwt(settings.clientId, settings.privateKey, new Date());
+  } catch {
+    return undefined;
+  }
 }
 
 /** Instalação que não existe mais é acesso já tirado, não projeto sumido. */

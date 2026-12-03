@@ -1,5 +1,6 @@
 import { createGitHubConnector } from "../github/github-connector";
 import type { GitHubAppSettings } from "../github/github-settings";
+import { normalizePrivateKey } from "../github/private-key";
 import type { Connector } from "../contract/connector";
 
 export type Environment = Readonly<Record<string, string | undefined>>;
@@ -29,14 +30,13 @@ function readGitHubSettings(
   const slug = environment.GITHUB_APP_SLUG;
   const clientId = environment.GITHUB_APP_CLIENT_ID;
   const clientSecret = environment.GITHUB_APP_CLIENT_SECRET;
-  const privateKey = environment.GITHUB_APP_PRIVATE_KEY;
-  if (!slug || !clientId || !privateKey) return undefined;
+  const privateKey = normalizePrivateKey(environment.GITHUB_APP_PRIVATE_KEY ?? "");
+  if (!slug || !clientId || privateKey === undefined) return undefined;
   if (use === "link-and-read" && !clientSecret) return undefined;
   return {
     slug,
     clientId,
     clientSecret: use === "link-and-read" && clientSecret ? clientSecret : null,
-    // Alguns painéis guardam a chave numa linha só, com "\n" escrito no lugar da quebra.
-    privateKey: privateKey.replaceAll("\\n", "\n"),
+    privateKey,
   };
 }
