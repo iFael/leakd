@@ -17,6 +17,14 @@ describe("ConnectPlatformScreen", () => {
     );
   });
 
+  it("tells what the Leakd reads on a hosting platform, and never the app keys", () => {
+    render(<ConnectPlatformScreen platform="Vercel" connectorId="vercel" />);
+
+    expect(screen.getByText("Ler as configurações dos projetos que você escolher")).toBeTruthy();
+    expect(screen.getByText("Ler as variáveis e chaves do seu app")).toBeTruthy();
+    expect(screen.queryByText("Guardar seu código depois da análise")).toBeNull();
+  });
+
   it("shows what went wrong on the way back", () => {
     render(
       <ConnectPlatformScreen platform="GitHub" connectorId="github" errorMessage="Deu errado." />,

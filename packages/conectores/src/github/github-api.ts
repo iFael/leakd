@@ -1,6 +1,6 @@
 import type { ConnectorResult } from "../contract/connector";
-import type { ConnectorFailure } from "../contract/connector-failure";
 import type { PlatformHttp, PlatformMethod } from "../http/platform-http";
+import { describeStatus } from "../http/api-fields";
 import { readJson } from "../http/platform-http";
 import { GITHUB_API } from "./github-settings";
 
@@ -36,33 +36,4 @@ export async function callGitHub(
   const failure = describeStatus(answer.value.status);
   if (failure !== undefined) return { isSuccess: false, reason: failure };
   return { isSuccess: true, value: readJson(answer.value) ?? null };
-}
-
-/** O que cada resposta de erro do GitHub quer dizer para o Leakd. */
-export function describeStatus(status: number): ConnectorFailure | undefined {
-  if (status >= 200 && status < 300) return undefined;
-  if (status === 401) return "access-revoked";
-  if (status === 403) return "authorization-refused";
-  if (status === 404) return "project-not-found";
-  if (status >= 500) return "platform-unavailable";
-  return "unexpected-response";
-}
-
-/** Lê um campo de texto de uma resposta desconhecida, sem confiar no formato. */
-export function readString(value: unknown, field: string): string | undefined {
-  if (typeof value !== "object" || value === null || !(field in value)) return undefined;
-  const found: unknown = (value as Record<string, unknown>)[field];
-  if (typeof found === "number" && Number.isSafeInteger(found)) return String(found);
-  return typeof found === "string" ? found : undefined;
-}
-
-/** Lê um campo de lista de uma resposta desconhecida. */
-export function readList(value: unknown, field?: string): readonly unknown[] {
-  const list: unknown =
-    field === undefined
-      ? value
-      : typeof value === "object" && value !== null
-        ? (value as Record<string, unknown>)[field]
-        : undefined;
-  return Array.isArray(list) ? (list as unknown[]) : [];
 }

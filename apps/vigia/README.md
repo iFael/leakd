@@ -20,13 +20,15 @@ O vigia semanal. Roda todo dia na tarefa `vigilancia` do GitHub (`.github/workfl
 
 ## Configuração
 
-| Nome                                      | O que é                                                                                                                    |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `MOTOR_BANCO_URL`                         | Endereço do banco com o usuário `leakd_motor` (segredo)                                                                    |
-| `RESEND_CHAVE`                            | Chave do Resend só para envio pelo `leakd.com.br` (segredo)                                                                |
-| `SITE_URL`                                | Endereço do site, usado nos links dos e-mails                                                                              |
-| `COFRE_CONECTORES_CHAVE`                  | Chave do cofre que abre os acessos guardados (segredo). Sem ela, o vigia olha só de fora                                   |
-| `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID` | Nome curto e Client ID do app do Leakd no GitHub (públicos)                                                                |
-| `GITHUB_APP_PRIVATE_KEY`                  | Chave privada do app do GitHub, no segredo `APP_GITHUB_CHAVE_PRIVADA`. O vigia só lê: não recebe o segredo que liga contas |
+| Nome                                                      | O que é                                                                                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `MOTOR_BANCO_URL`                                         | Endereço do banco com o usuário `leakd_motor` (segredo)                                                                    |
+| `RESEND_CHAVE`                                            | Chave do Resend só para envio pelo `leakd.com.br` (segredo)                                                                |
+| `SITE_URL`                                                | Endereço do site, usado nos links dos e-mails                                                                              |
+| `COFRE_CONECTORES_CHAVE`                                  | Chave do cofre que abre os acessos guardados (segredo). Sem ela, o vigia olha só de fora                                   |
+| `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`                 | Nome curto e Client ID do app do Leakd no GitHub (públicos)                                                                |
+| `GITHUB_APP_PRIVATE_KEY`                                  | Chave privada do app do GitHub, no segredo `APP_GITHUB_CHAVE_PRIVADA`. O vigia só lê: não recebe o segredo que liga contas |
+| `VERCEL_INTEGRATION_SLUG`, `VERCEL_INTEGRATION_CLIENT_ID` | Nome curto e Client ID da integração do Leakd na Vercel (públicos)                                                         |
+| `VERCEL_INTEGRATION_CLIENT_SECRET`                        | Segredo da integração da Vercel, no segredo `VERCEL_INTEGRACAO_SEGREDO`. Pede o acesso de 1 hora a cada leitura            |
 
 Para rodar na mão: na aba Actions do GitHub, tarefa `vigilancia`, botão "Run workflow".

@@ -27,6 +27,11 @@ export interface PlatformProject {
   readonly label: string;
   /** Os endereços públicos do projeto, quando a plataforma é uma hospedagem. */
   readonly domains: readonly string[];
+  /**
+   * O projeto de código ligado a este na própria plataforma, como o repositório do
+   * GitHub de um projeto da Vercel. Serve para ligar o código ao app sem perguntar.
+   */
+  readonly linkedCode?: { readonly platform: PlatformId; readonly projectId: string };
 }
 
 /** O que uma plataforma lê do app (código, hospedagem ou banco), no formato do motor. */

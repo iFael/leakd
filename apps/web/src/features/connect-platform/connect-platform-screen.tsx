@@ -33,7 +33,7 @@ export function ConnectPlatformScreen({
             Você vai entrar no {platform} e escolher o que o Leakd pode ler. Depois volta para cá
             para dizer de qual app é cada projeto.
           </p>
-          <PermissionList />
+          <PermissionList connectorId={connectorId} />
           {errorMessage !== undefined && (
             <p role="alert" className="text-small text-status-danger">
               {errorMessage}
@@ -52,18 +52,49 @@ export function ConnectPlatformScreen({
 const PERMISSION_GROUP_CLASSES = "flex flex-col gap-2 rounded-lg border border-border p-4";
 const PERMISSION_CLASSES = "text-small text-muted-foreground";
 
-function PermissionList(): ReactElement {
+interface Permissions {
+  readonly can: readonly string[];
+  readonly never: readonly string[];
+}
+
+/** O que o Leakd pode e nunca vai fazer em cada tipo de plataforma. */
+const CODE_PERMISSIONS: Permissions = {
+  can: [
+    "Ler o código dos projetos que você escolher",
+    "Avisar quando uma atualização abrir um problema",
+  ],
+  never: ["Alterar, apagar ou publicar nada", "Guardar seu código depois da análise"],
+};
+
+const PERMISSIONS: Readonly<Record<string, Permissions>> = {
+  vercel: {
+    can: [
+      "Ler as configurações dos projetos que você escolher",
+      "Confirmar que o app é seu pelo domínio, sem colar código",
+    ],
+    never: ["Alterar, apagar ou publicar nada", "Ler as variáveis e chaves do seu app"],
+  },
+};
+
+function PermissionList({ connectorId }: { readonly connectorId: string }): ReactElement {
+  const permissions = PERMISSIONS[connectorId] ?? CODE_PERMISSIONS;
   return (
     <dl className="grid w-full grid-cols-2 gap-4">
       <div className={PERMISSION_GROUP_CLASSES}>
         <dt className="font-semibold">O Leakd vai poder</dt>
-        <dd className={PERMISSION_CLASSES}>Ler o código dos projetos que você escolher</dd>
-        <dd className={PERMISSION_CLASSES}>Avisar quando uma atualização abrir um problema</dd>
+        {permissions.can.map((item) => (
+          <dd key={item} className={PERMISSION_CLASSES}>
+            {item}
+          </dd>
+        ))}
       </div>
       <div className={PERMISSION_GROUP_CLASSES}>
         <dt className="font-semibold">O Leakd nunca vai</dt>
-        <dd className={PERMISSION_CLASSES}>Alterar, apagar ou publicar nada</dd>
-        <dd className={PERMISSION_CLASSES}>Guardar seu código depois da análise</dd>
+        {permissions.never.map((item) => (
+          <dd key={item} className={PERMISSION_CLASSES}>
+            {item}
+          </dd>
+        ))}
       </div>
     </dl>
   );

@@ -32,3 +32,6 @@ export { createGitHubConnector } from "./github/github-connector";
 export type { GitHubAppSettings } from "./github/github-settings";
 export type { ConnectorUse, Environment } from "./registry/connectors-from-environment";
 export { connectorsFromEnvironment } from "./registry/connectors-from-environment";
+export type { VercelConnectorOptions } from "./vercel/vercel-connector";
+export { createVercelConnector } from "./vercel/vercel-connector";
+export type { VercelIntegrationSettings } from "./vercel/vercel-settings";
