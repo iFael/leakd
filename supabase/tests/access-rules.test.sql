@@ -59,9 +59,9 @@ insert into public.apps (id, owner_id, name, address) values
   ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'Loja da Ana', 'https://loja-da-ana.com.br'),
   ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'App do Bruno', 'https://bruno.app');
 
-insert into public.analyses (app_id, owner_id, status, score) values
-  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'completed', 96),
-  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'completed', 52);
+insert into public.analyses (app_id, owner_id, status, score, finished_at) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'completed', 96, now()),
+  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'completed', 52, now());
 
 -- A conta nasce sozinha, com o nome que veio do login.
 select tests.assert(
@@ -218,6 +218,77 @@ begin
   end loop;
 end;
 $$;
+
+-- Resultado das análises: o motor só começa análise de app provado e só grava o que está rodando.
+set local role leakd_motor;
+insert into public.analyses (app_id, owner_id, status)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'scanning');
+update public.analyses
+  set status = 'completed', score = 90, finished_at = now(),
+      findings = '[{"checkId":"privacy","problemId":"no-privacy-policy"}]',
+      reports = '[{"checkId":"privacy","status":"failed"}]'
+  where app_id = '10000000-0000-0000-0000-00000000000a' and status = 'scanning';
+reset role;
+select tests.assert(
+  (select count(*) from public.analyses
+    where app_id = '10000000-0000-0000-0000-00000000000a' and score = 90 and finished_at is not null) = 1,
+  'o motor começa e termina a análise de um app provado');
+set local role leakd_motor;
+update public.analyses set score = 10 where app_id = '10000000-0000-0000-0000-00000000000a';
+reset role;
+select tests.assert(
+  (select count(*) from public.analyses where app_id = '10000000-0000-0000-0000-00000000000a' and score = 10) = 0,
+  'o motor não muda uma análise que já terminou');
+do $$
+declare
+  command text;
+begin
+  foreach command in array array[
+    'insert into public.analyses (app_id, owner_id, status) values (''10000000-0000-0000-0000-00000000000b'', ''00000000-0000-0000-0000-00000000000b'', ''scanning'')',
+    'insert into public.analyses (app_id, owner_id, status) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000b'', ''scanning'')',
+    'insert into public.analyses (app_id, owner_id, status) values (''10000000-0000-0000-0000-00000000000a'', ''00000000-0000-0000-0000-00000000000a'', ''completed'')',
+    'delete from public.analyses'
+  ] loop
+    begin
+      set local role leakd_motor;
+      execute command;
+      raise exception 'FALHOU (deveria ter sido recusado): motor fez %', command;
+    exception when insufficient_privilege or check_violation or foreign_key_violation then
+      reset role;
+      raise notice 'ok: o motor não pode %', command;
+    end;
+  end loop;
+end;
+$$;
+set local role leakd_motor;
+insert into public.analyses (app_id, owner_id, status)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'scanning');
+reset role;
+do $$
+begin
+  set local role leakd_motor;
+  insert into public.analyses (app_id, owner_id, status)
+    values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'scanning');
+  raise exception 'FALHOU (deveria ter sido recusado): duas análises do mesmo app ao mesmo tempo';
+exception when unique_violation then
+  reset role;
+  raise notice 'ok: uma análise por vez para cada app';
+end;
+$$;
+do $$
+begin
+  set local role leakd_motor;
+  update public.analyses set status = 'unreachable', finished_at = now()
+    where app_id = '10000000-0000-0000-0000-00000000000a' and status = 'scanning';
+  raise exception 'FALHOU (deveria ter sido recusado): app que não abriu sem motivo';
+exception when check_violation then
+  reset role;
+  raise notice 'ok: app que não abriu sempre tem o motivo';
+end;
+$$;
+select tests.assert_denied('00000000-0000-0000-0000-00000000000a',
+  'update public.analyses set reports = ''[]''',
+  'a pessoa não mexe no resultado da própria análise');
 
 -- Excluir a própria conta: só funciona para quem entrou, e só apaga a própria conta.
 select tests.assert_denied(null, 'select public.delete_own_account()',
