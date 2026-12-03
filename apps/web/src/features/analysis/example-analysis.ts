@@ -13,6 +13,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
     {
       id: "banco-aberto",
       checkId: "database-public-read",
+      problemId: "open-table",
       severity: "high",
       title: "Qualquer pessoa consegue ver os pedidos guardados no seu banco",
       guide: {
@@ -30,6 +31,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
     {
       id: "chave-exposta",
       checkId: "secret-in-client-code",
+      problemId: "payment-key",
       severity: "high",
       title: "Uma chave secreta do seu sistema aparece no código do site",
       location: "src/lib/checkout.js",
@@ -48,6 +50,7 @@ export const EXAMPLE_ANALYSIS: Analysis = {
     {
       id: "admin-sem-login",
       checkId: "admin-without-auth",
+      problemId: "admin-open",
       severity: "medium",
       title: "A área de administrador abre sem pedir login",
       location: "/admin",

@@ -7,4 +7,5 @@ export const PLAIN_SITE: LabSite = {
     "/": { headers: { "content-type": "text/html" }, body: "<html><body>Olá</body></html>" },
   },
   expectedTechnologies: [],
+  expectedFindings: ["secure-connection/no-https"],
 };

@@ -18,6 +18,7 @@
     "@leakd/config": "workspace:*",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
+    "selfsigned": "5.5.0",
     "vitest": "5.1.2"
   }
 }

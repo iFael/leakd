@@ -22,4 +22,11 @@ export interface LabSite {
   readonly dns?: Partial<Readonly<Record<DnsRecordType, readonly string[]>>>;
   /** As tecnologias que a detecção deve achar, na ordem do catálogo. */
   readonly expectedTechnologies: readonly string[];
+  /** Abre com conexão segura (HTTPS), com um certificado de teste. */
+  readonly isSecure?: boolean;
+  /**
+   * Os problemas que a análise deve encontrar, como "secure-connection/no-https".
+   * Nenhum outro pode aparecer: é assim que se prova que não há alarme falso.
+   */
+  readonly expectedFindings: readonly string[];
 }

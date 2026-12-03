@@ -14,23 +14,19 @@ O coração do Leakd: as verificações de segurança e o cálculo da nota de 0 
 - `runChecks`: roda as verificações com tempo máximo cada uma e sem pesar no app. Uma verificação que trava ou quebra vira "não deu para verificar", sem derrubar as outras.
 - `summarizeReports` e `calculateScore`: a nota de 0 a 100, que conta só o que foi verificado de verdade. O que não deu para verificar aparece separado.
 - `Result`: sucesso ou falha com motivo, em vez de erros soltos.
+- `analyzeApp`: a análise de ponta a ponta. Visita a página uma vez, descobre as tecnologias e roda as verificações que se aplicam. Cada verificação recebe a página já lida (`site`), para não pedir a mesma coisa de novo ao app.
+- `checks/`: as verificações, uma pasta para cada. Cada uma lista os problemas que sabe apontar (`problems`) e tem um guia para cada problema. O teste do catálogo confere que todo problema tem guia completo, que toda instrução para a IA termina pedindo para não mexer no resto do app e que nenhum texto promete segurança total.
+- `GENERAL_CHECKS` e `CHECK_MODULES`: o catálogo. Verificação nova entra numa pasta nova e numa linha do catálogo.
 
 ## Como usar
 
 ```ts
-import {
-  collectSnapshot,
-  detectTechnologies,
-  runChecks,
-  selectChecks,
-  summarizeReports,
-} from "@leakd/motor";
+import { analyzeApp, summarizeReports } from "@leakd/motor";
 
-const snapshot = await collectSnapshot({ target, web, dns, signal });
-const detected = snapshot.isSuccess ? detectTechnologies(snapshot.value) : [];
-const checks = selectChecks({ generalChecks, modules, detected });
-const reports = await runChecks({ checks, context, timeLimitPerCheckMs, concurrency });
-const summary = summarizeReports(reports);
+const analysis = await analyzeApp({ target, web, dns, signal });
+if (analysis.status === "completed") {
+  const summary = summarizeReports(analysis.reports);
+}
 ```
 
 ## Como testar

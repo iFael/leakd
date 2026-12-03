@@ -1,6 +1,8 @@
 import type { DnsClient } from "../dns/dns-client";
-import type { Finding } from "../finding/finding";
+import type { CheckProblem, Finding } from "../finding/finding";
 import type { FixGuide } from "../guide/fix-guide";
+import type { DetectedTechnology } from "../technology/detect-technologies";
+import type { SiteSnapshot } from "../technology/site-snapshot";
 import type { WebClient } from "../web/web-client";
 import type { CheckOutcome } from "./check-outcome";
 
@@ -38,6 +40,10 @@ export interface CheckReference {
 /** Tudo o que uma verificação recebe para rodar. */
 export interface CheckContext {
   readonly target: Target;
+  /** A página do app já visitada, para as verificações não pedirem a mesma coisa de novo. */
+  readonly site: SiteSnapshot;
+  /** As tecnologias encontradas no app. */
+  readonly technologies: readonly DetectedTechnology[];
   /** A única porta do motor para a internet, com as travas de segurança. */
   readonly web: WebClient;
   /** A porta para o DNS, para conferir domínio, e-mail e subdomínios. */
@@ -55,6 +61,8 @@ export interface Check {
   readonly title: string;
   readonly category: CheckCategory;
   readonly references: readonly CheckReference[];
+  /** Todos os problemas que a verificação sabe apontar, cada um com o seu guia. */
+  readonly problems: readonly CheckProblem[];
   run(context: CheckContext): Promise<CheckOutcome>;
   describeFix(finding: Finding): FixGuide;
 }

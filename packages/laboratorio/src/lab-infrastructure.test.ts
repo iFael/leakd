@@ -11,6 +11,7 @@ const SITE: LabSite = {
   pages: { "/": { body: "oi" }, "/vazia": { status: 204 } },
   dns: { TXT: ["leakd-verificacao=abc"] },
   expectedTechnologies: [],
+  expectedFindings: [],
 };
 
 const signal = new AbortController().signal;

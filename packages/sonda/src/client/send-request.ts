@@ -2,8 +2,9 @@ import type { IncomingMessage } from "node:http";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
+import { TLSSocket } from "node:tls";
 
-import type { ReadOnlyMethod, WebFailure } from "@leakd/motor";
+import type { CertificateDates, ReadOnlyMethod, WebFailure } from "@leakd/motor";
 
 import type { AddressPolicy } from "./guarded-lookup";
 import { BLOCKED_ADDRESS_ERROR_CODE, createGuardedLookup } from "./guarded-lookup";
@@ -16,6 +17,7 @@ export interface HopRequest {
   readonly signal: AbortSignal;
   readonly isAddressAllowed: AddressPolicy;
   readonly maximumBodyBytes: number;
+  readonly trustedCertificates: readonly string[] | undefined;
 }
 
 export interface HopResponse {
@@ -24,6 +26,8 @@ export interface HopResponse {
   readonly cookies: readonly string[];
   readonly location: string | undefined;
   readonly body: string;
+  /** De quando a quando vale o certificado, só em conexão segura. */
+  readonly certificate: CertificateDates | undefined;
 }
 
 export type HopResult =
@@ -56,6 +60,7 @@ function openResponse(hop: HopRequest): Promise<IncomingMessage> {
       lookup: createGuardedLookup(hop.isAddressAllowed),
       // Sem conexões reaproveitadas: cada pedido confere o endereço de novo.
       agent: false,
+      ...(hop.trustedCertificates === undefined ? {} : { ca: [...hop.trustedCertificates] }),
     });
     request.once("response", resolve);
     request.once("error", reject);
@@ -75,12 +80,41 @@ function toHopResponse(response: IncomingMessage, body: string): HopResponse {
     cookies: response.headers["set-cookie"] ?? [],
     location: response.headers.location,
     body,
+    certificate: readCertificateDates(response.socket),
   };
 }
 
-function describeFailure(error: unknown, signal: AbortSignal): WebFailure {
+/** As datas do certificado do site, quando a conexão é segura. */
+export function readCertificateDates(socket: unknown): CertificateDates | undefined {
+  if (!(socket instanceof TLSSocket)) return undefined;
+  const certificate = socket.getPeerCertificate();
+  const validFrom = toIsoDate(certificate.valid_from);
+  const expiresAt = toIsoDate(certificate.valid_to);
+  return validFrom === undefined || expiresAt === undefined ? undefined : { validFrom, expiresAt };
+}
+
+function toIsoDate(value: unknown): string | undefined {
+  if (typeof value !== "string" || value === "") return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+/** Erros do Node que dizem que o certificado do site não é confiável. */
+const CERTIFICATE_ERROR_CODES = new Set([
+  "CERT_HAS_EXPIRED",
+  "CERT_NOT_YET_VALID",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+  "CERT_REVOKED",
+]);
+
+export function describeFailure(error: unknown, signal: AbortSignal): WebFailure {
   if (signal.aborted) return "time-limit-reached";
   const code = error instanceof Error && "code" in error ? error.code : undefined;
   if (code === BLOCKED_ADDRESS_ERROR_CODE) return "blocked-address";
+  if (typeof code === "string" && CERTIFICATE_ERROR_CODES.has(code)) return "invalid-certificate";
   return "unreachable";
 }

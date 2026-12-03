@@ -38,6 +38,7 @@ export async function followRedirects(journey: RedirectJourney): Promise<Journey
       signal: journey.signal,
       isAddressAllowed: journey.settings.isAddressAllowed,
       maximumBodyBytes: journey.settings.limits.maximumBodyBytes,
+      trustedCertificates: journey.settings.trustedCertificates,
     });
     if (!response.isSuccess) return response;
 
@@ -78,5 +79,6 @@ function toWebResponse(response: HopResponse, url: URL, redirects: string[]): We
     cookies: response.cookies,
     body: response.body,
     redirects,
+    ...(response.certificate === undefined ? {} : { certificate: response.certificate }),
   };
 }

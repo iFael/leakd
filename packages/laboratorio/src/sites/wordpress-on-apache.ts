@@ -16,4 +16,5 @@ export const WORDPRESS_ON_APACHE: LabSite = {
     },
   },
   expectedTechnologies: ["php", "apache", "wordpress"],
+  expectedFindings: ["secure-connection/no-https"],
 };

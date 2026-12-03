@@ -10,6 +10,7 @@ export const SECURE_EXAMPLE_ANALYSIS: Analysis = {
     {
       id: "protecao-de-janela",
       checkId: "missing-frame-protection",
+      problemId: "no-frame-protection",
       severity: "low",
       title: "O site pode ser aberto dentro de outro site",
       guide: {
@@ -27,6 +28,7 @@ export const SECURE_EXAMPLE_ANALYSIS: Analysis = {
     {
       id: "formulario-sem-limite",
       checkId: "form-without-rate-limit",
+      problemId: "no-rate-limit",
       severity: "low",
       title: "O formulário de contato aceita envios sem limite",
       location: "/contato",

@@ -3,7 +3,8 @@ import type { DnsClient } from "../dns/dns-client";
 import type { Result } from "../result/result";
 import { fail, succeed } from "../result/result";
 import type { WebClient, WebResponse } from "../web/web-client";
-import type { SiteSnapshot } from "./site-snapshot";
+import { parseCookie } from "./parse-cookie";
+import type { PageScript, SiteSnapshot } from "./site-snapshot";
 
 /** Quantos scripts do próprio app são lidos, no máximo, para não pesar no app. */
 export const MAXIMUM_SCRIPTS_READ = 15;
@@ -29,12 +30,15 @@ export async function collectSnapshot(sources: SnapshotSources): Promise<Result<
   const resourceUrls = extractResourceUrls(page.value.body, page.value.url);
   return succeed({
     url: page.value.url,
+    status: page.value.status,
+    redirects: page.value.redirects,
     headers: page.value.headers,
-    cookieNames: readCookieNames(page.value),
+    cookies: page.value.cookies.map(parseCookie),
     html: page.value.body,
     resourceUrls,
     scripts: await readOwnScripts(resourceUrls, page.value.url, sources),
     aliases: await readAliases(page.value.url, sources),
+    ...readCertificate(page.value),
   });
 }
 
@@ -55,26 +59,28 @@ function toWebUrl(value: string | undefined, pageUrl: string): string | undefine
   return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined;
 }
 
-function readCookieNames(page: WebResponse): readonly string[] {
-  return page.cookies.map((cookie) => cookie.split("=", 1)[0]?.trim() ?? "");
+function readCertificate(page: WebResponse): Pick<SiteSnapshot, "certificate"> {
+  return page.certificate === undefined ? {} : { certificate: page.certificate };
 }
 
 async function readOwnScripts(
   resourceUrls: readonly string[],
   pageUrl: string,
   sources: SnapshotSources,
-): Promise<readonly string[]> {
+): Promise<readonly PageScript[]> {
   const { hostname } = new URL(pageUrl);
   const ownScripts = resourceUrls
     .filter((url) => new URL(url).hostname === hostname && SCRIPT_PATH.test(new URL(url).pathname))
     .slice(0, MAXIMUM_SCRIPTS_READ);
-  const contents: string[] = [];
+  const scripts: PageScript[] = [];
   // Um por vez, para não pesar no app.
   for (const url of ownScripts) {
     const script = await sources.web.fetch({ url }, sources.signal);
-    if (script.isSuccess && script.value.status === 200) contents.push(script.value.body);
+    if (script.isSuccess && script.value.status === 200) {
+      scripts.push({ url, content: script.value.body });
+    }
   }
-  return contents;
+  return scripts;
 }
 
 async function readAliases(pageUrl: string, sources: SnapshotSources): Promise<readonly string[]> {

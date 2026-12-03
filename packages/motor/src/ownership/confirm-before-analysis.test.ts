@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createFakeDnsClient, createFakeWebClient } from "../technology/fake-clients.test-helper";
+import { createFakeDnsClient, createFakeWebClient } from "../testing/fake-clients.test-helper";
 import { type AnalysisOwnershipCheck, confirmBeforeAnalysis } from "./confirm-before-analysis";
 
 const TOKEN = `lkd-${"ab".repeat(16)}`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { collectSnapshot, extractResourceUrls, MAXIMUM_SCRIPTS_READ } from "./collect-snapshot";
-import { createFakeDnsClient, createFakeWebClient } from "./fake-clients.test-helper";
+import { createFakeDnsClient, createFakeWebClient } from "../testing/fake-clients.test-helper";
 
 const PAGE = "https://app.example/";
 const signal = new AbortController().signal;
@@ -24,11 +24,13 @@ describe("collectSnapshot", () => {
       isSuccess: true,
       value: {
         url: PAGE,
+        status: 200,
+        redirects: [],
         headers: { server: "Vercel" },
-        cookieNames: ["sessao"],
+        cookies: [{ name: "sessao", isSecure: false, isHttpOnly: true, sameSite: undefined }],
         html: expect.any(String) as unknown,
         resourceUrls: ["https://app.example/app.js", "https://js.stripe.com/v3/"],
-        scripts: ["supabase"],
+        scripts: [{ url: "https://app.example/app.js", content: "supabase" }],
         aliases: ["cname.vercel-dns.com."],
       },
     });

@@ -1,8 +1,7 @@
 import { collectSnapshot, detectTechnologies } from "@leakd/motor";
-import { createLabWebClient } from "@leakd/sonda/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createLabDnsClient } from "./lab-dns";
+import { createLabClients } from "./lab-clients.test-helper";
 import type { LabSite } from "./lab-site";
 import { LAB_SITES } from "./sites/lab-sites";
 import type { RunningLabSite } from "./start-lab-site";
@@ -19,8 +18,7 @@ async function start(site: LabSite): Promise<RunningLabSite> {
 async function detectIn(site: LabSite, lab: RunningLabSite) {
   const snapshot = await collectSnapshot({
     target: { url: lab.url },
-    web: createLabWebClient(),
-    dns: createLabDnsClient(site, new URL(lab.url).hostname),
+    ...createLabClients(site, lab),
     signal: new AbortController().signal,
   });
   return snapshot.isSuccess ? detectTechnologies(snapshot.value) : undefined;

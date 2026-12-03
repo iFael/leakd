@@ -6,6 +6,7 @@ import { passed } from "../check/check-outcome";
 import type { FixGuide } from "../guide/fix-guide";
 import { fail } from "../result/result";
 import type { DnsClient } from "../dns/dns-client";
+import { EMPTY_SNAPSHOT } from "../testing/site-snapshot.test-helper";
 import type { WebClient } from "../web/web-client";
 import { runChecks } from "./run-checks";
 
@@ -31,6 +32,7 @@ function createCheck(id: string, run: (context: CheckContext) => Promise<CheckOu
     title: id,
     category: "connection",
     references: [],
+    problems: [],
     run,
     describeFix: () => GUIDE,
   };
@@ -43,6 +45,8 @@ function run(checks: Check[], timeLimitPerCheckMs = 1_000, concurrency = 2) {
       target: { url: "https://app.example" },
       web: UNUSED_WEB_CLIENT,
       dns: UNUSED_DNS_CLIENT,
+      site: EMPTY_SNAPSHOT,
+      technologies: [],
     },
     timeLimitPerCheckMs,
     concurrency,

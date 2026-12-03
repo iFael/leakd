@@ -14,6 +14,7 @@ export const WEB_FAILURES = [
   "request-limit-reached",
   "response-too-large",
   "too-many-redirects",
+  "invalid-certificate",
 ] as const;
 
 export type WebFailure = (typeof WEB_FAILURES)[number];
@@ -35,6 +36,14 @@ export interface WebResponse {
   readonly body: string;
   /** Endereços por onde o pedido passou antes de chegar ao final. */
   readonly redirects: readonly string[];
+  /** O certificado da conexão segura. Só existe em HTTPS. */
+  readonly certificate?: CertificateDates;
+}
+
+/** De quando a quando o certificado da conexão segura vale, em datas ISO. */
+export interface CertificateDates {
+  readonly validFrom: string;
+  readonly expiresAt: string;
 }
 
 /** A única porta do motor para a internet. A falha vem com um dos motivos de WEB_FAILURES. */
