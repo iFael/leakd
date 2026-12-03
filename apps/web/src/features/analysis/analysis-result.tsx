@@ -34,7 +34,10 @@ export function AnalysisResult({
   isCheckingAgain = false,
 }: AnalysisResultProps): ReactElement {
   const findings = sortBySeverity(analysis.findings);
-  const isAllClear = !hasSeriousFindings(findings);
+  // "Tudo certo" só quando não há problema grave E a nota é de app bem protegido.
+  // Muitos problemas médios derrubam a nota, e a tela não pode dizer o contrário.
+  const isAllClear =
+    !hasSeriousFindings(findings) && describeScore(scoreOf(analysis)).status === "secure";
   const firstFinding = findings[0];
 
   return (
@@ -110,13 +113,14 @@ function ScoreSummary({ analysis }: { readonly analysis: Analysis }): ReactEleme
   );
 }
 
-/** Sem nenhum problema grave: tranquiliza a pessoa e explica que o Leakd segue vigiando. */
+/** Bem protegido e sem problema grave: tranquiliza a pessoa e conta como seguir vigiando. */
 function AllClearMessage({ appAddress }: { readonly appAddress: string }): ReactElement {
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-status-secure-surface p-6">
       <p className="text-h3 font-bold">Nenhum problema grave em {appAddress}.</p>
       <p className="text-muted-foreground">
-        A gente continua de olho. Se uma atualização abrir alguma falha, você fica sabendo na hora.
+        Ligue a vigilância semanal em Meus apps e a gente avisa por e-mail se aparecer alguma falha
+        nova.
       </p>
     </div>
   );
