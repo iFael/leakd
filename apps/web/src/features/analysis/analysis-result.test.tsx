@@ -71,3 +71,24 @@ describe("AnalysisResult without serious problems", () => {
     ).toBe(true);
   });
 });
+
+describe("AnalysisResult with many light problems", () => {
+  it("never calls a low score all clear", () => {
+    const [lightFinding] = SECURE_EXAMPLE_ANALYSIS.findings;
+    if (lightFinding === undefined) throw new Error("Falta o exemplo.");
+    // Como no teste de verdade: cinco problemas médios e dois leves, nenhum grave.
+    const findings = Array.from({ length: 7 }, (_, index) => ({
+      ...lightFinding,
+      id: `problema-${String(index)}`,
+      severity: index < 5 ? ("medium" as const) : ("low" as const),
+    }));
+    render(
+      <AnalysisResult analysis={{ ...SECURE_EXAMPLE_ANALYSIS, findings }} onCheckAgain={vi.fn()} />,
+    );
+
+    expect(screen.getByText("Precisa de atenção")).toBeTruthy();
+    expect(screen.queryByText(/Nenhum problema grave/)).toBeNull();
+    expect(screen.getByText("Encontramos 7 problemas.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Começar pelo primeiro" })).toBeTruthy();
+  });
+});
