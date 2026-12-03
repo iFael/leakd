@@ -53,5 +53,6 @@ export const CARELESS_API_SITE: LabSite = {
     "information-leak/error-details",
     "information-leak/server-version",
     "personal-data-api/personal-data-api",
+    "privacy/no-privacy-policy",
   ],
 };

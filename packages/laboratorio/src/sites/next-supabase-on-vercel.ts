@@ -31,5 +31,5 @@ export const NEXT_SUPABASE_ON_VERCEL: LabSite = {
   dns: { CNAME: ["cname.vercel-dns.com."] },
   expectedTechnologies: ["supabase", "vercel", "nextjs", "react"],
   isSecure: true,
-  expectedFindings: ["session-cookies/session-cookie-not-secure"],
+  expectedFindings: ["session-cookies/session-cookie-not-secure", "privacy/no-privacy-policy"],
 };

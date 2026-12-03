@@ -15,5 +15,9 @@ export const VITE_DEV_SERVER: LabSite = {
     },
   },
   expectedTechnologies: ["vite-dev-server"],
-  expectedFindings: ["secure-connection/no-https", "development-pages/development-mode"],
+  expectedFindings: [
+    "secure-connection/no-https",
+    "development-pages/development-mode",
+    "privacy/no-privacy-policy",
+  ],
 };

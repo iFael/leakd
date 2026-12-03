@@ -23,5 +23,6 @@ export const WORDPRESS_ON_APACHE: LabSite = {
     "browser-protection/no-content-type-protection",
     "session-cookies/session-cookie-readable",
     "information-leak/server-version",
+    "privacy/no-privacy-policy",
   ],
 };

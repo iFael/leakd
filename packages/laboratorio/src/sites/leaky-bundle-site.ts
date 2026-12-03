@@ -39,5 +39,6 @@ export const LEAKY_BUNDLE_SITE: LabSite = {
     "source-maps/source-map-public",
     "script-integrity/script-without-integrity",
     "vulnerable-libraries/vulnerable-library",
+    "privacy/no-privacy-policy",
   ],
 };
