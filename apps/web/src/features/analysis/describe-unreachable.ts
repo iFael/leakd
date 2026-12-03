@@ -10,6 +10,8 @@ const REASONS: Readonly<Record<string, string>> = {
   "invalid-certificate": "O certificado da conexão segura do app não é válido.",
   "response-too-large": "A página do app é grande demais para ler.",
   "unexpected-error": "Algo deu errado do nosso lado durante a verificação.",
+  "proof-gone":
+    "O código que prova que o app é seu não está mais no site nem no domínio. Coloque o código de volta e confirme de novo.",
 };
 
 export function describeUnreachableReason(reason: string | undefined): string | undefined {
