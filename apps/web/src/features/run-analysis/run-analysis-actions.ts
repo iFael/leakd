@@ -4,12 +4,20 @@ import { createAppStore, readCurrentPerson } from "@leakd/dados";
 import type { MonitoredApp } from "@leakd/dados";
 import { ANALYSIS_RECORDER_ERRORS } from "@leakd/dados/motor";
 import type { EventLog } from "@leakd/dados/motor";
-import { createInternetClients, recheckOwnership, runAndRecord } from "@leakd/execucao";
+import {
+  createInsideReader,
+  createInternetClients,
+  recheckOwnership,
+  runAndRecord,
+} from "@leakd/execucao";
+import type { InsideReader } from "@leakd/execucao";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 
+import { getConnectors } from "@/shared/motor/connectors";
 import {
   getAnalysisRecorder,
+  getConnectionDesk,
   getEventLog,
   getOwnershipRegistry,
 } from "@/shared/motor/motor-services";
@@ -56,9 +64,18 @@ export async function startAnalysis(appId: string): Promise<StartAnalysisState> 
       recorder,
       log,
       clients: createInternetClients(),
+      ...withInsideReader(app.value.id),
     }),
   );
   redirect(analysisPath(analysisId));
+}
+
+/** A leitura por dentro, pelas plataformas ligadas ao app, quando o cofre está configurado. */
+function withInsideReader(appId: string): { readInside?: InsideReader } {
+  const desk = getConnectionDesk();
+  return desk === undefined
+    ? {}
+    : { readInside: createInsideReader(appId, { connectors: getConnectors(), desk }) };
 }
 
 interface StartProblem {
