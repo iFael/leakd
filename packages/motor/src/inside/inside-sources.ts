@@ -22,10 +22,14 @@ export type InsideSourceKind = (typeof INSIDE_SOURCE_KINDS)[number];
 /** Nenhuma plataforma ligada: só a leitura de fora, como um visitante. */
 export const NO_INSIDE_SOURCES: InsideSources = {};
 
-/** Um arquivo de texto do repositório, lido na memória e descartado no fim da análise. */
+/** Um arquivo do repositório, lido na memória e descartado no fim da análise. */
 export interface CodeFile {
   readonly path: string;
-  readonly text: string;
+  /**
+   * O conteúdo, ou nada quando o arquivo é grande demais ou não é texto. O caminho
+   * conta mesmo assim: um `.env` ou uma cópia do banco guardada é problema pelo nome.
+   */
+  readonly text: string | null;
 }
 
 /** Linhas acrescentadas numa mudança recente do histórico. */
@@ -36,11 +40,12 @@ export interface CodeChange {
   readonly addedLines: readonly string[];
 }
 
-/** O código do app. Arquivos grandes demais ou que não são texto ficam de fora e são contados. */
+/** O código do app, na versão atual, mais as mudanças recentes do histórico. */
 export interface CodeSource {
   readonly projectLabel: string;
   readonly files: readonly CodeFile[];
   readonly recentChanges: readonly CodeChange[];
+  /** Arquivos que passaram do limite de quantidade e nem entraram na lista. */
   readonly skippedFiles: number;
 }
 

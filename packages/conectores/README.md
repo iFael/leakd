@@ -12,6 +12,11 @@ A ligação do Leakd com as plataformas onde os apps moram (repositório, hosped
 - `PLATFORM_IDS` e `PLATFORM_READS`: as plataformas e o que cada uma lê do app (o GitHub, o código; a Vercel, a hospedagem; o Supabase, o banco). A leitura sai já no formato do motor (`InsideSources`).
 - `createPlatformHttp`: o cliente das APIs das plataformas. Só fala com os endereços da própria plataforma, inclusive nos redirecionamentos (e sem as credenciais depois de redirecionar), e corta respostas grandes demais ou demoradas.
 - `findConnector`: o conector de uma plataforma, entre os que o servidor montou.
+- `readTarball`: abre na memória o pacote de código (.tar.gz) que uma plataforma entrega, com limite de tamanho total, de quantidade de arquivos e de tamanho por arquivo. Arquivo grande demais ou que não é texto entra só com o caminho.
+
+## Conectores
+
+- **GitHub** (`createGitHubConnector`): a pessoa instala o app do Leakd no GitHub e escolhe os repositórios. Na volta, o Leakd confere com o acesso dela (de uso único, devolvido na hora) que a instalação é mesmo dela. Para cada análise, pede um acesso de 1 hora só de leitura (`contents` e `metadata`), nunca guardado. Lê o código atual (até 50 MB compactado) e as últimas 10 mudanças do histórico. Desligar remove o app da conta da pessoa.
 
 ## Regras
 
