@@ -204,6 +204,9 @@ importers:
 
   packages/execucao:
     dependencies:
+      '@leakd/conectores':
+        specifier: workspace:*
+        version: link:../conectores
       '@leakd/dados':
         specifier: workspace:*
         version: link:../dados

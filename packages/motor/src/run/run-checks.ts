@@ -41,7 +41,8 @@ export async function runChecks(options: RunChecksOptions): Promise<readonly Che
 }
 
 async function runOneCheck(check: Check, options: RunChecksOptions): Promise<CheckOutcome> {
-  if (!hasItsSource(check, options.context)) return notApplicable("platform-not-connected");
+  const missingSource = findMissingSource(check, options.context);
+  if (missingSource !== undefined) return missingSource;
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -66,7 +67,16 @@ async function runOneCheck(check: Check, options: RunChecksOptions): Promise<Che
   }
 }
 
-/** Uma verificação por dentro precisa do que o conector da plataforma dela leu. */
-function hasItsSource(check: Check, context: RunChecksOptions["context"]): boolean {
-  return check.source === "site" || context.inside[check.source] !== undefined;
+/**
+ * Uma verificação por dentro precisa do que o conector da plataforma dela leu. Sem a
+ * plataforma ligada, não se aplica; ligada mas sem leitura, não deu para verificar.
+ */
+function findMissingSource(
+  check: Check,
+  context: RunChecksOptions["context"],
+): CheckOutcome | undefined {
+  if (check.source === "site" || context.inside[check.source] !== undefined) return undefined;
+  return context.inside.unreadable?.includes(check.source) === true
+    ? inconclusive("platform-unreachable")
+    : notApplicable("platform-not-connected");
 }

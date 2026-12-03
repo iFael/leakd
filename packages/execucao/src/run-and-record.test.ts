@@ -66,7 +66,30 @@ describe("run and record", () => {
     );
     expect(typeof result?.score).toBe("number");
   });
+});
 
+describe("run and record from the inside", () => {
+  it("reads the app from the inside within the time of the analysis", async () => {
+    const { recorder, completed } = fakeRecorder();
+    const signals: AbortSignal[] = [];
+
+    await runAndRecord({
+      analysisId: "a-1",
+      address: PAGE,
+      recorder,
+      clients: { web: webAnswering(200, "<html><body>Loja</body></html>"), dns: silentDns },
+      readInside: (signal) => {
+        signals.push(signal);
+        return Promise.resolve({ unreadable: ["code"] });
+      },
+    });
+
+    expect(signals).toHaveLength(1);
+    expect(completed).toHaveLength(1);
+  });
+});
+
+describe("run and record when the app does not open", () => {
   it("saves why the app did not open", async () => {
     const { recorder, unreachable } = fakeRecorder();
 

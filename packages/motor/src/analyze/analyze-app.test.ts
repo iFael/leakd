@@ -120,6 +120,27 @@ describe("analyzeApp from the inside", () => {
   });
 });
 
+describe("analyzeApp when a connected platform could not be read", () => {
+  it("says it could not check, never that it passed", async () => {
+    const analysis = await analyzeApp(
+      {
+        target: { url: PAGE },
+        web: createFakeWebClient({ [PAGE]: { body: "<html></html>" } }).client,
+        dns: createFakeDnsClient({}),
+        signal,
+        inside: { unreadable: ["database"] },
+      },
+      catalogWith({
+        generalChecks: [createCheck("database", () => Promise.resolve(passed()), "database")],
+      }),
+    );
+
+    expect(analysis.status === "completed" && analysis.reports).toEqual([
+      { checkId: "database", outcome: { status: "inconclusive", reason: "platform-unreachable" } },
+    ]);
+  });
+});
+
 describe("analyzeApp when the page cannot be analyzed", () => {
   it("stops before any check when the page does not open", async () => {
     const analysis = await analyzeApp({

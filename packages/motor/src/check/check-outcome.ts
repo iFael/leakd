@@ -21,6 +21,8 @@ export const INCONCLUSIVE_REASONS = [
   "blocked-by-app",
   "unexpected-response",
   "unexpected-error",
+  // A plataforma ligada (código, hospedagem ou banco) não pôde ser lida nesta análise.
+  "platform-unreachable",
 ] as const;
 
 export type InconclusiveReason = (typeof INCONCLUSIVE_REASONS)[number];
