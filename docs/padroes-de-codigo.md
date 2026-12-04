@@ -37,8 +37,9 @@ Mais tarde entram `apps/cli` (`npx leakd`) e `apps/mcp`, reaproveitando o mesmo 
 | Parte                  | Pode usar                       | Não pode usar                                                                               |
 | ---------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
 | `apps/*`               | qualquer pacote                 | outro app                                                                                   |
-| `packages/motor`       | só bibliotecas puras            | `interface`, `conectores`, `dados`, `sonda`, `apps`, `node:*`, Next.js, React               |
+| `packages/motor`       | só bibliotecas puras            | `interface`, `conectores`, `dados`, `sonda`, `navegador`, `apps`, `node:*`, Next.js, React  |
 | `packages/sonda`       | `motor` (só os tipos), `node:*` | `interface`, `conectores`, `dados`, `apps`, Next.js, React                                  |
+| `packages/navegador`   | `motor` (só os tipos), `node:*` | `interface`, `conectores`, `dados`, `sonda`, `apps`, Next.js, React                         |
 | `packages/laboratorio` | `motor`, `sonda`, `node:*`      | `interface`, `conectores`, `dados`, `apps`, Next.js, React; e ninguém o usa fora dos testes |
 | `packages/conectores`  | `motor` (só os tipos)           | `interface`, `dados`, `sonda`, `apps`                                                       |
 | `packages/dados`       | `motor` (só os tipos)           | `interface`, `conectores`, `apps`, Next.js, React                                           |
