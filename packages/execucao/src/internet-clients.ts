@@ -1,4 +1,5 @@
 import type { AdvisoryClient, BrowserClient, DnsClient, WebClient } from "@leakd/motor";
+import { refuseBotChallenges } from "@leakd/motor";
 import { createBrowserClient } from "@leakd/navegador";
 import { createDnsClient, createWebClient, DEFAULT_WEB_LIMITS } from "@leakd/sonda";
 
@@ -21,10 +22,10 @@ export interface InternetClients {
 
 /** Clientes novos a cada conferência: os limites de pedidos valem por conferência. */
 export function createInternetClients(): InternetClients {
-  const browserWeb = createWebClient({
-    ...DEFAULT_WEB_LIMITS,
-    maximumRequests: BROWSER_MAXIMUM_REQUESTS,
-  });
+  // Um desafio da proteção contra robôs não é a página do app: o navegador não o lê.
+  const browserWeb = refuseBotChallenges(
+    createWebClient({ ...DEFAULT_WEB_LIMITS, maximumRequests: BROWSER_MAXIMUM_REQUESTS }),
+  );
   return {
     web: createWebClient(),
     dns: createDnsClient(),

@@ -75,6 +75,14 @@ describe("admin area check, when it applies", () => {
       reason: "time-limit-reached",
     });
   });
+
+  it("does not take the challenge of the anti-robot protection for a closed page", async () => {
+    const challenged: BrowserClient = {
+      open: () => Promise.resolve({ isSuccess: false, reason: "blocked-by-app" }),
+    };
+
+    expect(await runWith(challenged)).toEqual({ status: "inconclusive", reason: "blocked-by-app" });
+  });
 });
 
 describe("admin area check, judging the page", () => {

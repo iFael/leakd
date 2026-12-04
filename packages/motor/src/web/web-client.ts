@@ -15,6 +15,8 @@ export const WEB_FAILURES = [
   "response-too-large",
   "too-many-redirects",
   "invalid-certificate",
+  // A proteção contra robôs do app respondeu no lugar dele (veja refuseBotChallenges).
+  "blocked-by-app",
 ] as const;
 
 export type WebFailure = (typeof WEB_FAILURES)[number];
