@@ -98,3 +98,17 @@ describe("exposed files when requests do not finish", () => {
     expect(requests[0]).toEqual({ range: "bytes=0-65535" });
   });
 });
+
+describe("exposed files behind an anti-robot protection", () => {
+  it("does not take the challenge of the anti-robot protection for a missing file", async () => {
+    const pages = Object.fromEntries(
+      EXPOSED_FILE_CATALOG.map((file) => [`${SITE}${file.path}`, { status: 404 }]),
+    );
+    const { outcome } = runOn({
+      ...pages,
+      [`${SITE}/.env`]: { status: 403, headers: { "x-vercel-mitigated": "challenge" } },
+    });
+
+    expect(await outcome).toEqual({ status: "inconclusive", reason: "blocked-by-app" });
+  });
+});

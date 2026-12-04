@@ -62,6 +62,7 @@ export type {
   WebResponse,
 } from "./web/web-client";
 export { READ_ONLY_METHODS, WEB_FAILURES } from "./web/web-client";
+export { BLOCKED_BY_APP, isBotChallenge, refuseBotChallenges } from "./web/bot-challenge";
 export type { CheckModule, CheckSelection } from "./module/check-module";
 export { selectChecks } from "./module/check-module";
 export type { DnsClient, DnsFailure, DnsRecordType } from "./dns/dns-client";

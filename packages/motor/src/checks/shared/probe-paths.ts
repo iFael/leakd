@@ -1,5 +1,6 @@
 import type { CheckContext } from "../../check/check";
 import type { InconclusiveReason } from "../../check/check-outcome";
+import { BLOCKED_BY_APP, isBotChallenge } from "../../web/bot-challenge";
 import type { WebResponse } from "../../web/web-client";
 
 /** Só o começo do arquivo é lido: basta para confirmar o que ele é. */
@@ -22,6 +23,8 @@ export async function probePath(context: CheckContext, path: string): Promise<Pr
   const response = await context.web.fetch({ url, headers: PROBE_RANGE_HEADER }, context.signal);
   if (!response.isSuccess)
     return { status: "unknown", reason: toInconclusiveReason(response.reason) };
+  // A proteção contra robôs respondeu no lugar do app: não dá para dizer que não existe.
+  if (isBotChallenge(response.value)) return { status: "unknown", reason: BLOCKED_BY_APP };
   const isSameSite = new URL(response.value.url).origin === origin;
   const isFile = response.value.status === 200 || response.value.status === 206;
   return isSameSite && isFile
@@ -35,6 +38,7 @@ export function toInconclusiveReason(failure: string): InconclusiveReason {
     case "time-limit-reached":
     case "request-limit-reached":
     case "response-too-large":
+    case BLOCKED_BY_APP:
       return failure;
     default:
       return "app-unreachable";
