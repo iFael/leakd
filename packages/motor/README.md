@@ -8,6 +8,8 @@ O coração do Leakd: as verificações de segurança e o cálculo da nota de 0 
 - `CheckOutcome`: o resultado de uma verificação, sempre um de quatro: passou, achou problema, não se aplica ou não deu para verificar.
 - `Finding`: um problema encontrado, com a gravidade (`critical`, `high`, `medium` ou `low`). A prova (`SafeEvidence`) só nasce por `maskSecret` ou `describeEvidence`, para nunca guardar uma chave ou um dado pessoal inteiro.
 - `WebClient`: o contrato da única porta do motor para a internet. Só leitura.
+- `isBotChallenge` e `refuseBotChallenges`: reconhecem o desafio da proteção contra robôs de um app (Cloudflare, Vercel). Um desafio não é a resposta do app: nunca conta como "fechado" nem como "não existe", e a verificação sai "não deu para verificar" (`blocked-by-app`).
+- `BrowserClient`: o contrato de um navegador de verdade (o `@leakd/navegador`), para telas que só aparecem com o JavaScript do app.
 - `DnsClient`: o contrato da porta do motor para o DNS, usada para conferir domínio, e-mail e subdomínios.
 - Detecção de tecnologias: `collectSnapshot` visita a página só lendo e junta as pistas (cabeçalhos, nomes de cookies, endereços citados, scripts do próprio app e apelidos no DNS). `detectTechnologies` compara essas pistas com o `TECHNOLOGY_CATALOG`, que é só dados: tecnologia nova entra com uma ficha nova, sem mexer no código da detecção.
 - `CheckModule` e `selectChecks`: as verificações gerais rodam em todo app; as de um módulo (Supabase, Firebase, Amazon S3...) só rodam quando a tecnologia dele foi encontrada.
