@@ -20,6 +20,8 @@ describe("ConnectPlatformScreen", () => {
   it("tells what the Leakd reads on a hosting platform, and never the app keys", () => {
     render(<ConnectPlatformScreen platform="Vercel" connectorId="vercel" />);
 
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Conectar a Vercel");
+    expect(screen.getByRole("link", { name: "Autorizar na Vercel" })).toBeTruthy();
     expect(screen.getByText("Ler as configurações dos projetos que você escolher")).toBeTruthy();
     expect(screen.getByText("Ler as variáveis e chaves do seu app")).toBeTruthy();
     expect(screen.queryByText("Guardar seu código depois da análise")).toBeNull();
@@ -32,11 +34,31 @@ describe("ConnectPlatformScreen", () => {
 
     expect(screen.getByRole("alert").textContent).toBe("Deu errado.");
   });
+});
 
+describe("ConnectPlatformScreen with an account already linked", () => {
+  it("leads straight to the projects of an account already linked", () => {
+    render(
+      <ConnectPlatformScreen
+        platform="Vercel"
+        connectorId="vercel"
+        linkedAccounts={[{ connectionId: "conexao-1", accountLabel: "iFael's projects" }]}
+      />,
+    );
+
+    expect(screen.getByText(/já ligada/).textContent).toBe("Conta iFael's projects já ligada");
+    expect(screen.getByRole("link", { name: "Escolher o projeto" }).getAttribute("href")).toBe(
+      "/conectar/projetos?conexao=conexao-1",
+    );
+    expect(screen.getByRole("link", { name: "Ligar outra conta na Vercel" })).toBeTruthy();
+  });
+});
+
+describe("ConnectPlatformScreen for a platform not supported yet", () => {
   it("says when the Leakd does not connect to the platform yet", () => {
     render(<ConnectPlatformScreen platform="Netlify" connectorId={undefined} />);
 
-    expect(screen.getByText(/O Leakd ainda não liga ao Netlify/)).toBeTruthy();
+    expect(screen.getByText(/O Leakd ainda não liga à Netlify/)).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Autorizar/ })).toBeNull();
   });
 });
