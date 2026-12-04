@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import { PLATFORM_NAMES } from "@/features/connections/platform-names";
 import { BackLink } from "@/shared/back-link/back-link";
+import { platformWords } from "@/shared/platforms/platform-words";
 import { ROUTES } from "@/shared/routes/routes";
 
 import type { PlatformProjects } from "./load-platform-projects";
@@ -47,7 +48,8 @@ function ProjectsContent({ loaded }: PlatformProjectsScreenProps): ReactElement 
   return (
     <>
       <p className="text-body-lg">
-        {platform} ligado ({loaded.connection.accountLabel}). Qual projeto é de qual app?
+        Conta {platformWords(platform).at} ligada ({loaded.connection.accountLabel}). Qual projeto é
+        de qual app?
       </p>
       <ProjectPicker
         connectionId={loaded.connection.id}
@@ -69,8 +71,8 @@ function NothingToLink({
     <div className="flex flex-col items-start gap-4">
       <p className="text-body-lg">
         {hasApps
-          ? `Nenhum projeto liberado no ${platform}. Escolha pelo menos um ao instalar o Leakd lá.`
-          : `${platform} ligado. Agora adicione o endereço do seu app para escolher de qual projeto ele é.`}
+          ? `Nenhum projeto liberado ${platformWords(platform).at}. Escolha pelo menos um ao instalar o Leakd lá.`
+          : `Conta ${platformWords(platform).at} ligada. Agora adicione o endereço do seu app para escolher de qual projeto ele é.`}
       </p>
       {!hasApps && (
         <Button asChild>

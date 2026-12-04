@@ -16,10 +16,12 @@ export interface PlatformWords {
   readonly at: string;
   /** "ao GitHub", "à Vercel". */
   readonly to: string;
+  /** "do GitHub", "da Vercel". */
+  readonly of: string;
 }
 
 export function platformWords(platform: string): PlatformWords {
   return FEMININE_PLATFORMS.has(platform)
-    ? { the: `a ${platform}`, at: `na ${platform}`, to: `à ${platform}` }
-    : { the: `o ${platform}`, at: `no ${platform}`, to: `ao ${platform}` };
+    ? { the: `a ${platform}`, at: `na ${platform}`, to: `à ${platform}`, of: `da ${platform}` }
+    : { the: `o ${platform}`, at: `no ${platform}`, to: `ao ${platform}`, of: `do ${platform}` };
 }

@@ -64,13 +64,17 @@ describe("SettingsScreen connections", () => {
     render(
       <SettingsScreen
         account={ACCOUNT}
-        connections={[{ id: "c-1", platform: "github", accountLabel: "ana-souza", connectedAt }]}
+        connections={[
+          { id: "c-1", platform: "github", accountLabel: "ana-souza", connectedAt },
+          { id: "c-2", platform: "vercel", accountLabel: "Time da Ana", connectedAt },
+        ]}
       />,
     );
 
     expect(screen.getByText("GitHub")).toBeTruthy();
     expect(screen.getByText("ana-souza")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Desligar o GitHub" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Desligar a Vercel" })).toBeTruthy();
   });
 
   it("says when the connections could not be loaded", () => {

@@ -8,6 +8,7 @@ describe("platformWords", () => {
       the: "a Vercel",
       at: "na Vercel",
       to: "à Vercel",
+      of: "da Vercel",
     });
   });
 
@@ -16,6 +17,7 @@ describe("platformWords", () => {
       the: "o GitHub",
       at: "no GitHub",
       to: "ao GitHub",
+      of: "do GitHub",
     });
   });
 });
