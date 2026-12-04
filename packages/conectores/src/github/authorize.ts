@@ -4,7 +4,7 @@ import type {
   ConnectorResult,
 } from "../contract/connector";
 import { readJson } from "../http/platform-http";
-import { readList, readString } from "../http/api-fields";
+import { readField, readList, readString } from "../http/api-fields";
 import { callGitHub } from "./github-api";
 import type { GitHubContext } from "./github-context";
 import type { GitHubAppSettings } from "./github-settings";
@@ -23,6 +23,10 @@ export function installationUrl(settings: GitHubAppSettings, state: string): str
  * Confere com o GitHub que a instalação que voltou é mesmo da pessoa: com o acesso dela
  * (de uso único), pede a lista das instalações que ela pode ver. Sem isso, alguém
  * poderia trocar o número da instalação na volta e ligar o repositório de outra pessoa.
+ *
+ * Ver a instalação não basta: quem colabora num só repositório de outra conta também a
+ * vê, e o Leakd leria todos os repositórios dela. Por isso só vale a instalação na conta
+ * da própria pessoa.
  */
 export async function completeInstallation(
   context: GitHubContext,
@@ -40,7 +44,7 @@ export async function completeInstallation(
   }
   const userToken = await exchangeCode(context, { code, clientSecret });
   if (!userToken.isSuccess) return userToken;
-  const found = await findInstallation(context, userToken.value, installationId);
+  const found = await findOwnInstallation(context, userToken.value, installationId);
   // O acesso da pessoa só serviu para conferir: é devolvido ao GitHub na hora.
   await forgetUserToken(context, { userToken: userToken.value, clientSecret });
   return found;
@@ -70,26 +74,32 @@ async function exchangeCode(
     : { isSuccess: true, value: token };
 }
 
-async function findInstallation(
-  { http, signal }: GitHubContext,
+async function findOwnInstallation(
+  context: GitHubContext,
   userToken: string,
   installationId: string,
 ): Promise<ConnectorResult<ConnectionGrant>> {
-  const listed = await callGitHub(
-    http.api,
-    { path: "/user/installations?per_page=100", authorization: `Bearer ${userToken}` },
-    signal,
-  );
+  const authorization = `Bearer ${userToken}`;
+  const [person, listed] = await Promise.all([
+    callGitHub(context.http.api, { path: "/user", authorization }, context.signal),
+    callGitHub(
+      context.http.api,
+      { path: "/user/installations?per_page=100", authorization },
+      context.signal,
+    ),
+  ]);
+  if (!person.isSuccess) return person;
   if (!listed.isSuccess) return listed;
   const installation = readList(listed.value, "installations").find(
     (item) => readString(item, "id") === installationId,
   );
-  const account =
-    typeof installation === "object" && installation !== null && "account" in installation
-      ? installation.account
-      : undefined;
+  const account = readField(installation, "account");
   const login = readString(account, "login");
   if (login === undefined) return { isSuccess: false, reason: "authorization-refused" };
+  const personId = readString(person.value, "id");
+  if (personId === undefined || readString(account, "id") !== personId) {
+    return { isSuccess: false, reason: "account-not-owned" };
+  }
   return {
     isSuccess: true,
     value: { externalAccountId: installationId, accountLabel: login, access: null },

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { findConnector, isPlatformId } from "@leakd/conectores";
-import type { Connector, ConnectionGrant } from "@leakd/conectores";
+import type { Connector, ConnectionGrant, ConnectorFailure } from "@leakd/conectores";
 import { readCurrentPerson } from "@leakd/dados";
 
 import { PLATFORM_NAMES } from "@/features/connections/platform-names";
@@ -32,12 +32,7 @@ export async function finishConnection(
     new Map(query),
     AbortSignal.timeout(AUTHORIZATION_TIME_LIMIT_IN_MS),
   );
-  if (!grant.isSuccess) {
-    return withError(
-      connector,
-      grant.reason === "authorization-refused" ? "recusado" : "indisponivel",
-    );
-  }
+  if (!grant.isSuccess) return withError(connector, toConnectError(grant.reason));
   const connectionId = await saveGrant(connector, grant.value);
   return connectionId === undefined
     ? withError(connector, "indisponivel")
@@ -63,6 +58,12 @@ async function saveGrant(
     details: { platform: connector.id },
   });
   return saved.isSuccess ? saved.value : undefined;
+}
+
+function toConnectError(reason: ConnectorFailure): ConnectError {
+  if (reason === "authorization-refused") return "recusado";
+  if (reason === "account-not-owned") return "outra-conta";
+  return "indisponivel";
 }
 
 function withError(connector: Connector, error: ConnectError): string {
