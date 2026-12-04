@@ -20,6 +20,12 @@ const VERCEL = {
   VERCEL_INTEGRATION_REDIRECT_URI: "https://leakd.test/conectar/vercel/retorno",
 };
 
+const SUPABASE = {
+  SUPABASE_OAUTH_CLIENT_ID: "cliente-de-teste",
+  SUPABASE_OAUTH_CLIENT_SECRET: "segredo",
+  SUPABASE_OAUTH_REDIRECT_URI: "https://leakd.test/conectar/supabase/retorno",
+};
+
 describe("connectorsFromEnvironment", () => {
   it("builds the GitHub connector when all its keys are configured", () => {
     const [github] = connectorsFromEnvironment(GITHUB, "link-and-read");
@@ -86,5 +92,31 @@ describe("connectorsFromEnvironment, Vercel", () => {
         "read-only",
       ).map((connector) => connector.id),
     ).toEqual(["vercel"]);
+  });
+});
+
+describe("connectorsFromEnvironment, Supabase", () => {
+  it("builds the Supabase connector after the others when its keys are configured", () => {
+    const connectors = connectorsFromEnvironment(
+      { ...GITHUB, ...VERCEL, ...SUPABASE },
+      "link-and-read",
+    );
+
+    expect(connectors.map((connector) => connector.id)).toEqual(["github", "vercel", "supabase"]);
+    expect(connectors[2]?.authorizationUrl("e")).toMatch(
+      /^https:\/\/api\.supabase\.com\/v1\/oauth\/authorize\?/,
+    );
+  });
+
+  it("needs the Supabase secret even to read, and the return address only to link", () => {
+    const withoutReturn = { ...SUPABASE, SUPABASE_OAUTH_REDIRECT_URI: undefined };
+
+    expect(
+      connectorsFromEnvironment({ ...SUPABASE, SUPABASE_OAUTH_CLIENT_SECRET: "" }, "read-only"),
+    ).toEqual([]);
+    expect(connectorsFromEnvironment(withoutReturn, "link-and-read")).toEqual([]);
+    expect(
+      connectorsFromEnvironment(withoutReturn, "read-only").map((connector) => connector.id),
+    ).toEqual(["supabase"]);
   });
 });

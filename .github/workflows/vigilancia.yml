@@ -46,5 +46,7 @@ jobs:
           VERCEL_INTEGRATION_SLUG: leakd
           VERCEL_INTEGRATION_CLIENT_ID: oac_BuUnlt7Uuo26j30oBPE6ffnv
           VERCEL_INTEGRATION_CLIENT_SECRET: ${{ secrets.VERCEL_INTEGRACAO_SEGREDO }}
+          SUPABASE_OAUTH_CLIENT_ID: ${{ vars.SUPABASE_OAUTH_CLIENT_ID }}
+          SUPABASE_OAUTH_CLIENT_SECRET: ${{ secrets.SUPABASE_INTEGRACAO_SEGREDO }}
           SITE_URL: https://leakd.com.br
         run: pnpm --filter @leakd/vigia start
