@@ -1,4 +1,5 @@
 import type { AdvisoryClient } from "../advisory/advisory-client";
+import type { BrowserClient } from "../browser/browser-client";
 import type { DnsClient } from "../dns/dns-client";
 import type { CheckProblem, Finding } from "../finding/finding";
 import type { FixGuide } from "../guide/fix-guide";
@@ -60,6 +61,8 @@ export interface CheckContext {
   readonly inside: InsideSources;
   /** A base pública de falhas conhecidas das bibliotecas (OSV). */
   readonly advisories: AdvisoryClient;
+  /** Um navegador de verdade, com as mesmas travas, para telas que só aparecem com o JavaScript do app. */
+  readonly browser: BrowserClient;
   /** Avisa que o tempo da verificação acabou e ela deve parar. */
   readonly signal: AbortSignal;
 }

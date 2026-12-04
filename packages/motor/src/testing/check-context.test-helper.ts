@@ -1,5 +1,7 @@
 import type { AdvisoryClient } from "../advisory/advisory-client";
 import { UNAVAILABLE_ADVISORIES } from "../advisory/advisory-client";
+import type { BrowserClient } from "../browser/browser-client";
+import { UNAVAILABLE_BROWSER } from "../browser/browser-client";
 import type { CheckContext } from "../check/check";
 import type { DnsClient } from "../dns/dns-client";
 import type { InsideSources } from "../inside/inside-sources";
@@ -16,6 +18,7 @@ export interface ContextChanges {
   readonly technologyIds?: readonly string[];
   readonly inside?: InsideSources;
   readonly advisories?: AdvisoryClient;
+  readonly browser?: BrowserClient;
 }
 
 /** O que uma verificação recebe, com a página vazia e clientes que não acham nada. */
@@ -32,6 +35,7 @@ export function createCheckContext(changes: ContextChanges = {}): CheckContext {
     dns: changes.dns ?? createFakeDnsClient({}),
     inside: changes.inside ?? NO_INSIDE_SOURCES,
     advisories: changes.advisories ?? UNAVAILABLE_ADVISORIES,
+    browser: changes.browser ?? UNAVAILABLE_BROWSER,
     signal: new AbortController().signal,
   };
 }

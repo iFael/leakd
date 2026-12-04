@@ -1,5 +1,6 @@
 import type { Check } from "../check/check";
 import type { CheckModule } from "../module/check-module";
+import { adminAreaCheck } from "./admin-area/admin-area-check";
 import { abandonedSubdomainCheck } from "./abandoned-subdomain/abandoned-subdomain-check";
 import { browserProtectionCheck } from "./browser-protection/browser-protection-check";
 import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
@@ -42,6 +43,7 @@ export const GENERAL_CHECKS: readonly Check[] = [
   developmentPagesCheck,
   publicSourceCheck,
   openPreviewsCheck,
+  adminAreaCheck,
   openDatabaseCheck,
   openStorageCheck,
   rowSecurityCheck,
