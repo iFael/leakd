@@ -32,7 +32,9 @@ export function createBrowserClient(settings: BrowserClientSettings): BrowserCli
       };
       pageSignal.addEventListener("abort", close, { once: true });
       try {
-        browser = await launch();
+        browser = await launch().catch(() => undefined);
+        // Sem navegador não dá para concluir nada: é falha do Leakd, não do app.
+        if (browser === undefined) return { isSuccess: false, reason: "unavailable" };
         return await openPage(browser, url, { web: settings.web, limits, signal: pageSignal });
       } catch {
         return { isSuccess: false, reason: failureReason(pageSignal) };

@@ -163,7 +163,7 @@ describe("browser client, when things go wrong", () => {
     });
   }, 30_000);
 
-  it("says the page did not open when the browser cannot start", async () => {
+  it("says the browser is unavailable when it cannot start", async () => {
     const client = createBrowserClient({
       web: fakeWeb({}),
       limits: LIMITS,
@@ -172,7 +172,7 @@ describe("browser client, when things go wrong", () => {
 
     expect(await client.open(`${SITE}/admin`, signal)).toEqual({
       isSuccess: false,
-      reason: "unreachable",
+      reason: "unavailable",
     });
   });
 
