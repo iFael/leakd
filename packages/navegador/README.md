@@ -9,7 +9,8 @@ Um navegador de verdade (Chromium) para ver o app como um visitante vê: roda o 
 - **Só leitura.** Pedidos que mudam algo (`POST`, `PUT`, `DELETE`, `sendBeacon`) são barrados antes de sair. Imagens, vídeos e fontes nem são buscados.
 - **Sem memória.** Cada página abre num navegador novo, sem login, sem cookies guardados e sem service worker. Caixas de mensagem (`alert`, `confirm`) são fechadas sozinhas.
 - **Um navegador por vez.** O Chromium da Vercel não abre duas cópias ao mesmo tempo, então os pedidos de página fazem fila no mesmo processo. Quem esperou além do próprio tempo desiste sem abrir nada.
-- **Limites** de tempo por página e de tamanho do texto lido. Se o tempo acabar, o navegador é fechado.
+- **Limites** de tempo por página e de tamanho do texto lido. O tempo da página conta depois de o navegador abrir (abrir é custo do Leakd, não do app). Se o tempo acabar, o navegador é fechado.
+- **Nunca aprova no escuro.** Página que não deu para ler sai como falha, nunca como página vazia. Quem monta o navegador (a `execucao`) passa a sonda por `refuseBotChallenges`: um desafio da proteção contra robôs do app (Cloudflare, Vercel) vira falha `blocked-by-app`, e a verificação sai "não deu para verificar".
 
 ## Como usar
 

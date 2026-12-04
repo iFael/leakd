@@ -30,3 +30,12 @@ O motor visita endereços que as pessoas informam, então ele também é alvo. P
 - **Só lê.** Nenhuma verificação altera o app, e cada análise tem limite de tempo, de tamanho e de pedidos.
 - **Resultado não se falsifica.** Só o motor, com um acesso próprio e restrito ao banco, grava análises e provas. A conta de uma pessoa só consegue ler o que é dela e mudar o nome e a vigilância dos próprios apps.
 - **Limite de análises por hora**, aplicado no próprio banco.
+
+## Como o Leakd cuida das contas ligadas
+
+Para ler o app por dentro, a pessoa liga ao Leakd a conta onde o código, a hospedagem e o banco moram (veja os [conectores](packages/conectores/README.md)). Por isso:
+
+- **Só leitura.** O Leakd pede às plataformas só permissões de leitura e nunca muda nada na conta da pessoa. O único pedido que não é leitura é o que tira o acesso do próprio Leakd.
+- **A conta precisa ser da pessoa.** Na volta de cada autorização, a própria plataforma confirma que a conta é de quem está ligando. No GitHub, só vale a instalação na conta pessoal de quem liga.
+- **Acesso curto, e o que fica guardado vai embaralhado.** GitHub e Vercel dão um acesso de 1 hora a cada uso, que nunca é guardado. O acesso de renovação do Supabase fica no banco embaralhado (AES-256-GCM), com a chave fora do banco e amarrado à pessoa e à conta: copiado para outra linha, não abre.
+- **Ninguém vê o acesso.** A conta de uma pessoa enxerga o nome das próprias contas ligadas, nunca o acesso, e não escreve nada: ligar e desligar passa pelo servidor. O banco recusa ligar o app de uma pessoa à conta de outra.
