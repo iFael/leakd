@@ -25,25 +25,55 @@ export function createBrowserClient(settings: BrowserClientSettings): BrowserCli
   return {
     async open(url: string, signal: AbortSignal): Promise<Result<BrowserPage>> {
       if (!/^https?:\/\//i.test(url)) return { isSuccess: false, reason: "invalid-address" };
-      const pageSignal = AbortSignal.any([signal, AbortSignal.timeout(limits.pageTimeLimitMs)]);
-      let browser: Browser | undefined;
-      const close = (): void => {
-        void quietly(browser?.close(), undefined);
-      };
-      pageSignal.addEventListener("abort", close, { once: true });
-      try {
-        browser = await launch().catch(() => undefined);
-        // Sem navegador não dá para concluir nada: é falha do Leakd, não do app.
-        if (browser === undefined) return { isSuccess: false, reason: "unavailable" };
-        return await openPage(browser, url, { web: settings.web, limits, signal: pageSignal });
-      } catch {
-        return { isSuccess: false, reason: failureReason(pageSignal) };
-      } finally {
-        pageSignal.removeEventListener("abort", close);
-        await quietly(browser?.close(), undefined);
-      }
+      return oneAtATime(async () => {
+        // Esperou demais na fila: o tempo de quem pediu já acabou.
+        if (signal.aborted) return { isSuccess: false, reason: "time-limit-reached" };
+        return openInNewBrowser(url, signal, { ...settings, limits, launch });
+      });
     },
   };
+}
+
+/**
+ * O Chromium da Vercel não abre uma segunda cópia enquanto a primeira está aberta.
+ * Por isso, neste processo, só um navegador fica aberto por vez; os outros esperam.
+ */
+let browserQueue: Promise<unknown> = Promise.resolve();
+
+function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+  const turn = browserQueue.then(work, work);
+  browserQueue = turn.catch(() => undefined);
+  return turn;
+}
+
+interface OpenSettings {
+  readonly web: WebClient;
+  readonly limits: BrowserLimits;
+  readonly launch: () => Promise<Browser>;
+}
+
+async function openInNewBrowser(
+  url: string,
+  signal: AbortSignal,
+  { web, limits, launch }: OpenSettings,
+): Promise<Result<BrowserPage>> {
+  const pageSignal = AbortSignal.any([signal, AbortSignal.timeout(limits.pageTimeLimitMs)]);
+  let browser: Browser | undefined;
+  const close = (): void => {
+    void quietly(browser?.close(), undefined);
+  };
+  pageSignal.addEventListener("abort", close, { once: true });
+  try {
+    browser = await launch().catch(() => undefined);
+    // Sem navegador não dá para concluir nada: é falha do Leakd, não do app.
+    if (browser === undefined) return { isSuccess: false, reason: "unavailable" };
+    return await openPage(browser, url, { web, limits, signal: pageSignal });
+  } catch {
+    return { isSuccess: false, reason: failureReason(pageSignal) };
+  } finally {
+    pageSignal.removeEventListener("abort", close);
+    await quietly(browser?.close(), undefined);
+  }
 }
 
 interface PageWork {

@@ -8,6 +8,7 @@ Um navegador de verdade (Chromium) para ver o app como um visitante vê: roda o 
 - **Sem caminho por fora.** O Chromium abre sem conseguir resolver nomes nem conectar direto (regras de DNS e proxy apontando para lugar nenhum), sem WebRTC e sem tarefas de fundo. WebSocket e conexões diretas não chegam a lugar algum.
 - **Só leitura.** Pedidos que mudam algo (`POST`, `PUT`, `DELETE`, `sendBeacon`) são barrados antes de sair. Imagens, vídeos e fontes nem são buscados.
 - **Sem memória.** Cada página abre num navegador novo, sem login, sem cookies guardados e sem service worker. Caixas de mensagem (`alert`, `confirm`) são fechadas sozinhas.
+- **Um navegador por vez.** O Chromium da Vercel não abre duas cópias ao mesmo tempo, então os pedidos de página fazem fila no mesmo processo. Quem esperou além do próprio tempo desiste sem abrir nada.
 - **Limites** de tempo por página e de tamanho do texto lido. Se o tempo acabar, o navegador é fechado.
 
 ## Como usar

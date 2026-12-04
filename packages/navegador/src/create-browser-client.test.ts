@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { BrowserLimits } from "./browser-settings";
 import { createBrowserClient } from "./create-browser-client";
+import { launchLockedBrowser } from "./launch-browser";
 
 const SITE = "https://loja.exemplo";
 const LIMITS: BrowserLimits = {
@@ -16,6 +17,11 @@ const LIMITS: BrowserLimits = {
 const signal = new AbortController().signal;
 
 type Pages = Readonly<Record<string, Partial<WebResponse> | string>>;
+
+const PAGES: Pages = {
+  [`${SITE}/admin`]: { headers: { "content-type": "text/html" }, body: "<p>painel</p>" },
+  [`${SITE}/`]: { headers: { "content-type": "text/html" }, body: "<p>loja</p>" },
+};
 
 function html(body: string): Partial<WebResponse> {
   return {
@@ -193,4 +199,38 @@ describe("browser client, when things go wrong", () => {
       `${SITE}/sem-tipo.js`,
     ]);
   }, 30_000);
+});
+
+describe("browser client, one browser at a time", () => {
+  it("never keeps two browsers open, even when pages are asked at the same time", async () => {
+    let open = 0;
+    let mostAtOnce = 0;
+    const launch = async () => {
+      const browser = await launchLockedBrowser();
+      open += 1;
+      mostAtOnce = Math.max(mostAtOnce, open);
+      browser.on("disconnected", () => {
+        open -= 1;
+      });
+      return browser;
+    };
+    const client = createBrowserClient({ web: fakeWeb(PAGES), limits: LIMITS, launch });
+
+    const results = await Promise.all([
+      client.open(`${SITE}/admin`, signal),
+      client.open(`${SITE}/`, signal),
+    ]);
+
+    expect(results.map((result) => result.isSuccess)).toEqual([true, true]);
+    expect(mostAtOnce).toBe(1);
+  }, 30_000);
+
+  it("gives up when the time ran out while waiting for its turn", async () => {
+    const client = createBrowserClient({ web: fakeWeb(PAGES), limits: LIMITS });
+
+    expect(await client.open(`${SITE}/admin`, AbortSignal.abort())).toEqual({
+      isSuccess: false,
+      reason: "time-limit-reached",
+    });
+  });
 });

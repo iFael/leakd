@@ -9,11 +9,11 @@ export interface BrowserLimits {
 }
 
 /**
- * Cabe na verificação de área de administração: até 3 rotas, uma de cada vez, mais as
- * páginas de comparação, sem passar do tempo de cada verificação do motor (45 s).
+ * Cabe na verificação de área de administração: até 3 rotas e 2 páginas de comparação,
+ * uma de cada vez, sem passar do tempo de cada verificação do motor (45 s).
  */
 export const DEFAULT_BROWSER_LIMITS: BrowserLimits = {
-  pageTimeLimitMs: 10_000,
+  pageTimeLimitMs: 8_000,
   settleTimeMs: 800,
   maximumTextLength: 20_000,
 };
