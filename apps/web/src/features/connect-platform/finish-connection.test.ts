@@ -63,11 +63,22 @@ describe("finishConnection", () => {
     );
     expect(completeAuthorization).not.toHaveBeenCalled();
   });
+});
 
+describe("finishConnection, when the platform says no", () => {
   it("tells when the platform did not confirm the account", async () => {
     completeAuthorization.mockResolvedValue({ isSuccess: false, reason: "authorization-refused" });
 
     await expect(finishConnection("github", query("e1"), "e1")).resolves.toContain("erro=recusado");
+    expect(saveConnection).not.toHaveBeenCalled();
+  });
+
+  it("tells when the account is not the person's own", async () => {
+    completeAuthorization.mockResolvedValue({ isSuccess: false, reason: "account-not-owned" });
+
+    await expect(finishConnection("github", query("e1"), "e1")).resolves.toContain(
+      "erro=outra-conta",
+    );
     expect(saveConnection).not.toHaveBeenCalled();
   });
 

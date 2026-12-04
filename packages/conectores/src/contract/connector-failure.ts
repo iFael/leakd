@@ -2,6 +2,8 @@
 export const CONNECTOR_FAILURES = [
   // A pessoa recusou na plataforma, ou a volta não prova que a conta é dela.
   "authorization-refused",
+  // A conta autorizada não é da própria pessoa (no GitHub, a de uma organização ou de outra pessoa).
+  "account-not-owned",
   // A pessoa tirou o acesso do Leakd direto na plataforma.
   "access-revoked",
   "project-not-found",
