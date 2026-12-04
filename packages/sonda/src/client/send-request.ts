@@ -2,6 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
+import type { PeerCertificate } from "node:tls";
 import { TLSSocket } from "node:tls";
 
 import type { CertificateDates, ReadOnlyMethod, WebFailure } from "@leakd/motor";
@@ -42,9 +43,11 @@ export async function sendRequest(hop: HopRequest): Promise<HopResult> {
   }
   try {
     const response = await openResponse(hop);
+    // Lido antes do corpo: depois de baixar tudo, o site pode já ter fechado a conexão.
+    const certificate = readCertificateDates(response.socket);
     const body = await readBody(response, hop);
     if (!body.isSuccess) return body;
-    return { isSuccess: true, value: toHopResponse(response, body.value) };
+    return { isSuccess: true, value: toHopResponse(response, body.value, certificate) };
   } catch (error) {
     return { isSuccess: false, reason: describeFailure(error, hop.signal) };
   }
@@ -68,7 +71,11 @@ function openResponse(hop: HopRequest): Promise<IncomingMessage> {
   });
 }
 
-function toHopResponse(response: IncomingMessage, body: string): HopResponse {
+function toHopResponse(
+  response: IncomingMessage,
+  body: string,
+  certificate: CertificateDates | undefined,
+): HopResponse {
   const headers: Record<string, string> = {};
   for (const [name, value] of Object.entries(response.headers)) {
     // O Node já junta cabeçalhos repetidos por vírgula; só os cookies vêm em lista.
@@ -80,14 +87,16 @@ function toHopResponse(response: IncomingMessage, body: string): HopResponse {
     cookies: response.headers["set-cookie"] ?? [],
     location: response.headers.location,
     body,
-    certificate: readCertificateDates(response.socket),
+    certificate,
   };
 }
 
 /** As datas do certificado do site, quando a conexão é segura. */
 export function readCertificateDates(socket: unknown): CertificateDates | undefined {
   if (!(socket instanceof TLSSocket)) return undefined;
-  const certificate = socket.getPeerCertificate();
+  // Uma conexão já fechada não tem mais o certificado: devolve nulo em vez dele.
+  const certificate = socket.getPeerCertificate() as PeerCertificate | null;
+  if (certificate === null) return undefined;
   const validFrom = toIsoDate(certificate.valid_from);
   const expiresAt = toIsoDate(certificate.valid_to);
   return validFrom === undefined || expiresAt === undefined ? undefined : { validFrom, expiresAt };

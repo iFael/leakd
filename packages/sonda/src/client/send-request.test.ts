@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { describeFailure, readCertificateDates } from "./send-request";
 
-function tlsSocketWith(certificate: object): unknown {
+function tlsSocketWith(certificate: object | null): unknown {
   const socket: unknown = Object.create(TLSSocket.prototype);
   Object.defineProperty(socket, "getPeerCertificate", { value: () => certificate });
   return socket;
@@ -32,6 +32,8 @@ describe("readCertificateDates", () => {
   it("has nothing to say about plain connections or unreadable dates", () => {
     expect(readCertificateDates({})).toBeUndefined();
     expect(readCertificateDates(tlsSocketWith({}))).toBeUndefined();
+    // Assim o Node responde depois que a conexão segura já foi fechada.
+    expect(readCertificateDates(tlsSocketWith(null))).toBeUndefined();
     expect(
       readCertificateDates(tlsSocketWith({ valid_from: "ontem", valid_to: "amanhã" })),
     ).toBeUndefined();
