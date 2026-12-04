@@ -14,6 +14,7 @@
     "@leakd/conectores": "workspace:*",
     "@leakd/dados": "workspace:*",
     "@leakd/motor": "workspace:*",
+    "@leakd/navegador": "workspace:*",
     "@leakd/sonda": "workspace:*"
   },
   "devDependencies": {

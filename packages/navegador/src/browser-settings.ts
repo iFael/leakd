@@ -8,8 +8,12 @@ export interface BrowserLimits {
   readonly maximumTextLength: number;
 }
 
+/**
+ * Cabe na verificação de área de administração: até 3 rotas, uma de cada vez, mais as
+ * páginas de comparação, sem passar do tempo de cada verificação do motor (45 s).
+ */
 export const DEFAULT_BROWSER_LIMITS: BrowserLimits = {
-  pageTimeLimitMs: 15_000,
+  pageTimeLimitMs: 10_000,
   settleTimeMs: 800,
   maximumTextLength: 20_000,
 };

@@ -219,6 +219,9 @@ importers:
       '@leakd/motor':
         specifier: workspace:*
         version: link:../motor
+      '@leakd/navegador':
+        specifier: workspace:*
+        version: link:../navegador
       '@leakd/sonda':
         specifier: workspace:*
         version: link:../sonda

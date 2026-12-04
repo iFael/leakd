@@ -13,7 +13,7 @@ import {
 } from "./admin-area-problems";
 import { findAdminRoutes } from "./find-admin-routes";
 import type { PageReferences } from "./judge-admin-page";
-import { isAdminAreaOpen } from "./judge-admin-page";
+import { isDifferentFromReferences, looksOpen } from "./judge-admin-page";
 
 /** A área de administração que o código declara, aberta num navegador sem login. */
 export const adminAreaCheck: Check = {
@@ -35,8 +35,7 @@ async function checkAdminArea(context: CheckContext): Promise<CheckOutcome> {
   if (code === undefined) return notApplicable("platform-not-connected");
   const routes = findAdminRoutes(code.files);
   if (routes.length === 0) return notApplicable("feature-not-found");
-  const references = await readReferences(context);
-  if (!references.isSuccess) return inconclusive(reasonOf(references.reason));
+  const references = lazyReferences(context);
   const findings: Finding[] = [];
   let unknown: InconclusiveReason | undefined;
   // Uma rota por vez, para não pesar no app.
@@ -44,20 +43,35 @@ async function checkAdminArea(context: CheckContext): Promise<CheckOutcome> {
     const url = new URL(route, context.site.url).href;
     const page = await context.browser.open(url, context.signal);
     if (!page.isSuccess) unknown ??= reasonOf(page.reason);
-    else if (isAdminAreaOpen(page.value, route, references.value)) {
-      findings.push(createFinding(CHECK_ID, PROBLEM, { location: url }));
+    else if (looksOpen(page.value, route)) {
+      const compared = await references();
+      if (!compared.isSuccess) unknown ??= reasonOf(compared.reason);
+      else if (isDifferentFromReferences(page.value, compared.value)) {
+        findings.push(createFinding(CHECK_ID, PROBLEM, { location: url }));
+      }
     }
   }
   if (findings.length === 0 && unknown !== undefined) return inconclusive(unknown);
   return failedWith(findings);
 }
 
+/**
+ * As páginas de referência só são abertas se alguma rota parecer aberta, e uma vez só:
+ * na maioria dos apps a área de administração pede login e a comparação nem é necessária.
+ */
+function lazyReferences(context: CheckContext): () => Promise<Result<PageReferences>> {
+  let reading: Promise<Result<PageReferences>> | undefined;
+  return () => (reading ??= readReferences(context));
+}
+
 /** Como o app mostra a página inicial e uma página que não existe, para comparar. */
 async function readReferences(context: CheckContext): Promise<Result<PageReferences>> {
-  const home = await context.browser.open(context.site.url, context.signal);
-  if (!home.isSuccess) return home;
   const missingUrl = new URL(MISSING_ADMIN_PAGE_PATH, context.site.url).href;
-  const missing = await context.browser.open(missingUrl, context.signal);
+  const [home, missing] = await Promise.all([
+    context.browser.open(context.site.url, context.signal),
+    context.browser.open(missingUrl, context.signal),
+  ]);
+  if (!home.isSuccess) return home;
   if (!missing.isSuccess) return missing;
   return {
     isSuccess: true,
