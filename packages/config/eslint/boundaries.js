@@ -15,7 +15,13 @@ const motorRules = {
       {
         patterns: [
           ...forbidPackages(
-            ["@leakd/interface", "@leakd/conectores", "@leakd/dados", "@leakd/sonda"],
+            [
+              "@leakd/interface",
+              "@leakd/conectores",
+              "@leakd/dados",
+              "@leakd/sonda",
+              "@leakd/navegador",
+            ],
             "O motor não depende de outras partes.",
           ),
           { group: UI_LIBRARIES, message: "O motor não usa React nem Next.js." },
@@ -41,6 +47,31 @@ const sondaRules = {
             "A sonda só conhece o motor.",
           ),
           { group: UI_LIBRARIES, message: "A sonda não usa React nem Next.js." },
+        ],
+      },
+    ],
+  },
+};
+
+const navegadorRules = {
+  files: ["packages/navegador/**"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            name: "@leakd/motor",
+            allowTypeImports: true,
+            message: "O navegador usa só os tipos do motor.",
+          },
+        ],
+        patterns: [
+          ...forbidPackages(
+            ["@leakd/interface", "@leakd/conectores", "@leakd/dados", "@leakd/sonda"],
+            "O navegador recebe a sonda pronta, por um WebClient, e não conhece outras partes.",
+          ),
+          { group: UI_LIBRARIES, message: "O navegador não usa React nem Next.js." },
         ],
       },
     ],
@@ -205,6 +236,7 @@ const appRules = {
 export const boundaryRules = [
   motorRules,
   sondaRules,
+  navegadorRules,
   laboratorioRules,
   connectorRules,
   dataRules,

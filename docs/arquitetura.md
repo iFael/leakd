@@ -10,6 +10,7 @@ O repositório é um monorepo (pnpm + Turborepo): várias partes independentes n
 | ---------------------- | ----------------------------------------------------- | ---------------------------------------------------------------- |
 | `packages/motor`       | Verificações e nota de 0 a 100                        | Nada                                                             |
 | `packages/sonda`       | Cliente de internet seguro, só leitura                | Só os **tipos** do `motor`                                       |
+| `packages/navegador`   | Navegador de verdade, preso à sonda, só leitura       | Só os **tipos** do `motor`                                       |
 | `packages/laboratorio` | Sites de exemplo para testar o motor de ponta a ponta | `motor` e `sonda`, só nos testes                                 |
 | `packages/conectores`  | Contrato que toda plataforma segue                    | Só os **tipos** do `motor`                                       |
 | `packages/dados`       | Contrato de acesso a contas, apps e análises          | Só os **tipos** do `motor`                                       |

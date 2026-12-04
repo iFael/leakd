@@ -1,0 +1,24 @@
+{
+  "name": "@leakd/navegador",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@leakd/motor": "workspace:*",
+    "@sparticuz/chromium": "158.0.0",
+    "puppeteer-core": "26.0.0"
+  },
+  "devDependencies": {
+    "@leakd/config": "workspace:*",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}
