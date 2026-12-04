@@ -57,20 +57,25 @@ async function openInNewBrowser(
   signal: AbortSignal,
   { web, limits, launch }: OpenSettings,
 ): Promise<Result<BrowserPage>> {
-  const pageSignal = AbortSignal.any([signal, AbortSignal.timeout(limits.pageTimeLimitMs)]);
   let browser: Browser | undefined;
   const close = (): void => {
     void quietly(browser?.close(), undefined);
   };
-  pageSignal.addEventListener("abort", close, { once: true });
+  let pageSignal = signal;
+  signal.addEventListener("abort", close, { once: true });
   try {
     browser = await launch().catch(() => undefined);
     // Sem navegador não dá para concluir nada: é falha do Leakd, não do app.
     if (browser === undefined) return { isSuccess: false, reason: "unavailable" };
+    if (signal.aborted) return { isSuccess: false, reason: "time-limit-reached" };
+    // O tempo da página conta só depois de o navegador abrir: abrir é custo do Leakd, não do app.
+    pageSignal = AbortSignal.any([signal, AbortSignal.timeout(limits.pageTimeLimitMs)]);
+    pageSignal.addEventListener("abort", close, { once: true });
     return await openPage(browser, url, { web, limits, signal: pageSignal });
   } catch {
     return { isSuccess: false, reason: failureReason(pageSignal) };
   } finally {
+    signal.removeEventListener("abort", close);
     pageSignal.removeEventListener("abort", close);
     await quietly(browser?.close(), undefined);
   }
