@@ -6,6 +6,12 @@ import { clientSecretsCheck } from "./client-secrets/client-secrets-check";
 import { codeLibrariesCheck } from "./code-libraries/code-libraries-check";
 import { codeSecretsCheck } from "./code-secrets/code-secrets-check";
 import { crossSiteAccessCheck } from "./cross-site-access/cross-site-access-check";
+import {
+  openPoliciesCheck,
+  publicBucketsCheck,
+  rowSecurityCheck,
+  visitorFunctionsCheck,
+} from "./database-rules/database-rules-checks";
 import { developmentPagesCheck } from "./development-pages/development-pages-check";
 import { emailSpoofingCheck } from "./email-spoofing/email-spoofing-check";
 import { exposedFilesCheck } from "./exposed-files/exposed-files-check";
@@ -38,6 +44,10 @@ export const GENERAL_CHECKS: readonly Check[] = [
   openPreviewsCheck,
   openDatabaseCheck,
   openStorageCheck,
+  rowSecurityCheck,
+  openPoliciesCheck,
+  visitorFunctionsCheck,
+  publicBucketsCheck,
   personalDataApiCheck,
   browserProtectionCheck,
   sessionCookiesCheck,
