@@ -5,6 +5,8 @@ export type {
   PackageVersion,
 } from "./advisory/advisory-client";
 export { PACKAGE_ECOSYSTEMS, UNAVAILABLE_ADVISORIES } from "./advisory/advisory-client";
+export type { BrowserClient, BrowserPage } from "./browser/browser-client";
+export { UNAVAILABLE_BROWSER } from "./browser/browser-client";
 export type {
   Check,
   CheckCategory,

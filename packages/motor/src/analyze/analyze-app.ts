@@ -1,5 +1,7 @@
 import type { AdvisoryClient } from "../advisory/advisory-client";
 import { UNAVAILABLE_ADVISORIES } from "../advisory/advisory-client";
+import type { BrowserClient } from "../browser/browser-client";
+import { UNAVAILABLE_BROWSER } from "../browser/browser-client";
 import type { Check } from "../check/check";
 import { CHECK_MODULES, GENERAL_CHECKS } from "../checks/check-catalog";
 import type { InsideSources } from "../inside/inside-sources";
@@ -39,6 +41,8 @@ export interface AnalysisSources extends SnapshotSources {
   readonly inside?: InsideSources;
   /** A base de falhas conhecidas. Sem ela, a verificação das bibliotecas do código não conclui. */
   readonly advisories?: AdvisoryClient;
+  /** O navegador com travas. Sem ele, as verificações que precisam dele não concluem. */
+  readonly browser?: BrowserClient;
 }
 
 export type AppAnalysis =
@@ -89,6 +93,7 @@ export async function analyzeApp(
       dns: sources.dns,
       inside: sources.inside ?? NO_INSIDE_SOURCES,
       advisories: sources.advisories ?? UNAVAILABLE_ADVISORIES,
+      browser: sources.browser ?? UNAVAILABLE_BROWSER,
     },
     timeLimitPerCheckMs: catalog.timeLimitPerCheckMs,
     concurrency: catalog.concurrency,
