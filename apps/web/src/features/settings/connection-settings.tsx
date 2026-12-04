@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 import { disconnectPlatform } from "@/features/connections/disconnect-action";
 import { INITIAL_DISCONNECT_STATE } from "@/features/connections/disconnect-state";
 import { PLATFORM_NAMES } from "@/features/connections/platform-names";
+import { platformWords } from "@/shared/platforms/platform-words";
 import { ROUTES } from "@/shared/routes/routes";
 
 interface ConnectionSettingsProps {
@@ -66,7 +67,7 @@ function ConnectionRow({ connection }: { readonly connection: PlatformConnection
           type="submit"
           variant="secondary"
           disabled={isPending}
-          aria-label={`Desligar o ${platformName}`}
+          aria-label={`Desligar ${platformWords(platformName).the}`}
         >
           {isPending ? "Desligando…" : "Desligar"}
         </Button>
