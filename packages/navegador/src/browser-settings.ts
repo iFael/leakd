@@ -1,6 +1,6 @@
 /** Os limites de cada página aberta no navegador. */
 export interface BrowserLimits {
-  /** Tempo máximo para a página abrir e terminar de carregar. */
+  /** Tempo máximo para a página abrir e terminar de carregar, contado depois de o navegador abrir. */
   readonly pageTimeLimitMs: number;
   /** Quanto esperar, depois de carregar, pelos redirecionamentos feitos pelo próprio app. */
   readonly settleTimeMs: number;

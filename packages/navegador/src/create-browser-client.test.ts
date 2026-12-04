@@ -247,4 +247,32 @@ describe("browser client, never passing a page it could not read", () => {
       reason: "time-limit-reached",
     });
   }, 30_000);
+
+  it("does not count the time to open the browser against the page", async () => {
+    const slowLaunch = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      return launchLockedBrowser();
+    };
+    const client = createBrowserClient({
+      web: fakeWeb(PAGES),
+      limits: { ...LIMITS, pageTimeLimitMs: 1_500 },
+      launch: slowLaunch,
+    });
+
+    expect((await client.open(`${SITE}/admin`, signal)).isSuccess).toBe(true);
+  }, 30_000);
+
+  it("gives up when the time ran out while the browser was opening", async () => {
+    const controller = new AbortController();
+    const slowLaunch = async () => {
+      controller.abort();
+      return launchLockedBrowser();
+    };
+    const client = createBrowserClient({ web: fakeWeb(PAGES), limits: LIMITS, launch: slowLaunch });
+
+    expect(await client.open(`${SITE}/admin`, controller.signal)).toEqual({
+      isSuccess: false,
+      reason: "time-limit-reached",
+    });
+  }, 30_000);
 });
