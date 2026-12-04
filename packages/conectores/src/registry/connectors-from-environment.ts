@@ -2,6 +2,8 @@ import { createGitHubConnector } from "../github/github-connector";
 import type { GitHubAppSettings } from "../github/github-settings";
 import { normalizePrivateKey } from "../github/private-key";
 import type { Connector } from "../contract/connector";
+import { createSupabaseConnector } from "../supabase/supabase-connector";
+import type { SupabaseOAuthSettings } from "../supabase/supabase-settings";
 import { createVercelConnector } from "../vercel/vercel-connector";
 import type { VercelIntegrationSettings } from "../vercel/vercel-settings";
 
@@ -23,9 +25,11 @@ export function connectorsFromEnvironment(
 ): readonly Connector[] {
   const github = readGitHubSettings(environment, use);
   const vercel = readVercelSettings(environment, use);
+  const supabase = readSupabaseSettings(environment, use);
   return [
     ...(github === undefined ? [] : [createGitHubConnector(github)]),
     ...(vercel === undefined ? [] : [createVercelConnector(vercel)]),
+    ...(supabase === undefined ? [] : [createSupabaseConnector(supabase)]),
   ];
 }
 
@@ -59,6 +63,22 @@ function readVercelSettings(
   if (use === "link-and-read" && !redirectUri) return undefined;
   return {
     slug,
+    clientId,
+    clientSecret,
+    redirectUri: use === "link-and-read" && redirectUri ? redirectUri : null,
+  };
+}
+
+function readSupabaseSettings(
+  environment: Environment,
+  use: ConnectorUse,
+): SupabaseOAuthSettings | undefined {
+  const clientId = environment.SUPABASE_OAUTH_CLIENT_ID;
+  const clientSecret = environment.SUPABASE_OAUTH_CLIENT_SECRET;
+  const redirectUri = environment.SUPABASE_OAUTH_REDIRECT_URI;
+  if (!clientId || !clientSecret) return undefined;
+  if (use === "link-and-read" && !redirectUri) return undefined;
+  return {
     clientId,
     clientSecret,
     redirectUri: use === "link-and-read" && redirectUri ? redirectUri : null,

@@ -137,6 +137,13 @@ const PERMISSIONS: Readonly<Record<string, Permissions>> = {
     ],
     never: ["Alterar, apagar ou publicar nada", "Ler as variáveis e chaves do seu app"],
   },
+  supabase: {
+    can: [
+      "Ler as regras de acesso do banco dos projetos que você escolher",
+      "Ver quais pastas de arquivos estão abertas a qualquer pessoa",
+    ],
+    never: ["Ler o conteúdo das suas tabelas", "Alterar, apagar ou publicar nada"],
+  },
 };
 
 function PermissionList({ connectorId }: { readonly connectorId: string }): ReactElement {

@@ -35,3 +35,6 @@ export { connectorsFromEnvironment } from "./registry/connectors-from-environmen
 export type { VercelConnectorOptions } from "./vercel/vercel-connector";
 export { createVercelConnector } from "./vercel/vercel-connector";
 export type { VercelIntegrationSettings } from "./vercel/vercel-settings";
+export type { SupabaseConnectorOptions } from "./supabase/supabase-connector";
+export { createSupabaseConnector } from "./supabase/supabase-connector";
+export type { SupabaseOAuthSettings } from "./supabase/supabase-settings";

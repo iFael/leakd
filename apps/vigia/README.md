@@ -30,5 +30,7 @@ O vigia semanal. Roda todo dia na tarefa `vigilancia` do GitHub (`.github/workfl
 | `GITHUB_APP_PRIVATE_KEY`                                  | Chave privada do app do GitHub, no segredo `APP_GITHUB_CHAVE_PRIVADA`. O vigia só lê: não recebe o segredo que liga contas |
 | `VERCEL_INTEGRATION_SLUG`, `VERCEL_INTEGRATION_CLIENT_ID` | Nome curto e Client ID da integração do Leakd na Vercel (públicos)                                                         |
 | `VERCEL_INTEGRATION_CLIENT_SECRET`                        | Segredo da integração da Vercel, no segredo `VERCEL_INTEGRACAO_SEGREDO`. Pede o acesso de 1 hora a cada leitura            |
+| `SUPABASE_OAUTH_CLIENT_ID`                                | Client ID do app do Leakd no Supabase, na variável `SUPABASE_OAUTH_CLIENT_ID` (público)                                    |
+| `SUPABASE_OAUTH_CLIENT_SECRET`                            | Segredo do app do Supabase, no segredo `SUPABASE_INTEGRACAO_SEGREDO`. Renova o acesso de leitura a cada rodada             |
 
 Para rodar na mão: na aba Actions do GitHub, tarefa `vigilancia`, botão "Run workflow".
