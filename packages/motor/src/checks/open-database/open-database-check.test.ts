@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CheckOutcome } from "../../check/check-outcome";
+import type { DatabasePolicy, DatabaseSource } from "../../inside/inside-sources";
 import { createCheckContext } from "../../testing/check-context.test-helper";
 import type { FakeFailure, FakePage } from "../../testing/fake-clients.test-helper";
 import { createFakeWebClient } from "../../testing/fake-clients.test-helper";
@@ -126,5 +127,61 @@ describe("open database on Firebase and in general", () => {
 
     expect(await outcome).toEqual({ status: "not-applicable", reason: "technology-not-used" });
     expect(visited).toEqual([]);
+  });
+});
+
+const INSIDE_ROWS = {
+  [`${PROJECT}/rest/v1/`]: SCHEMA,
+  [table("perfis")]: { body: '[{"id":1,"email":"ana@exemplo.com"}]' },
+  [table("produtos")]: { body: '[{"id":1,"titulo":"Caneca"}]' },
+};
+const PUBLISHED_ONLY: DatabasePolicy = {
+  schema: "public",
+  table: "produtos",
+  name: "publicados",
+  command: "select",
+  roles: ["anon"],
+  usingExpression: "(publicado = true)",
+  checkExpression: null,
+};
+const INSIDE_DATABASE: DatabaseSource = {
+  projectLabel: "Loja",
+  tables: ["perfis", "produtos"].map((name) => ({
+    schema: "public",
+    name,
+    hasRowSecurity: true,
+    isReachableByVisitors: true,
+  })),
+  policies: [PUBLISHED_ONLY, { ...PUBLISHED_ONLY, table: "perfis", usingExpression: "true" }],
+  functions: [],
+  buckets: [],
+};
+
+describe("open database on Supabase with the database connected", () => {
+  function runInside(database: DatabaseSource): Promise<CheckOutcome> {
+    const { client } = createFakeWebClient(INSIDE_ROWS);
+    return openDatabaseCheck.run(
+      createCheckContext({
+        site: { scripts: scripts(SUPABASE_SCRIPT) },
+        technologyIds: ["supabase"],
+        web: client,
+        inside: { database },
+      }),
+    );
+  }
+
+  it("does not alarm on a table a filtered rule opens on purpose, but keeps personal data", async () => {
+    expect(summary(await runInside(INSIDE_DATABASE))).toEqual([
+      "open-table-personal-data @ perfis colunas com dados pessoais: email",
+    ]);
+  });
+
+  it("still alarms when the visitors' rule lets every row through", async () => {
+    const opened = {
+      ...INSIDE_DATABASE,
+      policies: [{ ...PUBLISHED_ONLY, usingExpression: "true" }],
+    };
+
+    expect(summary(await runInside(opened))).toContain("open-table @ produtos");
   });
 });

@@ -5,6 +5,7 @@ import type { Finding } from "../../../finding/finding";
 import { createFinding } from "../../../finding/finding";
 import { describeEvidence } from "../../../finding/safe-evidence";
 import { findTokenRoles } from "../../client-secrets/decode-token-role";
+import { isFilteredForVisitors } from "../../database-rules/open-policy";
 import { toInconclusiveReason } from "../../shared/probe-paths";
 import { appTexts, findFirst, readJson } from "../../shared/read-json";
 import {
@@ -48,7 +49,7 @@ export async function checkSupabaseTables(context: CheckContext): Promise<CheckO
     const columns = readFirstRowColumns(answer.value.status, answer.value.body);
     if (columns !== undefined) findings.push(findingFor(table, columns));
   }
-  return failedWith(findings);
+  return failedWith(findings.filter((finding) => !isIntendedPublic(context, finding)));
 }
 
 /** O endereço do projeto e a chave pública que o próprio site usa. */
@@ -97,4 +98,14 @@ function findingFor(table: string, columns: readonly string[]): Finding {
     return createFinding(CHECK_ID, PROBLEMS.openTable, { location: table });
   const evidence = describeEvidence(`colunas com dados pessoais: ${personal.join(", ")}`);
   return createFinding(CHECK_ID, PROBLEMS.personalTable, { location: table, evidence });
+}
+
+/**
+ * Com o banco ligado, uma tabela sem dado pessoal que só mostra o que uma regra filtrada
+ * libera (como produtos publicados) é aberta de propósito: não vira alarme.
+ */
+function isIntendedPublic(context: CheckContext, finding: Finding): boolean {
+  const database = context.inside.database;
+  if (database === undefined || finding.problemId !== PROBLEMS.openTable.id) return false;
+  return isFilteredForVisitors(database, "public", finding.location ?? "");
 }

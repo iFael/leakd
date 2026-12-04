@@ -1,4 +1,4 @@
-import type { DatabasePolicy } from "../../inside/inside-sources";
+import type { DatabasePolicy, DatabaseSource } from "../../inside/inside-sources";
 
 /** Os papéis do Supabase que valem para quem visita o app sem login. */
 const VISITOR_ROLES = new Set(["anon", "public"]);
@@ -26,4 +26,25 @@ export function isUnrestricted(policy: DatabasePolicy): boolean {
 /** Só ler é menos grave do que poder escrever. */
 export function onlyReads(policy: DatabasePolicy): boolean {
   return policy.command === "select";
+}
+
+/**
+ * A tabela tem regras de acesso ligadas e quem visita lê por uma regra que filtra as
+ * linhas: o que aparece sem login foi liberado de propósito (como produtos publicados).
+ */
+export function isFilteredForVisitors(
+  database: DatabaseSource,
+  schema: string,
+  table: string,
+): boolean {
+  const known = database.tables.find((item) => item.schema === schema && item.name === table);
+  if (known?.hasRowSecurity !== true) return false;
+  const reading = database.policies.filter(
+    (policy) =>
+      policy.schema === schema &&
+      policy.table === table &&
+      (policy.command === "select" || policy.command === "all") &&
+      appliesToVisitors(policy),
+  );
+  return reading.length > 0 && !reading.some(isUnrestricted);
 }
