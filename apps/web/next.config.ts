@@ -9,8 +9,11 @@ const CHROMIUM_FILES = [
   "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/**/*",
 ];
 
-/** As telas de onde uma análise pode começar (as ações rodam junto com a tela). */
-const ROUTES_THAT_ANALYZE = ["/meus-apps", "/provar", "/analises/[id]"];
+/**
+ * As telas de onde uma análise pode começar (as ações rodam junto com a tela). São padrões
+ * de busca: colchetes seriam lidos como lista de letras, por isso a análise usa `*`.
+ */
+const ROUTES_THAT_ANALYZE = ["/meus-apps", "/provar", "/analises/*"];
 
 const nextConfig: NextConfig = {
   // Os pacotes internos são publicados como código TypeScript; o Next compila junto.
