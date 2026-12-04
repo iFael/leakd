@@ -1,4 +1,4 @@
-import { UNAVAILABLE_ADVISORIES } from "@leakd/motor";
+import { UNAVAILABLE_ADVISORIES, UNAVAILABLE_BROWSER } from "@leakd/motor";
 import type { AnalysisRecorder, CompletedAnalysis, SystemEvent } from "@leakd/dados/motor";
 import type { DnsClient, WebClient } from "@leakd/motor";
 import { describe, expect, it, vi } from "vitest";
@@ -33,7 +33,7 @@ const silentDns: DnsClient = {
 };
 
 function clientsWith(web: WebClient) {
-  return { web, dns: silentDns, advisories: UNAVAILABLE_ADVISORIES };
+  return { web, dns: silentDns, advisories: UNAVAILABLE_ADVISORIES, browser: UNAVAILABLE_BROWSER };
 }
 
 function webAnswering(status: number, body: string): WebClient {

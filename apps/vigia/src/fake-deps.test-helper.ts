@@ -1,5 +1,5 @@
 import type { AnalysisRecorder, DueApp, MonitorDesk, SystemEvent } from "@leakd/dados/motor";
-import { UNAVAILABLE_ADVISORIES } from "@leakd/motor";
+import { UNAVAILABLE_ADVISORIES, UNAVAILABLE_BROWSER } from "@leakd/motor";
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 
@@ -83,6 +83,7 @@ export function fakeDeps({ desk = fakeDesk(), ...change }: DepsChange = {}): Fak
       web: { fetch: vi.fn() },
       dns: { resolve: vi.fn() },
       advisories: UNAVAILABLE_ADVISORIES,
+      browser: UNAVAILABLE_BROWSER,
     }),
     siteUrl: "https://leakd.com.br",
     // Quinta-feira: sem resumo semanal.

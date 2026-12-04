@@ -22,19 +22,22 @@ function page(url: string, text: string, changes: Partial<BrowserPage> = {}): Br
   return { url, status: 200, text, hasPasswordField: false, ...changes };
 }
 
-function fakeBrowser(admin: BrowserPage | "fails"): BrowserClient & { opened: string[] } {
+const FAILURE = { isSuccess: false, reason: "time-limit-reached" } as const;
+
+/** Um navegador de mentira; `failing` lista os caminhos que não abrem. */
+function fakeBrowser(
+  admin: BrowserPage | "fails",
+  failing: readonly string[] = [],
+): BrowserClient & { opened: string[] } {
   const opened: string[] = [];
   return {
     opened,
     open(url) {
       opened.push(url);
       const { pathname } = new URL(url);
+      if (failing.includes(pathname)) return Promise.resolve(FAILURE);
       if (pathname === "/admin") {
-        return Promise.resolve(
-          admin === "fails"
-            ? { isSuccess: false, reason: "time-limit-reached" }
-            : { isSuccess: true, value: admin },
-        );
+        return Promise.resolve(admin === "fails" ? FAILURE : { isSuccess: true, value: admin });
       }
       const text = pathname === "/" ? HOME_TEXT : MISSING_TEXT;
       return Promise.resolve({ isSuccess: true, value: page(url, text) });
@@ -82,8 +85,25 @@ describe("admin area check, judging the page", () => {
     expect(outcome.status === "failed" && outcome.findings.map((found) => found.location)).toEqual([
       `${SITE}admin`,
     ]);
-    expect(browser.opened).toEqual([SITE, `${SITE}leakd-pagina-que-nao-existe`, `${SITE}admin`]);
+    expect(browser.opened).toEqual([`${SITE}admin`, SITE, `${SITE}leakd-pagina-que-nao-existe`]);
   });
+
+  it("only opens the pages to compare when the admin area looks open", async () => {
+    const browser = fakeBrowser(page(`${SITE}entrar`, HOME_TEXT));
+
+    expect(await runWith(browser)).toEqual({ status: "passed" });
+    expect(browser.opened).toEqual([`${SITE}admin`]);
+  });
+
+  it.each([["/"], ["/leakd-pagina-que-nao-existe"]])(
+    "does not conclude when the page to compare (%s) does not open",
+    async (path) => {
+      expect(await runWith(fakeBrowser(page(`${SITE}admin`, ADMIN_TEXT), [path]))).toEqual({
+        status: "inconclusive",
+        reason: "time-limit-reached",
+      });
+    },
+  );
 
   it.each([
     ["sends to the login page", page(`${SITE}entrar?voltar=/admin`, HOME_TEXT)],

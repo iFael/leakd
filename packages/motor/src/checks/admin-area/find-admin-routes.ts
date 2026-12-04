@@ -1,7 +1,7 @@
 import type { CodeFile } from "../../inside/inside-sources";
 
 /** Quantas rotas de administração são abertas, no máximo, para não pesar no app. */
-export const MAXIMUM_ADMIN_ROUTES = 5;
+export const MAXIMUM_ADMIN_ROUTES = 3;
 
 /** Um pedaço do endereço que indica área de administração. */
 const ADMIN_SEGMENT = /^(?:admin|administra\w*|back-?office|super-?admin|staff)(?:[-_][\w-]*)?$/i;

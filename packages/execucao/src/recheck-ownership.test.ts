@@ -110,10 +110,11 @@ describe("recheckOwnership, proof by the hosting", () => {
 });
 
 describe("createInternetClients", () => {
-  it("gives the engine a web client and a DNS client", () => {
+  it("gives the engine a web client, a DNS client and a browser", () => {
     const clients = createInternetClients();
 
     expect(typeof clients.web.fetch).toBe("function");
     expect(typeof clients.dns.resolve).toBe("function");
+    expect(typeof clients.browser.open).toBe("function");
   });
 });

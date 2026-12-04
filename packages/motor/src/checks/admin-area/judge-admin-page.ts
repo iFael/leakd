@@ -17,20 +17,22 @@ export interface PageReferences {
 }
 
 /**
- * A área de administração abriu de verdade: ficou no mesmo endereço, sem pedir login,
- * e mostrou algo diferente da página inicial e da página que não existe (apps de uma
- * página só costumam mostrar a mesma tela para qualquer endereço).
+ * A página parece aberta: ficou no mesmo endereço, sem pedir login e com conteúdo.
+ * Ainda falta comparar com as páginas de referência ({@link isDifferentFromReferences}).
  */
-export function isAdminAreaOpen(
-  page: BrowserPage,
-  route: string,
-  references: PageReferences,
-): boolean {
+export function looksOpen(page: BrowserPage, route: string): boolean {
   if (page.status >= 400 || CLOSED_STATUSES.has(page.status)) return false;
   if (!new URL(page.url).pathname.toLowerCase().startsWith(route.toLowerCase())) return false;
   if (page.hasPasswordField || LOGIN_WORDS.test(page.text)) return false;
+  return normalize(page.text).length >= MINIMUM_TEXT;
+}
+
+/**
+ * Mostrou algo diferente da página inicial e da página que não existe (apps de uma
+ * página só costumam mostrar a mesma tela para qualquer endereço).
+ */
+export function isDifferentFromReferences(page: BrowserPage, references: PageReferences): boolean {
   const text = normalize(page.text);
-  if (text.length < MINIMUM_TEXT) return false;
   return text !== normalize(references.missingPageText) && text !== normalize(references.homeText);
 }
 
