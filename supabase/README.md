@@ -36,7 +36,7 @@ Para excluir a conta (LGPD), quem entrou chama a função `delete_own_account()`
 supabase/tests/run.sh
 ```
 
-Precisa do Postgres 16 ou mais novo instalado. A verificação `qualidade` roda o mesmo teste em todo PR.
+Precisa do Postgres 16 ou mais novo e do GnuPG instalados. A verificação `qualidade` roda o mesmo teste em todo PR, incluindo a criação e a restauração da cópia com as migrações atuais e dados fictícios, além da recusa de uma senha incorreta.
 
 ## Mudanças no banco
 
@@ -53,7 +53,7 @@ A tarefa `cuidados-do-banco` do GitHub roda todo dia às 3h17 (horário de Bras�
 1. **Banco acordado:** acessa o banco como o site faz. O plano grátis dorme depois de 7 dias sem uso.
 2. **Cópia de segurança:** copia as contas e os dados das pessoas com o papel `backup_reader`, que só lê, e tranca o arquivo com senha (AES-256).
 3. **Guarda fora do Supabase:** envia a cópia para a Backblaze (bucket `leakd-copias-banco`), que apaga cada cópia depois de 30 dias.
-4. **Teste de restauração:** baixa a cópia que acabou de ser guardada, abre com a senha, restaura num Postgres descartável e confere que cada tabela tem o mesmo número de linhas do banco.
+4. **Teste de restauração:** baixa a cópia que acabou de ser guardada, abre com a senha, restaura num Postgres descartável e confere que cada tabela tem o mesmo número de linhas do banco. O ambiente descartável prepara os papéis referenciados pelas políticas RLS (incluindo `leakd_motor`), sem acesso de login.
 5. **Alarme de limite:** falha se o tamanho do banco ou o número de contas passar de 80% do plano grátis.
 
 O registro da tarefa é público, então nenhum passo mostra dados do banco.
