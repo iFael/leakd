@@ -234,3 +234,17 @@ describe("browser client, one browser at a time", () => {
     });
   });
 });
+
+describe("browser client, never passing a page it could not read", () => {
+  it("does not pass a page off as empty when time runs out before reading it", async () => {
+    const client = createBrowserClient({
+      web: fakeWeb(PAGES),
+      limits: { ...LIMITS, pageTimeLimitMs: 1_500, settleTimeMs: 2_000 },
+    });
+
+    expect(await client.open(`${SITE}/admin`, signal)).toEqual({
+      isSuccess: false,
+      reason: "time-limit-reached",
+    });
+  }, 30_000);
+});

@@ -98,7 +98,7 @@ async function openPage(
     return { isSuccess: false, reason: log.documentFailure ?? failureReason(work.signal) };
   }
   await settle(page, work.limits);
-  return { isSuccess: true, value: await readPage(page, response.status(), work.limits) };
+  return readPage(page, response.status(), work);
 }
 
 async function prepare(page: Page, work: PageWork, log: ProbeLog): Promise<void> {
@@ -124,13 +124,26 @@ async function settle(page: Page, limits: BrowserLimits): Promise<void> {
   await waitForQuiet();
 }
 
-async function readPage(page: Page, status: number, limits: BrowserLimits): Promise<BrowserPage> {
-  const content = await quietly(page.evaluate<[], () => PageContent>(READ_PAGE), EMPTY_CONTENT);
+/**
+ * Lê o que a página mostra. Se não der para ler (o tempo acabou e o navegador fechou,
+ * por exemplo), é falha: uma página vazia pareceria fechada e aprovaria no escuro.
+ */
+async function readPage(page: Page, status: number, work: PageWork): Promise<Result<BrowserPage>> {
+  const content = await quietly<PageContent | undefined>(
+    page.evaluate<[], () => PageContent>(READ_PAGE),
+    undefined,
+  );
+  if (content === undefined || work.signal.aborted) {
+    return { isSuccess: false, reason: failureReason(work.signal) };
+  }
   return {
-    url: page.url(),
-    status,
-    text: content.text.slice(0, limits.maximumTextLength),
-    hasPasswordField: content.hasPasswordField,
+    isSuccess: true,
+    value: {
+      url: page.url(),
+      status,
+      text: content.text.slice(0, work.limits.maximumTextLength),
+      hasPasswordField: content.hasPasswordField,
+    },
   };
 }
 
@@ -143,8 +156,6 @@ interface PageContent {
   readonly text: string;
   readonly hasPasswordField: boolean;
 }
-
-const EMPTY_CONTENT: PageContent = { text: "", hasPasswordField: false };
 
 /** Roda dentro da página, por isso vai como texto: o que a pessoa vê e se pede senha. */
 const READ_PAGE = `({
