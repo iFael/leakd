@@ -40,21 +40,22 @@ As telas e seus endereços estão no [README do app web](../apps/web/README.md#t
 
 ## Partes do sistema
 
-| Parte                   | O que faz                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **App web**             | As telas: entrar, verificar, resultado, resolver, Meus apps, planos e configurações                             |
-| **Motor de análise**    | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas                    |
-| **Sonda**               | A única porta do motor para a internet: só leitura, nunca entra em rede interna, com limites de tempo e tamanho |
-| **Conectores**          | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo                 |
-| **Executores isolados** | Rodam as análises fora do app, em ambiente separado e descartável                                               |
-| **Servidor MCP**        | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot                                       |
-| **CLI (`npx leakd`)**   | Roda a análise no computador da pessoa e envia só o resultado                                                   |
+| Parte                            | O que faz                                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **App web**                      | As telas: entrar, verificar, resultado, resolver, Meus apps, acesso gratuito e configurações                    |
+| **Motor de análise**             | Roda as verificações e calcula a nota. Não sabe nada de telas nem de plataformas específicas                    |
+| **Sonda**                        | A única porta do motor para a internet: só leitura, nunca entra em rede interna, com limites de tempo e tamanho |
+| **Conectores**                   | Um por plataforma (repositórios, bancos de dados, hospedagens). Plataforma nova = conector novo                 |
+| **Executores isolados**          | Rodam as análises fora do app, em ambiente separado e descartável                                               |
+| **Servidor MCP (planejado)**     | Leva o Leakd para dentro do Claude Code, Cursor, ChatGPT e GitHub Copilot                                       |
+| **CLI (`npx leakd`, planejado)** | Roda a análise no computador da pessoa e envia só o resultado                                                   |
 
-## Três jeitos de verificar (todos chegam ao mesmo painel)
+## Formas de verificar
 
 1. Colar o link do app, com prova de que o app é da pessoa.
-2. Conectar onde o código está (GitHub, GitLab, Vercel, Supabase e outras), só com permissão de leitura.
-3. No assistente de IA (MCP) ou no terminal (CLI).
+2. Conectar uma plataforma configurada (GitHub, Vercel ou Supabase), só com permissão de leitura.
+
+O assistente de IA (MCP) e o terminal (CLI) são planejados e ainda não executam análises.
 
 ## Princípios
 

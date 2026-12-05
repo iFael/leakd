@@ -6,7 +6,7 @@ Funciona com qualquer app, feito com IA ou não, hospedado em qualquer plataform
 
 ## Como funciona
 
-1. **Conecte o app:** cole o link, conecte a plataforma onde ele está ou use o Leakd no seu assistente de IA.
+1. **Conecte o app:** cole o link ou conecte uma plataforma disponível (GitHub, Vercel ou Supabase).
 2. **Receba a análise:** uma nota de 0 a 100 e os problemas, do mais grave ao mais leve.
 3. **Corrija:** cada problema vem com o passo a passo e um texto pronto para colar na sua IA.
 
@@ -18,7 +18,7 @@ Funciona com qualquer app, feito com IA ou não, hospedado em qualquer plataform
 
 ## Status
 
-Em desenvolvimento.
+Em desenvolvimento, com acesso gratuito nesta fase. As integrações com assistentes de IA e terminal ainda são planejadas; o site apresenta apenas demonstrações fictícias.
 
 ## Como rodar no seu computador
 

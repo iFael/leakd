@@ -37,7 +37,7 @@ As molduras ficam em `account-shell` (telas antes de entrar, só com a logo) e `
 | `/analises/exemplo`        | Análise com problemas graves      |
 | `/analises/loja-da-ana`    | Tudo certo: só avisos leves       |
 | `/analises/fora-do-ar`     | Erro: não conseguimos abrir o app |
-| `/meus-apps?exemplo=vazio` | Nenhum app vigiado ainda          |
+| `/meus-apps?exemplo=vazio` | Nenhum app cadastrado ainda       |
 
 ## Acessibilidade
 

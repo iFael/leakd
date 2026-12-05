@@ -38,9 +38,9 @@ export function FindingScreen({ analysisId, appId, located }: FindingScreenProps
       </p>
       <h1 className="text-h1 font-extrabold tracking-[-0.02em]">{finding.title}</h1>
       <p className="text-body-lg">{finding.guide.explanation}</p>
-      <FixInstructions key={finding.id} guide={finding.guide} />
+      <FixInstructions key={`instructions-${finding.id}`} guide={finding.guide} />
       <RecheckPanel
-        key={finding.id}
+        key={`recheck-${finding.id}`}
         analysisId={analysisId}
         appId={appId}
         fixedConfirmation={finding.guide.fixedConfirmation}
