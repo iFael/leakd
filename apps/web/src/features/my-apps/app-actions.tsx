@@ -2,7 +2,7 @@
 
 import { Button, Label, Switch } from "@leakd/interface";
 import Link from "next/link";
-import { useId, useOptimistic, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import type { ReactElement } from "react";
 
 import { useStartAnalysis } from "@/features/run-analysis/use-start-analysis";
@@ -54,14 +54,12 @@ interface MonitoringSwitchProps {
 function MonitoringSwitch({ appId, isMonitored }: MonitoringSwitchProps): ReactElement {
   const switchId = useId();
   const [isSavedOn, setSavedOn] = useState(isMonitored);
-  const [isShownOn, showOn] = useOptimistic(isSavedOn);
-  const [, startTransition] = useTransition();
+  const [isSaving, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string>();
 
   function change(isOn: boolean): void {
     setErrorMessage(undefined);
     startTransition(async () => {
-      showOn(isOn);
       if (await setAppMonitoring(appId, isOn)) setSavedOn(isOn);
       else setErrorMessage(MONITORING_ERROR);
     });
@@ -73,7 +71,7 @@ function MonitoringSwitch({ appId, isMonitored }: MonitoringSwitchProps): ReactE
         <Label htmlFor={switchId} className="text-small">
           Vigiar toda semana
         </Label>
-        <Switch id={switchId} checked={isShownOn} onCheckedChange={change} />
+        <Switch id={switchId} checked={isSavedOn} disabled={isSaving} onCheckedChange={change} />
       </div>
       {errorMessage !== undefined && (
         <p role="alert" className="text-small text-status-danger">

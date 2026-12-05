@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_ANALYSIS } from "@/features/analysis/example-analysis";
 
 import { FindingScreen } from "./finding-screen";
 import { locateFinding } from "./locate-finding";
+
+vi.mock("@/features/run-analysis/run-analysis-actions", () => ({ startAnalysis: vi.fn() }));
 
 afterEach(cleanup);
 

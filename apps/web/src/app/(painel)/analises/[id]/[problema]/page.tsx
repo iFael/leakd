@@ -19,5 +19,5 @@ export default async function FindingPage({ params }: FindingPageProps): Promise
     notFound();
   }
   const located = locateFinding(analysis, problema) ?? notFound();
-  return <FindingScreen analysisId={analysis.id} located={located} />;
+  return <FindingScreen analysisId={analysis.id} appId={analysis.appId} located={located} />;
 }

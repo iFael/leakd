@@ -10,7 +10,7 @@ O site e o painel do Leakd, em Next.js.
 
 ## Telas
 
-Por enquanto todas as telas usam dados de exemplo, guardados junto de cada funcionalidade. Login, banco e verificações de verdade entram nas próximas etapas.
+Login, banco e análises reais estão disponíveis. As rotas de exemplo usam dados fictícios identificados na tela. Em uma análise real, o reteste de um problema inicia uma nova análise completa, com as mesmas verificações de propriedade e limites. O resultado do servidor, e não um temporizador, indica a conclusão. Enquanto a análise roda, não há estimativa de progresso por etapa.
 
 | Endereço                    | Tela                             | Pasta em `src/features/` |
 | --------------------------- | -------------------------------- | ------------------------ |
