@@ -109,6 +109,7 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 test("os fluxos disponíveis e as demonstrações cabem em uma tela mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signInFirstTime(page, newTestEmail("mobile"));
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Seu app está seguro?" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.getByRole("radio", { name: /Conectar onde está o código/ }).check();
@@ -130,6 +131,7 @@ test("os fluxos disponíveis e as demonstrações cabem em uma tela mobile", asy
 test("uma lista mobile com app cadastrado não sobrepõe controles", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await signInFirstTime(page, newTestEmail("lista-mobile"));
+  await page.goto("/");
   await page
     .getByLabel("Endereço do seu app")
     .fill("https://aplicativo-com-nome-longo-para-teste.example.com");
