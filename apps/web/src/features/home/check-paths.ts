@@ -12,11 +12,11 @@ export const CHECK_PATHS: readonly CheckPath[] = [
   {
     id: "platform",
     title: "Conectar onde está o código",
-    description: "GitHub, Vercel, Supabase e outras.",
+    description: "GitHub, Vercel e Supabase.",
   },
   {
     id: "assistant",
     title: "No seu assistente de IA",
-    description: "Claude Code, Cursor, ChatGPT, Copilot ou terminal.",
+    description: "Em breve · veja uma demonstração.",
   },
 ];

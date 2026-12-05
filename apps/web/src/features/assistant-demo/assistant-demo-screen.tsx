@@ -3,9 +3,8 @@ import type { ReactElement } from "react";
 
 import { EXAMPLE_ANALYSIS } from "@/features/analysis/example-analysis";
 import { scoreOf, sortBySeverity } from "@/features/analysis/describe-analysis";
-import { TERMINAL_COMMAND } from "@/features/home/assistants";
 
-const WINDOW_CLASSES = "overflow-hidden rounded-lg border border-border bg-surface";
+const WINDOW_CLASSES = "min-w-0 overflow-hidden rounded-lg border border-border bg-surface";
 const WINDOW_TITLE_CLASSES =
   "border-b border-border px-4 py-3 text-small font-semibold text-muted-foreground";
 const USER_MESSAGE_CLASSES = "max-w-[80%] self-end rounded-md bg-surface-raised px-3 py-2";
@@ -22,11 +21,11 @@ export function AssistantDemoScreen(): ReactElement {
       <header>
         <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Sem sair de onde você cria.</h1>
         <p className="mt-3 text-body-lg text-muted-foreground">
-          Peça no chat do seu assistente ou rode no terminal. O resultado também aparece em Meus
-          apps.
+          Demonstração fictícia de recursos planejados. A integração com assistentes de IA e o
+          terminal ainda não estão disponíveis; nenhum comando é executado.
         </p>
       </header>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         <ChatExample />
         <TerminalExample />
       </div>
@@ -75,9 +74,9 @@ function TerminalExample(): ReactElement {
       <h2 id="exemplo-terminal" className={WINDOW_TITLE_CLASSES}>
         No terminal
       </h2>
-      <pre className="overflow-x-auto p-4 font-mono text-small leading-(--text-code--line-height)">
+      <pre className="p-4 font-mono text-small leading-(--text-code--line-height) wrap-anywhere whitespace-pre-wrap">
         {[
-          `~/meu-app $ ${TERMINAL_COMMAND}`,
+          "~/meu-app $ [comando ilustrativo]",
           "leakd  verificando meu-app…",
           "  ✓ código            218 arquivos",
           "  ✓ bibliotecas       64 pacotes",

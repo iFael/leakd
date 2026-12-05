@@ -64,3 +64,17 @@ export function summarizeFindings(count: number): string {
   }
   return count === 1 ? "Encontramos 1 problema." : `Encontramos ${String(count)} problemas.`;
 }
+
+const SEVERITY_SUMMARY_LABELS: Readonly<Record<Severity, string>> = {
+  critical: "Críticos",
+  high: "Graves",
+  medium: "Médios",
+  low: "Baixos",
+};
+
+export function summarizeSeverities(findings: readonly AnalysisFinding[]): string {
+  return SEVERITIES.map((severity) => {
+    const count = findings.filter((finding) => finding.severity === severity).length;
+    return `${SEVERITY_SUMMARY_LABELS[severity]}: ${String(count)}`;
+  }).join(" · ");
+}

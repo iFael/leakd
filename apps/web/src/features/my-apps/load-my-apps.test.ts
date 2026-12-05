@@ -25,7 +25,11 @@ const APP: MonitoredApp = {
 };
 
 function useStores(apps: AppStore["listApps"], latest: AnalysisStore["getLatestAnalysis"]): void {
-  vi.mocked(createAppStore).mockReturnValue({ listApps: apps } as unknown as AppStore);
+  vi.mocked(createAppStore).mockReturnValue({
+    listApps: apps,
+    listSourceKinds: () =>
+      Promise.resolve({ isSuccess: true, value: [{ appId: APP.id, kind: "code" }] }),
+  } as unknown as AppStore);
   vi.mocked(createAnalysisStore).mockReturnValue({
     getLatestAnalysis: latest,
   } as unknown as AnalysisStore);
@@ -40,6 +44,7 @@ describe("loadMyApps", () => {
 
     const result = await loadMyApps(NOW);
 
+    expect(result.isSuccess && result.value[0]?.sourceKinds).toEqual(["code"]);
     expect(result.isSuccess && result.value.map((app) => app.lastCheck)).toEqual([
       "nunca verificado",
     ]);

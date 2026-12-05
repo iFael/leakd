@@ -13,6 +13,7 @@ describe("AssistantDemoScreen", () => {
     expect(screen.getByRole("heading", { name: "No assistente de IA" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "No terminal" })).toBeTruthy();
     expect(screen.getByText("52 de 100")).toBeTruthy();
-    expect(screen.getByText(/npx leakd/)).toBeTruthy();
+    expect(screen.getByText(/Demonstração fictícia de recursos planejados/)).toBeTruthy();
+    expect(screen.queryByText(/npx leakd/)).toBeNull();
   });
 });

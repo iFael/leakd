@@ -98,7 +98,7 @@ function LinkedAccountList({
       {accounts.map((account) => (
         <li
           key={account.connectionId}
-          className="flex items-center justify-between gap-4 rounded-lg border border-border p-4"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border p-4"
         >
           <span className="text-small">
             Conta <strong>{account.accountLabel}</strong> já ligada
@@ -149,7 +149,7 @@ const PERMISSIONS: Readonly<Record<string, Permissions>> = {
 function PermissionList({ connectorId }: { readonly connectorId: string }): ReactElement {
   const permissions = PERMISSIONS[connectorId] ?? CODE_PERMISSIONS;
   return (
-    <dl className="grid w-full grid-cols-2 gap-4">
+    <dl className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
       <div className={PERMISSION_GROUP_CLASSES}>
         <dt className="font-semibold">O Leakd vai poder</dt>
         {permissions.can.map((item) => (

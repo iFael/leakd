@@ -22,11 +22,11 @@ describe("SettingsScreen", () => {
   it("shows every section of the settings", () => {
     render(<SettingsScreen account={ACCOUNT} connections={[]} />);
 
-    for (const section of ["Conta", "Avisos", "Conexões", "Plano"]) {
+    for (const section of ["Conta", "Avisos", "Conexões", "Acesso"]) {
       expect(screen.getByRole("region", { name: section })).toBeTruthy();
     }
-    expect(screen.getByText("Plano Inicial")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Trocar plano" }).getAttribute("href")).toBe("/planos");
+    expect(screen.getByText(/O Leakd é gratuito nesta fase/)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Trocar plano" })).toBeNull();
   });
 
   it("shows the real name and the login e-mail, which cannot be edited here", () => {

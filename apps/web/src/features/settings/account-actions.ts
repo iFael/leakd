@@ -1,6 +1,7 @@
 "use server";
 
 import { ACCOUNT_ERRORS, createAccountStore } from "@leakd/dados";
+import { revalidatePath } from "next/cache";
 
 import { createSupabaseServerClient } from "@/shared/supabase/server-client";
 
@@ -16,6 +17,7 @@ export async function saveAccountName(
   const store = createAccountStore(await createSupabaseServerClient());
   const result = await store.updateDisplayName(name);
   if (result.isSuccess) {
+    revalidatePath("/", "layout");
     return { outcome: "saved", name: result.value.displayName };
   }
   const errorMessage =

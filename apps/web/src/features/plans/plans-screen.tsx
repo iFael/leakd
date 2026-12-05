@@ -1,46 +1,20 @@
-"use client";
-
-import { useState } from "react";
+import { Button } from "@leakd/interface";
+import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { PaymentStep } from "./payment-step";
-import { PlanCard } from "./plan-card";
-import { PLANS } from "./plans";
-import type { Plan } from "./plans";
+import { ROUTES } from "@/shared/routes/routes";
 
-/** Planos: escolher um plano pago e pagar. O pagamento de verdade chega na Etapa 6. */
+/** Mantém os links antigos válidos sem expor fluxos comerciais adiados. */
 export function PlansScreen(): ReactElement {
-  const [chosenPlan, setChosenPlan] = useState<Plan>();
-
-  if (chosenPlan) {
-    return (
-      <PaymentStep
-        plan={chosenPlan}
-        onChangePlan={() => {
-          setChosenPlan(undefined);
-        }}
-      />
-    );
-  }
   return (
-    <div className="flex w-full max-w-[1040px] flex-col gap-6">
-      <header className="max-w-[640px]">
-        <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Mantenha seu app vigiado</h1>
-        <p className="mt-3 text-body-lg text-muted-foreground">
-          Seu app muda toda semana. A cada atualização, a gente testa de novo e avisa se abrir algum
-          problema.
-        </p>
-      </header>
-      <ul className="grid grid-cols-3 gap-4">
-        {PLANS.map((plan) => (
-          <li key={plan.id}>
-            <PlanCard plan={plan} onChoose={setChosenPlan} />
-          </li>
-        ))}
-      </ul>
-      <p className="text-small text-muted-foreground">
-        Valores em definição. Pagamento por Pix ou cartão. Cancele quando quiser.
+    <section className="flex w-full max-w-[640px] flex-col gap-4">
+      <h1 className="text-h1 font-extrabold">O Leakd é gratuito</h1>
+      <p className="text-muted-foreground">
+        Nesta fase não há cobrança, assinatura ou planos pagos disponíveis.
       </p>
-    </div>
+      <Button asChild className="self-start">
+        <Link href={ROUTES.myApps}>Ir para Meus apps</Link>
+      </Button>
+    </section>
   );
 }

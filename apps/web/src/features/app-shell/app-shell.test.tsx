@@ -45,10 +45,11 @@ describe("AppShell", () => {
 
   it("names the account link for screen readers", () => {
     currentPath.value = "/configuracoes";
-    render(<AppShell>Tela</AppShell>);
+    render(<AppShell accountName="Ana Souza">Tela</AppShell>);
 
     const accountLink = screen.getByRole("link", { name: "Configurações" });
 
     expect(accountLink.getAttribute("aria-current")).toBe("page");
+    expect(accountLink.textContent).toBe("A");
   });
 });

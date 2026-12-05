@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConnectPlatformScreen } from "./connect-platform-screen";
+import { ProjectPicker } from "./project-picker";
+
+vi.mock("./link-project-action", () => ({ linkProject: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -60,5 +63,26 @@ describe("ConnectPlatformScreen for a platform not supported yet", () => {
 
     expect(screen.getByText(/O Leakd ainda não liga à Netlify/)).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Autorizar/ })).toBeNull();
+  });
+});
+
+describe("ProjectPicker search", () => {
+  it("explains an empty search and disables submission", () => {
+    render(
+      <ProjectPicker
+        connectionId="connection"
+        projects={[{ id: "42", label: "ana/loja", domains: [] }]}
+        apps={[{ id: "app", name: "Loja" }]}
+      />,
+    );
+    const search = screen.getByRole("searchbox", { name: "Buscar projeto" });
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: "Ligar ao app" });
+    fireEvent.change(search, { target: { value: "inexistente" } });
+    expect(screen.getByRole("status").textContent).toContain("Nenhum projeto encontrado");
+    expect(button.disabled).toBe(true);
+    fireEvent.change(search, { target: { value: "loja" } });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("radio", { name: "ana/loja" })).toBeTruthy();
+    expect(button.disabled).toBe(false);
   });
 });

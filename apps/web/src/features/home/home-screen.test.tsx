@@ -13,13 +13,13 @@ afterEach(cleanup);
 
 describe("HomeScreen", () => {
   it("asks whether the app is safe", () => {
-    render(<HomeScreen />);
+    render(<HomeScreen availablePlatforms={[]} />);
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Seu app está seguro?");
   });
 
   it("starts on the link path", () => {
-    render(<HomeScreen />);
+    render(<HomeScreen availablePlatforms={[]} />);
 
     expect(screen.getByRole<HTMLInputElement>("radio", { name: /Colar o link/ }).checked).toBe(
       true,
@@ -28,7 +28,7 @@ describe("HomeScreen", () => {
   });
 
   it("shows the platforms when that path is picked", () => {
-    render(<HomeScreen />);
+    render(<HomeScreen availablePlatforms={[]} />);
 
     fireEvent.click(screen.getByRole("radio", { name: /Conectar onde está o código/ }));
 
@@ -36,10 +36,12 @@ describe("HomeScreen", () => {
   });
 
   it("shows the assistant setup when that path is picked", () => {
-    render(<HomeScreen />);
+    render(<HomeScreen availablePlatforms={[]} />);
 
     fireEvent.click(screen.getByRole("radio", { name: /No seu assistente de IA/ }));
 
-    expect(screen.getByRole("heading", { name: "Qual você usa?" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: /Assistentes de IA e terminal — em breve/ }),
+    ).toBeTruthy();
   });
 });

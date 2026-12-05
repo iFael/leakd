@@ -7,7 +7,7 @@ export interface WelcomeStep {
 export const WELCOME_STEPS: readonly WelcomeStep[] = [
   {
     title: "Escolha o app que você quer proteger.",
-    text: "Cole o link, conecte onde o código está ou use o Leakd direto no seu assistente de IA. Você escolhe o jeito mais fácil.",
+    text: "Cole o link ou conecte uma plataforma disponível. Você escolhe o jeito mais fácil.",
   },
   {
     title: "Veja a nota e o que está exposto.",

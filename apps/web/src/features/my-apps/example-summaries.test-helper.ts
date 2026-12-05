@@ -5,7 +5,7 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
   {
     id: "meuapp",
     name: "meuapp.com.br",
-    source: "link · meuapp.com.br",
+    source: "meuapp.com.br",
     score: 52,
     status: "danger",
     statusLabel: null,
@@ -17,7 +17,8 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
   {
     id: "agenda-pro",
     name: "agenda-pro",
-    source: "link · agenda-pro.vercel.app",
+    source: "agenda-pro.vercel.app",
+    sourceKinds: ["code", "hosting"],
     score: 71,
     status: "warning",
     statusLabel: null,
@@ -29,7 +30,7 @@ export const EXAMPLE_SUMMARIES: readonly AppSummary[] = [
   {
     id: "portfolio",
     name: "portfolio",
-    source: "link · portfolio.exemplo.com",
+    source: "portfolio.exemplo.com",
     score: null,
     status: "idle",
     statusLabel: null,

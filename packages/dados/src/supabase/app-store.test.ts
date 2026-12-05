@@ -57,6 +57,27 @@ describe("createAppStore: listing and adding", () => {
   });
 });
 
+describe("createAppStore: sources", () => {
+  it("only reads public metadata of linked sources", async () => {
+    const { client, calls } = createFakeClient({
+      answer: { data: [{ app_id: "app-1", kind: "code" }], error: null },
+    });
+    expect(await createAppStore(client).listSourceKinds()).toEqual({
+      isSuccess: true,
+      value: [{ appId: "app-1", kind: "code" }],
+    });
+    expect(calls[0]?.table).toBe("app_sources");
+    expect(calls[0]?.steps[0]).toEqual(["select", "app_id, kind"]);
+  });
+  it("reports an unavailable database", async () => {
+    const { client } = createFakeClient({ answer: { data: null, error: new Error() } });
+    expect(await createAppStore(client).listSourceKinds()).toEqual({
+      isSuccess: false,
+      reason: APP_ERRORS.unavailable,
+    });
+  });
+});
+
 describe("createAppStore: changing and removing", () => {
   it("turns the monitoring on for one app", async () => {
     const { client, calls } = createFakeClient({

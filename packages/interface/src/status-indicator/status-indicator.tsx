@@ -12,12 +12,20 @@ const STATUS_LABELS: Readonly<Record<Status, string>> = {
   idle: "Não monitorado",
 };
 
-const STATUS_DOT_COLORS: Readonly<Record<Status, string>> = {
-  secure: "bg-status-secure",
-  warning: "bg-status-warning",
-  danger: "bg-status-danger",
-  scanning: "bg-status-scanning",
-  idle: "bg-status-idle",
+const STATUS_COLORS: Readonly<Record<Status, string>> = {
+  secure: "bg-status-secure-surface text-status-secure",
+  warning: "bg-status-warning-surface text-status-warning",
+  danger: "bg-status-danger-surface text-status-danger",
+  scanning: "bg-status-scanning-surface text-status-scanning",
+  idle: "bg-status-idle-surface text-status-idle",
+};
+
+const STATUS_ICONS: Readonly<Record<Status, string>> = {
+  secure: "✓",
+  warning: "!",
+  danger: "×",
+  scanning: "…",
+  idle: "—",
 };
 
 export interface StatusIndicatorProps {
@@ -26,15 +34,19 @@ export interface StatusIndicatorProps {
   readonly label?: string;
 }
 
-/** Bolinha colorida com o nome do status. A cor nunca aparece sozinha, sempre com o texto. */
+/** O ícone e o texto identificam o veredito sem depender apenas da cor. */
 export function StatusIndicator({ status, label }: StatusIndicatorProps): ReactElement {
   return (
-    <span className="inline-flex items-center gap-2 text-body font-semibold text-foreground">
-      <span
-        className={cn("size-2 flex-none rounded-full", STATUS_DOT_COLORS[status])}
-        aria-hidden="true"
-      />
-      {label ?? STATUS_LABELS[status]}
+    <span
+      className={cn(
+        "inline-flex w-fit max-w-full items-center gap-2 rounded-sm px-2 py-1 text-label font-semibold uppercase",
+        STATUS_COLORS[status],
+      )}
+    >
+      <span aria-hidden="true" className="shrink-0">
+        {STATUS_ICONS[status]}
+      </span>
+      <span className="min-w-0 wrap-anywhere">{label ?? STATUS_LABELS[status]}</span>
     </span>
   );
 }

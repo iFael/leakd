@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import { PlansScreen } from "@/features/plans/plans-screen";
 
-export const metadata: Metadata = { title: "Planos e pagamento" };
+export const metadata: Metadata = { title: "Acesso gratuito" };
 
 export default function PlansPage(): ReactElement {
   return <PlansScreen />;
