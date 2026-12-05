@@ -30,6 +30,20 @@ describe("FindingScreen", () => {
     expect(screen.getByText("Grave")).toBeTruthy();
   });
 
+  it("renders the two finding controls without duplicate React keys", () => {
+    const errors = vi.spyOn(console, "error");
+    try {
+      renderFinding("chave-exposta");
+      expect(
+        errors.mock.calls.some(
+          ([message]) => typeof message === "string" && message.includes("same key"),
+        ),
+      ).toBe(false);
+    } finally {
+      errors.mockRestore();
+    }
+  });
+
   it("links back to the result", () => {
     renderFinding("banco-aberto");
 
