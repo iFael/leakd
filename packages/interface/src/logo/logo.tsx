@@ -2,8 +2,8 @@ import type { ReactElement } from "react";
 
 /** Facetas do Cadeado Cristal, a logo oficial. São cores fixas da marca, iguais em todos os temas. */
 const CRYSTAL_FACETS = [
-  { points: "0,-118 38,-50 0,-22", fill: "#9AF7FF" },
-  { points: "0,-118 -38,-50 0,-22", fill: "#2EE6FF" },
+  { points: "0,-102 38,-50 0,-22", fill: "#9AF7FF" },
+  { points: "0,-102 -38,-50 0,-22", fill: "#2EE6FF" },
   { points: "-38,-50 0,-22 -66,28", fill: "#18C4F5" },
   { points: "38,-50 0,-22 66,28", fill: "#9AF7FF" },
   { points: "0,-22 -66,28 0,62", fill: "#0EA5E9" },
