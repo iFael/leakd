@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { startAnalysis } from "@/features/run-analysis/run-analysis-actions";
@@ -53,6 +53,28 @@ describe("AppActions", () => {
     render(<AppActions app={{ ...PROVEN_APP, analysisId: "a-1" }} />);
 
     expect(screen.queryByRole("button", { name: "Começar a verificação" })).toBeNull();
+  });
+});
+
+describe("AppActions pending monitoring", () => {
+  it("keeps the confirmed state and disables the switch until the server answers", async () => {
+    let finish: (value: boolean) => void = () => {
+      throw new Error("A resposta ainda não foi preparada.");
+    };
+    const response = new Promise<boolean>((resolve) => {
+      finish = resolve;
+    });
+    vi.mocked(setAppMonitoring).mockReturnValue(response);
+    render(<AppActions app={PROVEN_APP} />);
+    fireEvent.click(monitoringSwitch());
+    expect(monitoringSwitch().getAttribute("aria-checked")).toBe("false");
+    expect(monitoringSwitch().hasAttribute("disabled")).toBe(true);
+    await act(async () => {
+      finish(true);
+      await response;
+    });
+    expect(monitoringSwitch().getAttribute("aria-checked")).toBe("true");
+    expect(monitoringSwitch().hasAttribute("disabled")).toBe(false);
   });
 });
 

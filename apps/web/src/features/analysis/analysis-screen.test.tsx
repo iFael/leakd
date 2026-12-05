@@ -41,6 +41,7 @@ describe("AnalysisScreen with an example", () => {
 
     finishScanning();
 
+    expect(screen.getByText(/Demonstração com dados fictícios/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Resultado da análise" })).toBeTruthy();
   });
 
@@ -73,6 +74,9 @@ describe("AnalysisScreen with a real analysis", () => {
 
     expect(screen.getByRole("heading", { name: "Verificando seu app…" })).toBeTruthy();
     expect(refresh).toHaveBeenCalled();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText(SCANNING_STEPS[0])).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("A análise está em andamento");
   });
 
   it("shows the result right away and starts a new analysis when asked", async () => {

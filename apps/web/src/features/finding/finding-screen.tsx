@@ -19,11 +19,12 @@ const SOURCE_LABELS = {
 
 interface FindingScreenProps {
   readonly analysisId: string;
+  readonly appId?: string | undefined;
   readonly located: LocatedFinding;
 }
 
 /** Resolver: o que é o problema, por que importa e como corrigir. */
-export function FindingScreen({ analysisId, located }: FindingScreenProps): ReactElement {
+export function FindingScreen({ analysisId, appId, located }: FindingScreenProps): ReactElement {
   const { finding, position, total } = located;
 
   return (
@@ -41,6 +42,7 @@ export function FindingScreen({ analysisId, located }: FindingScreenProps): Reac
       <RecheckPanel
         key={finding.id}
         analysisId={analysisId}
+        appId={appId}
         fixedConfirmation={finding.guide.fixedConfirmation}
         nextFinding={located.nextFinding}
       />

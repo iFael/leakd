@@ -48,7 +48,7 @@ function LiveAnalysis({
 
   return (
     <div className="flex w-full max-w-[820px] flex-col gap-4">
-      {analysis.status === "scanning" && <ScanningProgress />}
+      {analysis.status === "scanning" && <LiveScanningProgress />}
       {analysis.status === "completed" && (
         <AnalysisResult analysis={analysis} onCheckAgain={start} isCheckingAgain={isStarting} />
       )}
@@ -64,6 +64,19 @@ function LiveAnalysis({
   );
 }
 
+/** O servidor informa o término, mas ainda não fornece o progresso por etapa. */
+function LiveScanningProgress(): ReactElement {
+  return (
+    <section className="flex flex-col gap-6" aria-live="polite">
+      <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Verificando seu app…</h1>
+      <p className="text-body-lg text-muted-foreground" role="status">
+        A análise está em andamento. O resultado aparece quando o servidor terminar. Nada é alterado
+        no seu app durante o teste.
+      </p>
+    </section>
+  );
+}
+
 /** As análises de exemplo: o progresso é só uma demonstração. */
 function ExampleAnalysis({ analysis }: AnalysisScreenProps): ReactElement {
   const [isScanning, setIsScanning] = useState(true);
@@ -75,7 +88,10 @@ function ExampleAnalysis({ analysis }: AnalysisScreenProps): ReactElement {
   };
 
   return (
-    <div className="flex w-full max-w-[820px] flex-col">
+    <div className="flex w-full max-w-[820px] flex-col gap-4">
+      <p className="text-small text-muted-foreground">
+        Demonstração com dados fictícios. Nenhum app está sendo verificado.
+      </p>
       {isScanning && <ScanningProgress onFinish={finishScanning} />}
       {!isScanning && analysis.status === "completed" && (
         <AnalysisResult analysis={analysis} onCheckAgain={checkAgain} />

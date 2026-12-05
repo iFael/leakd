@@ -13,7 +13,7 @@ export const SCANNING_STEPS = [
   "Calculando a nota",
 ] as const;
 
-/** Tempo de cada passo na demonstração. Na Etapa 4 o andamento vem do motor de verdade. */
+/** Tempo de cada passo da demonstração, não usado em análises reais. */
 export const STEP_DURATION_IN_MS = 900;
 
 /** A bolinha de cada passo muda de cor: cinza esperando, azul rodando, verde pronto. */
@@ -24,20 +24,17 @@ const STEP_CLASSES = [
 ].join(" ");
 
 interface ScanningProgressProps {
-  /** Na demonstração, avisa quando os passos acabam. Sem ele, a análise é de verdade e o
-   * último passo fica rodando até o servidor terminar. */
-  readonly onFinish?: () => void;
+  readonly onFinish: () => void;
 }
 
-/** A análise em andamento, passo a passo. */
+/** Demonstração das etapas de análise. */
 export function ScanningProgress({ onFinish }: ScanningProgressProps): ReactElement {
   const [completedSteps, setCompletedSteps] = useState(0);
-  const lastStep = onFinish === undefined ? SCANNING_STEPS.length - 1 : SCANNING_STEPS.length;
-  const isFinished = completedSteps >= lastStep;
+  const isFinished = completedSteps >= SCANNING_STEPS.length;
 
   useEffect(() => {
     if (isFinished) {
-      onFinish?.();
+      onFinish();
       return;
     }
     const timer = setTimeout(() => {
