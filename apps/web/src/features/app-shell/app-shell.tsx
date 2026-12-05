@@ -8,6 +8,7 @@ import { MainNavigation } from "./main-navigation";
 
 interface AppShellProps {
   readonly children: ReactNode;
+  readonly accountName?: string;
 }
 
 const MAIN_CONTENT_ID = "conteudo";
@@ -20,13 +21,13 @@ const SKIP_LINK_CLASSES = cn(
 );
 
 /** Moldura das telas de quem já entrou: logo, menu e o conteúdo da tela. */
-export function AppShell({ children }: AppShellProps): ReactElement {
+export function AppShell({ children, accountName }: AppShellProps): ReactElement {
   return (
     <div className="flex min-h-screen flex-col">
       <a href={`#${MAIN_CONTENT_ID}`} className={SKIP_LINK_CLASSES}>
         Pular para o conteúdo
       </a>
-      <header className="flex flex-wrap items-center justify-between gap-4 px-8 py-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-8 sm:py-6">
         <Link
           href={ROUTES.home}
           className={`rounded-sm ${FOCUS_RING}`}
@@ -34,9 +35,12 @@ export function AppShell({ children }: AppShellProps): ReactElement {
         >
           <Logo />
         </Link>
-        <MainNavigation />
+        <MainNavigation accountName={accountName ?? ""} />
       </header>
-      <main id={MAIN_CONTENT_ID} className="flex flex-1 justify-center px-6 pt-12 pb-16">
+      <main
+        id={MAIN_CONTENT_ID}
+        className="flex min-w-0 flex-1 justify-center px-4 pt-6 pb-16 sm:px-6 sm:pt-12"
+      >
         {children}
       </main>
     </div>

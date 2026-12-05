@@ -11,26 +11,28 @@ const SEVERITY_LABELS: Readonly<Record<SeverityLevel, string>> = {
   low: "Baixo",
 };
 
-const SEVERITY_DOT_COLORS: Readonly<Record<SeverityLevel, string>> = {
-  critical: "bg-severity-critical",
-  high: "bg-severity-high",
-  medium: "bg-severity-medium",
-  low: "bg-severity-low",
+const SEVERITY_COLORS: Readonly<Record<SeverityLevel, string>> = {
+  critical: "bg-status-danger-surface text-severity-critical",
+  high: "bg-severity-high-surface text-severity-high",
+  medium: "bg-status-warning-surface text-severity-medium",
+  low: "bg-severity-low-surface text-severity-low",
 };
 
 export interface SeverityIndicatorProps {
   readonly severity: SeverityLevel;
 }
 
-/** Bolinha com o nome da gravidade de um problema. A cor sempre vem com o texto. */
+/** A gravidade é identificada pelo texto e pela cor, com ícone decorativo. */
 export function SeverityIndicator({ severity }: SeverityIndicatorProps): ReactElement {
   return (
-    <span className="inline-flex items-center gap-2 text-small text-muted-foreground">
-      <span
-        className={cn("size-1.5 flex-none rounded-full", SEVERITY_DOT_COLORS[severity])}
-        aria-hidden="true"
-      />
-      {SEVERITY_LABELS[severity]}
+    <span
+      className={cn(
+        "inline-flex w-fit items-center gap-2 rounded-sm px-2 py-1 text-label font-semibold uppercase",
+        SEVERITY_COLORS[severity],
+      )}
+    >
+      <span aria-hidden="true">!</span>
+      <span>{SEVERITY_LABELS[severity]}</span>
     </span>
   );
 }

@@ -23,7 +23,7 @@ export function AppActions({ app }: { readonly app: AppSummary }): ReactElement 
     );
   }
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center justify-end gap-4">
       {app.analysisId === null && <StartFirstAnalysis appId={app.id} />}
       <MonitoringSwitch appId={app.id} isMonitored={app.isMonitored} />
     </div>
@@ -33,7 +33,7 @@ export function AppActions({ app }: { readonly app: AppSummary }): ReactElement 
 function StartFirstAnalysis({ appId }: { readonly appId: string }): ReactElement {
   const { start, isStarting, errorMessage } = useStartAnalysis(appId);
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex min-w-0 flex-col items-end gap-1">
       <Button variant="secondary" onClick={start} disabled={isStarting}>
         {isStarting ? "Começando…" : "Começar a verificação"}
       </Button>

@@ -26,6 +26,15 @@ describe("Score", () => {
     expect(screen.getByRole("img", { name: "Nota 0 de 100" })).toBeTruthy();
   });
 
+  it("uses the actual warning verdict even for a high score", () => {
+    render(<Score value={100} status="warning" />);
+    expect(
+      screen
+        .getByRole("img", { name: "Nota 100 de 100" })
+        .classList.contains("text-status-warning"),
+    ).toBe(true);
+  });
+
   it("shows a dash when the app has not been checked yet", () => {
     render(<Score value={null} />);
 

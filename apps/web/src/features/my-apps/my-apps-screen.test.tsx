@@ -19,6 +19,8 @@ describe("MyAppsScreen", () => {
     expect(screen.getByRole("img", { name: "Nota 52 de 100" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "Ainda sem nota" })).toBeTruthy();
     expect(screen.getByText("nunca verificado")).toBeTruthy();
+    expect(screen.getAllByText("meuapp.com.br")).toHaveLength(1);
+    expect(screen.getByText("Site · Código (GitHub) · Hospedagem (Vercel)")).toBeTruthy();
   });
 });
 
@@ -32,14 +34,14 @@ describe("MyAppsScreen status", () => {
     expect(screen.queryByText("Não monitorado")).toBeNull();
   });
 
-  it("links to a new check and to the plans", () => {
+  it("links to a new check without commercial links", () => {
     render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);
 
-    expect(screen.getByText("Plano Inicial · Para conhecer o Leakd.")).toBeTruthy();
+    expect(screen.getByText("O Leakd é gratuito nesta fase.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "+ Verificar novo app" }).getAttribute("href")).toBe(
       "/",
     );
-    expect(screen.getByRole("link", { name: "Ver planos" }).getAttribute("href")).toBe("/planos");
+    expect(screen.queryByRole("link", { name: "Ver planos" })).toBeNull();
   });
 
   it("opens the latest analysis, and only when there is one", () => {

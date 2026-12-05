@@ -31,6 +31,8 @@ export interface NewApp {
 
 export interface AppStore {
   listApps(): Promise<Result<readonly MonitoredApp[]>>;
+  /** Tipos das fontes ligadas aos apps da pessoa, sem acesso a credenciais. */
+  listSourceKinds(): Promise<Result<readonly { readonly appId: string; readonly kind: string }[]>>;
   /** Um app da pessoa. O de outra pessoa aparece como não encontrado. */
   getApp(appId: string): Promise<Result<MonitoredApp>>;
   addApp(app: NewApp): Promise<Result<MonitoredApp>>;

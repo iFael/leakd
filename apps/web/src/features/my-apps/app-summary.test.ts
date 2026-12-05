@@ -35,7 +35,7 @@ describe("toAppSummary", () => {
     expect(toAppSummary(APP, null, NOW)).toEqual({
       id: "app-1",
       name: "Loja da Ana",
-      source: "link · loja-da-ana.com.br",
+      source: "loja-da-ana.com.br",
       score: null,
       status: "idle",
       statusLabel: "Ainda não verificado",

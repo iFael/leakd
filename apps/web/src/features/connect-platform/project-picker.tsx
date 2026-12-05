@@ -10,7 +10,7 @@ import { INITIAL_LINK_PROJECT_STATE } from "./link-project-state";
 import type { AppChoice } from "./load-platform-projects";
 
 const CHOICE_CLASSES = cn(
-  "flex cursor-pointer items-center gap-3 rounded-md border border-border px-4 py-3",
+  "flex min-w-0 cursor-pointer items-center gap-3 rounded-md border border-border px-4 py-3",
   "has-checked:border-foreground has-checked:bg-surface",
   "has-focus-visible:ring-3 has-focus-visible:ring-ring",
 );
@@ -51,15 +51,33 @@ export function ProjectPicker({ connectionId, projects, apps }: ProjectPickerPro
         name="app"
         choices={apps.map((app) => ({ id: app.id, label: app.name }))}
       />
-      {state.errorMessage !== undefined && (
+      <ProjectSubmit
+        errorMessage={state.errorMessage}
+        isPending={isPending}
+        hasChoices={visibleProjects.length > 0 && apps.length > 0}
+      />
+    </form>
+  );
+}
+
+interface ProjectSubmitProps {
+  readonly errorMessage: string | undefined;
+  readonly isPending: boolean;
+  readonly hasChoices: boolean;
+}
+
+function ProjectSubmit({ errorMessage, isPending, hasChoices }: ProjectSubmitProps): ReactElement {
+  return (
+    <>
+      {errorMessage !== undefined && (
         <p role="alert" className="text-small text-status-danger">
-          {state.errorMessage}
+          {errorMessage}
         </p>
       )}
-      <Button type="submit" disabled={isPending} className="self-start">
+      <Button type="submit" disabled={isPending || !hasChoices} className="self-start">
         {isPending ? "Ligando…" : "Ligar ao app"}
       </Button>
-    </form>
+    </>
   );
 }
 
@@ -74,10 +92,17 @@ function ChoiceList({ legend, name, choices, isCode = false }: ChoiceListProps):
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 font-semibold">{legend}</legend>
+      {isCode && choices.length === 0 && (
+        <p role="status" className="text-small text-muted-foreground">
+          Nenhum projeto encontrado com esse nome.
+        </p>
+      )}
       {choices.map((choice) => (
         <label key={choice.id} className={CHOICE_CLASSES}>
           <input className="accent-primary" type="radio" name={name} value={choice.id} required />
-          <span className={isCode ? "font-mono text-code" : undefined}>{choice.label}</span>
+          <span className={cn("min-w-0 wrap-anywhere", isCode && "font-mono text-code")}>
+            {choice.label}
+          </span>
         </label>
       ))}
     </fieldset>

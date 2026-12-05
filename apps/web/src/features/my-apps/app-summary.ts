@@ -10,8 +10,9 @@ import { describeLastCheck } from "./last-check";
 export interface AppSummary {
   readonly id: string;
   readonly name: string;
-  /** De onde o Leakd lê o app. Até a Etapa 5 é sempre o link. */
+  /** Endereço do app e tipos de fontes conectadas. */
   readonly source: string;
+  readonly sourceKinds?: readonly string[];
   /** Nota de 0 a 100, ou null quando ainda não há nota. */
   readonly score: number | null;
   readonly status: Status;
@@ -56,7 +57,7 @@ export function toAppSummary(
   return {
     id: app.id,
     name: app.name,
-    source: `link · ${new URL(app.address).host}`,
+    source: new URL(app.address).host,
     score: latest?.score ?? null,
     status: verdict.status,
     statusLabel: verdict.label,

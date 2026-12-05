@@ -25,11 +25,12 @@ const ACCOUNT_LINK_CLASSES = cn(
 );
 
 /** Menu do topo. Marca a tela atual para quem usa leitor de tela. */
-export function MainNavigation(): ReactElement {
+export function MainNavigation({ accountName }: { readonly accountName: string }): ReactElement {
   const pathname = usePathname();
+  const initial = Array.from(accountName.trim())[0]?.toLocaleUpperCase("pt-BR") ?? "?";
 
   return (
-    <nav aria-label="Menu principal" className="flex items-center gap-6">
+    <nav aria-label="Menu principal" className="flex flex-wrap items-center gap-3 sm:gap-6">
       {NAVIGATION_LINKS.map((link) => (
         <Link
           key={link.href}
@@ -46,7 +47,7 @@ export function MainNavigation(): ReactElement {
         aria-label="Configurações"
         aria-current={pathname === ROUTES.settings ? "page" : undefined}
       >
-        R
+        {initial}
       </Link>
     </nav>
   );

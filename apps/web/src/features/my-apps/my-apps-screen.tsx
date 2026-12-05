@@ -2,7 +2,6 @@ import { Button, FOCUS_RING, Score, StatusIndicator, cn } from "@leakd/interface
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { CURRENT_PLAN } from "@/features/plans/plans";
 import { ROUTES, analysisPath } from "@/shared/routes/routes";
 
 import { AppActions } from "./app-actions";
@@ -17,7 +16,7 @@ interface MyAppsScreenProps {
 export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
   return (
     <div className="flex w-full max-w-[960px] flex-col gap-6">
-      <header className="flex items-end justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-h1 font-extrabold tracking-[-0.02em]">Meus apps</h1>
           <p className="text-small text-muted-foreground">{summarizeApps(apps)}</p>
@@ -29,26 +28,22 @@ export function MyAppsScreen({ apps }: MyAppsScreenProps): ReactElement {
         )}
       </header>
       {apps.length > 0 ? <AppList apps={apps} /> : <EmptyApps />}
-      <p className="flex justify-between gap-4 text-small text-muted-foreground">
-        <span>
-          Plano {CURRENT_PLAN.name} · {CURRENT_PLAN.description}
-        </span>
-        <Button asChild variant="link">
-          <Link href={ROUTES.plans}>Ver planos</Link>
-        </Button>
-      </p>
+      <p className="text-small text-muted-foreground">O Leakd é gratuito nesta fase.</p>
     </div>
   );
 }
 
 const APP_ROW_CLASSES =
-  "grid min-w-0 grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] items-center gap-4 px-6 py-4";
+  "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-4 xl:grid-cols-[minmax(0,1fr)_80px_160px_120px_auto] xl:gap-4 xl:px-6";
 
 function AppList({ apps }: MyAppsScreenProps): ReactElement {
   return (
     <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
       {apps.map((app) => (
-        <li key={app.id} className="flex items-center justify-between gap-4 pr-6">
+        <li
+          key={app.id}
+          className="flex min-w-0 flex-col items-stretch gap-2 px-2 pb-4 xl:flex-row xl:items-center xl:justify-between xl:gap-4 xl:px-0 xl:pr-6 xl:pb-0"
+        >
           <AppRow app={app} />
           <AppActions app={app} />
         </li>
@@ -72,15 +67,30 @@ function EmptyApps(): ReactElement {
   );
 }
 
+const SOURCE_LABELS: Readonly<Record<string, string>> = {
+  code: "Código (GitHub)",
+  hosting: "Hospedagem (Vercel)",
+  database: "Banco de dados (Supabase)",
+};
+
+function describeSources(kinds: readonly string[]): string {
+  return ["Site", ...kinds.map((kind) => SOURCE_LABELS[kind] ?? "Outra fonte")].join(" · ");
+}
+
 /** Com análise, a linha abre o resultado; sem análise ainda, só mostra o app. */
 function AppRow({ app }: { readonly app: AppSummary }): ReactElement {
   const content = (
     <>
-      <span className="flex min-w-0 flex-col gap-1">
+      <span className="col-span-2 flex min-w-0 flex-col gap-1 wrap-anywhere xl:col-span-1">
         <strong>{app.name}</strong>
-        <span className="text-small text-muted-foreground">{app.source}</span>
+        {app.source !== app.name && (
+          <span className="text-small text-muted-foreground">{app.source}</span>
+        )}
+        <span className="text-small text-muted-foreground">
+          {describeSources(app.sourceKinds ?? [])}
+        </span>
       </span>
-      <Score value={app.score} size="medium" />
+      <Score value={app.score} size="medium" status={app.status} />
       <StatusIndicator
         status={app.status}
         {...(app.statusLabel === null ? {} : { label: app.statusLabel })}

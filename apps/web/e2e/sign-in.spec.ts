@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { newTestEmail } from "./support/mailbox";
 import { requestSignInLink, signInFirstTime } from "./support/sign-in";
@@ -95,4 +96,57 @@ test("depois de sair, as telas pedem para entrar de novo", async ({ page }) => {
   await expect(page).toHaveURL(/\/entrar/);
   await page.goto("/meus-apps");
   await expect(page).toHaveURL(/\/entrar/);
+});
+
+/** A largura do documento não pode ultrapassar a área disponível. */
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(hasOverflow).toBe(false);
+}
+
+test("os fluxos disponíveis e as demonstrações cabem em uma tela mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInFirstTime(page, newTestEmail("mobile"));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Seu app está seguro?" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole("radio", { name: /Conectar onde está o código/ }).check();
+  await expect(page.getByRole("heading", { name: "Onde está o seu app?" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole("radio", { name: /No seu assistente de IA/ }).check();
+  await page.getByRole("link", { name: /Ver demonstração fictícia/ }).click();
+  await expect(page.getByText(/Demonstração fictícia de recursos planejados/)).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.goto("/planos");
+  await expect(page.getByRole("heading", { name: "O Leakd é gratuito" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Já paguei|Escolher/ })).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+  await page.goto("/meus-apps");
+  await expect(page.getByRole("heading", { name: "Meus apps" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});
+
+test("uma lista mobile com app cadastrado não sobrepõe controles", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signInFirstTime(page, newTestEmail("lista-mobile"));
+  await page.goto("/");
+  await page
+    .getByLabel("Endereço do seu app")
+    .fill("https://aplicativo-com-nome-longo-para-teste.example.com");
+  await page.getByRole("button", { name: "Verificar", exact: true }).click();
+  await expect(page).toHaveURL(/\/provar/);
+  await page.goto("/meus-apps");
+  await expect(
+    page.getByText("aplicativo-com-nome-longo-para-teste.example.com", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Provar que é seu" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.goto("/analises/exemplo");
+  await expect(page.getByRole("heading", { name: "Resultado da análise" })).toBeAttached({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole("link", { name: "Começar pelo primeiro" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });

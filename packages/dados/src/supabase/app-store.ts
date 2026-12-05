@@ -76,10 +76,19 @@ async function removeApp(client: LeakdClient, appId: string): Promise<Result<nul
   return { isSuccess: true, value: null };
 }
 
+async function listSourceKinds(
+  client: LeakdClient,
+): Promise<Result<readonly { readonly appId: string; readonly kind: string }[]>> {
+  const { data, error } = await client.from("app_sources").select("app_id, kind");
+  if (error !== null) return { isSuccess: false, reason: APP_ERRORS.unavailable };
+  return { isSuccess: true, value: data.map((row) => ({ appId: row.app_id, kind: row.kind })) };
+}
+
 /** Os apps de quem entrou, guardados no Supabase. A trava do banco esconde os dos outros. */
 export function createAppStore(client: LeakdClient): AppStore {
   return {
     listApps: () => listApps(client),
+    listSourceKinds: () => listSourceKinds(client),
     getApp: (appId) => getApp(client, appId),
     addApp: (app) => addApp(client, app),
     setMonitoring: (appId, isMonitored) => setMonitoring(client, appId, isMonitored),

@@ -9,7 +9,7 @@ import { START_PROOF_ERRORS } from "@/features/prove-ownership/start-proof-state
 import { normalizeAppAddress } from "@/shared/app-address/app-address";
 
 /** Desce o botão até a altura do campo: a linha do rótulo (18px) mais o espaço abaixo dele (8px). */
-const ALIGN_WITH_INPUT = "mt-6.5";
+const ALIGN_WITH_INPUT = "self-start sm:mt-6.5";
 
 /** Caminho 1: colar o link do app que já está no ar. */
 export function LinkCheck(): ReactElement {
@@ -23,7 +23,7 @@ export function LinkCheck(): ReactElement {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-      <div className="flex items-start gap-3 [&>:first-child]:flex-1">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start [&>:first-child]:w-full [&>:first-child]:min-w-0 sm:[&>:first-child]:flex-1">
         <TextField
           label="Endereço do seu app"
           name="address"

@@ -12,7 +12,13 @@ import type { ReactElement } from "react";
 import { findingPath } from "@/shared/routes/routes";
 
 import type { Analysis, AnalysisFinding } from "./analysis";
-import { describeAnalysis, scoreOf, sortBySeverity, summarizeFindings } from "./describe-analysis";
+import {
+  describeAnalysis,
+  scoreOf,
+  sortBySeverity,
+  summarizeFindings,
+  summarizeSeverities,
+} from "./describe-analysis";
 import { PassedChecks } from "./passed-checks";
 
 interface AnalysisResultProps {
@@ -33,14 +39,17 @@ export function AnalysisResult({
     <section className="flex flex-col gap-6">
       <ScoreSummary analysis={analysis} />
       <ResultMessage analysis={analysis} />
-      {findings.length > 0 && <FindingList analysisId={analysis.id} findings={findings} />}
-      <PassedChecks checks={analysis.passedChecks} />
-      <InconclusiveChecks checks={analysis.inconclusiveChecks ?? []} />
+      {findings.length > 0 && (
+        <p className="text-small text-muted-foreground">{summarizeSeverities(findings)}</p>
+      )}
       <ResultActions
         analysis={analysis}
         onCheckAgain={onCheckAgain}
         isCheckingAgain={isCheckingAgain}
       />
+      {findings.length > 0 && <FindingList analysisId={analysis.id} findings={findings} />}
+      <PassedChecks checks={analysis.passedChecks} />
+      <InconclusiveChecks checks={analysis.inconclusiveChecks ?? []} />
     </section>
   );
 }
@@ -69,14 +78,10 @@ function ResultActions({
   const firstFinding = sortBySeverity(analysis.findings)[0];
   return (
     <div className="flex flex-wrap gap-3">
-      {describeAnalysis(analysis).status === "secure" ? (
-        <Button disabled>Pegar o selo de verificado (em breve)</Button>
-      ) : (
-        firstFinding && (
-          <Button asChild>
-            <Link href={findingPath(analysis.id, firstFinding.id)}>Começar pelo primeiro</Link>
-          </Button>
-        )
+      {firstFinding && (
+        <Button asChild>
+          <Link href={findingPath(analysis.id, firstFinding.id)}>Começar pelo primeiro</Link>
+        </Button>
       )}
       <Button variant="secondary" disabled={isCheckingAgain} onClick={onCheckAgain}>
         {isCheckingAgain ? "Começando…" : "Verificar de novo"}
@@ -114,12 +119,12 @@ function ScoreSummary({ analysis }: { readonly analysis: Analysis }): ReactEleme
   return (
     <>
       <p className="text-small text-muted-foreground">
-        <strong className="text-foreground">{analysis.appAddress}</strong> · verificado{" "}
-        {analysis.checkedAt}
+        <strong className="wrap-anywhere text-foreground">{analysis.appAddress}</strong> ·
+        verificado {analysis.checkedAt}
       </p>
       <h1 className="sr-only">Resultado da análise</h1>
-      <div className="flex items-center gap-6">
-        <Score value={score} />
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+        <Score value={score} status={verdict.status} />
         <div className="flex flex-col gap-2">
           <StatusIndicator status={verdict.status} label={verdict.label} />
           <span className="text-small text-muted-foreground">nota de 0 a 100</span>
@@ -133,7 +138,7 @@ function ScoreSummary({ analysis }: { readonly analysis: Analysis }): ReactEleme
 function AllClearMessage({ appAddress }: { readonly appAddress: string }): ReactElement {
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-status-secure-surface p-6">
-      <p className="text-h3 font-bold">Nenhum problema grave em {appAddress}.</p>
+      <p className="text-h3 font-bold wrap-anywhere">Nenhum problema grave em {appAddress}.</p>
       <p className="text-muted-foreground">
         Ligue a vigilância semanal em Meus apps e a gente avisa por e-mail se aparecer alguma falha
         nova.
@@ -162,7 +167,7 @@ function FindingList({ analysisId, findings }: FindingListProps): ReactElement {
             <span className="font-mono text-small text-muted-foreground">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="flex flex-1 flex-col gap-1">
+            <span className="flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere">
               <span className="font-semibold">{finding.title}</span>
               <SeverityIndicator severity={finding.severity} />
             </span>

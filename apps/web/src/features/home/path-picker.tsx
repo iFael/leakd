@@ -18,7 +18,7 @@ interface PathPickerProps {
 /** Os três caminhos como opções de escolha única. */
 export function PathPicker({ selectedPath, onSelect }: PathPickerProps): ReactElement {
   return (
-    <fieldset className="grid grid-cols-3 gap-3">
+    <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <legend className="sr-only">Como você quer verificar?</legend>
       {CHECK_PATHS.map((path, index) => (
         <label key={path.id} className={PATH_CLASSES}>

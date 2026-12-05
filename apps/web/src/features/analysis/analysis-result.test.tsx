@@ -24,11 +24,17 @@ describe("AnalysisResult", () => {
     expect(screen.getByRole("img", { name: "Nota 52 de 100" })).toBeTruthy();
     expect(screen.getByText("Precisa de atenção")).toBeTruthy();
     expect(screen.getByText("Encontramos 3 problemas.")).toBeTruthy();
+    expect(screen.getByText("Críticos: 0 · Graves: 2 · Médios: 1 · Baixos: 0")).toBeTruthy();
   });
 
   it("links every finding to its fix, most serious first", () => {
     render(<AnalysisResult analysis={EXAMPLE_ANALYSIS} onCheckAgain={vi.fn()} />);
 
+    const firstAction = screen.getByRole("link", { name: "Começar pelo primeiro" });
+    expect(
+      firstAction.compareDocumentPosition(findingLinks()[0] ?? firstAction) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
     expect(findingLinks().map((link) => link.getAttribute("href"))).toEqual([
       "/analises/exemplo/banco-aberto",
       "/analises/exemplo/chave-exposta",
@@ -64,11 +70,8 @@ describe("AnalysisResult without serious problems", () => {
     expect(screen.getByRole("img", { name: "Nota 96 de 100" })).toBeTruthy();
     expect(screen.getByText("Nenhum problema grave em loja-da-ana.com.br.")).toBeTruthy();
     expect(findingLinks()).toHaveLength(2);
-    expect(
-      screen.getByRole<HTMLButtonElement>("button", {
-        name: "Pegar o selo de verificado (em breve)",
-      }).disabled,
-    ).toBe(true);
+    expect(screen.queryByRole("button", { name: /Pegar o selo/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Começar pelo primeiro" })).toBeTruthy();
   });
 });
 
