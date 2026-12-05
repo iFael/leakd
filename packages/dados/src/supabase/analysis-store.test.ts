@@ -41,7 +41,11 @@ describe("createAnalysisStore", () => {
 
     const latest = await createAnalysisStore(checked.client).getLatestAnalysis("app-1");
 
-    expect(latest.isSuccess && latest.value?.score).toBe(96);
+    expect(latest.isSuccess && latest.value).toMatchObject({
+      score: 96,
+      findings: [],
+      reports: [],
+    });
     expect(checked.calls[0]?.steps).toContainEqual(["limit", 1]);
     expect(await createAnalysisStore(fresh.client).getLatestAnalysis("app-1")).toEqual({
       isSuccess: true,

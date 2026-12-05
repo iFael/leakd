@@ -42,7 +42,7 @@ export interface AnalysisStore {
   /** As análises de um app, da mais nova para a mais antiga. */
   listAnalyses(appId: string): Promise<Result<readonly StoredAnalysis[]>>;
   /** A análise mais nova de um app, ou null se ele ainda não foi verificado. */
-  getLatestAnalysis(appId: string): Promise<Result<StoredAnalysis | null>>;
+  getLatestAnalysis(appId: string): Promise<Result<AnalysisDetails | null>>;
   /** Uma análise completa da pessoa. A de outra pessoa aparece como não encontrada (null). */
   getAnalysisDetails(analysisId: string): Promise<Result<AnalysisDetails | null>>;
 }

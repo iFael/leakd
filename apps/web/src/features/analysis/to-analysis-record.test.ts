@@ -1,6 +1,7 @@
 import type { AnalysisDetails } from "@leakd/dados";
 import { describe, expect, it } from "vitest";
 
+import { describeAnalysis, scoreOf } from "./describe-analysis";
 import { toAnalysisRecord } from "./to-analysis-record";
 
 const NOW = new Date("2026-12-03T12:10:00Z");
@@ -69,6 +70,25 @@ describe("toAnalysisRecord", () => {
     );
     expect(record.passedChecks).toHaveLength(1);
     expect(record.inconclusiveChecks).toHaveLength(1);
+    expect(scoreOf(record)).toBe(70);
+  });
+});
+
+describe("toAnalysisRecord historical results", () => {
+  it("keeps serious findings in the verdict even when their guide is gone", () => {
+    const record = toAnalysisRecord(
+      {
+        ...DETAILS,
+        score: 100,
+        findings: [{ checkId: "antigo", problemId: "x", severity: "high", title: "Antigo" }],
+        reports: [{ checkId: "antigo", status: "inconclusive" }],
+      },
+      APP,
+      NOW,
+    );
+    if (record.status !== "completed") throw new Error("deveria ter terminado");
+    expect(record.inconclusiveChecks).toEqual(["antigo"]);
+    expect(describeAnalysis(record).status).toBe("danger");
   });
 });
 

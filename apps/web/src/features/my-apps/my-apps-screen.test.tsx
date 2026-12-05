@@ -14,7 +14,7 @@ describe("MyAppsScreen", () => {
   it("lists every app with its score and status", () => {
     render(<MyAppsScreen apps={EXAMPLE_SUMMARIES} />);
 
-    expect(screen.getByText("3 apps · 1 precisa de atenção agora")).toBeTruthy();
+    expect(screen.getByText("3 apps · 3 precisam de atenção agora")).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("img", { name: "Nota 52 de 100" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "Ainda sem nota" })).toBeTruthy();

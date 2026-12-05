@@ -10,7 +10,7 @@ O site e o painel do Leakd, em Next.js.
 
 ## Telas
 
-Login, banco e análises reais estão disponíveis. As rotas de exemplo usam dados fictícios identificados na tela. Em uma análise real, o reteste de um problema inicia uma nova análise completa, com as mesmas verificações de propriedade e limites. O resultado do servidor, e não um temporizador, indica a conclusão. Enquanto a análise roda, não há estimativa de progresso por etapa.
+Login, banco e análises reais estão disponíveis. As rotas de exemplo usam dados fictícios identificados na tela. Em uma análise real, o reteste de um problema inicia uma nova análise completa, com as mesmas verificações de propriedade e limites. O resultado do servidor, e não um temporizador, indica a conclusão. Enquanto a análise roda, não há estimativa de progresso por etapa. A nota armazenada pelo motor é a mesma na lista e no resultado. Achados graves têm prioridade na classificação; verificações inconclusivas ou sem relatório não recebem aprovação. O resumo de apps considera também avisos, verificações interrompidas e apps ainda não verificados.
 
 | Endereço                    | Tela                             | Pasta em `src/features/` |
 | --------------------------- | -------------------------------- | ------------------------ |

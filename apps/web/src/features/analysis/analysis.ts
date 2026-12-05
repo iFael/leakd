@@ -18,6 +18,10 @@ interface AnalysisBase {
 /** Uma análise que terminou: a nota sai dos problemas encontrados. */
 export interface Analysis extends AnalysisBase {
   readonly status: "completed";
+  /** Nota original do motor; exemplos calculam a nota a partir dos achados. */
+  readonly score?: number;
+  /** Achados antigos sem guia atual continuam contando para o veredito. */
+  readonly hasUnlistedSeriousFindings?: boolean;
   readonly findings: readonly AnalysisFinding[];
   /** Verificações que passaram: o que já está certo no app. */
   readonly passedChecks: readonly string[];

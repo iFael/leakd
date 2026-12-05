@@ -12,13 +12,7 @@ import type { ReactElement } from "react";
 import { findingPath } from "@/shared/routes/routes";
 
 import type { Analysis, AnalysisFinding } from "./analysis";
-import {
-  describeScore,
-  hasSeriousFindings,
-  scoreOf,
-  sortBySeverity,
-  summarizeFindings,
-} from "./describe-analysis";
+import { describeAnalysis, scoreOf, sortBySeverity, summarizeFindings } from "./describe-analysis";
 import { PassedChecks } from "./passed-checks";
 
 interface AnalysisResultProps {
@@ -34,38 +28,60 @@ export function AnalysisResult({
   isCheckingAgain = false,
 }: AnalysisResultProps): ReactElement {
   const findings = sortBySeverity(analysis.findings);
-  // "Tudo certo" só quando não há problema grave E a nota é de app bem protegido.
-  // Muitos problemas médios derrubam a nota, e a tela não pode dizer o contrário.
-  const isAllClear =
-    !hasSeriousFindings(findings) && describeScore(scoreOf(analysis)).status === "secure";
-  const firstFinding = findings[0];
 
   return (
     <section className="flex flex-col gap-6">
       <ScoreSummary analysis={analysis} />
-      {isAllClear ? (
-        <AllClearMessage appAddress={analysis.appAddress} />
-      ) : (
-        <p className="text-h3 font-bold">{summarizeFindings(findings.length)}</p>
-      )}
+      <ResultMessage analysis={analysis} />
       {findings.length > 0 && <FindingList analysisId={analysis.id} findings={findings} />}
       <PassedChecks checks={analysis.passedChecks} />
       <InconclusiveChecks checks={analysis.inconclusiveChecks ?? []} />
-      <div className="flex gap-3">
-        {isAllClear ? (
-          <Button disabled>Pegar o selo de verificado (em breve)</Button>
-        ) : (
-          firstFinding && (
-            <Button asChild>
-              <Link href={findingPath(analysis.id, firstFinding.id)}>Começar pelo primeiro</Link>
-            </Button>
-          )
-        )}
-        <Button variant="secondary" disabled={isCheckingAgain} onClick={onCheckAgain}>
-          {isCheckingAgain ? "Começando…" : "Verificar de novo"}
-        </Button>
-      </div>
+      <ResultActions
+        analysis={analysis}
+        onCheckAgain={onCheckAgain}
+        isCheckingAgain={isCheckingAgain}
+      />
     </section>
+  );
+}
+
+function ResultMessage({ analysis }: { readonly analysis: Analysis }): ReactElement {
+  if (analysis.hasUnlistedSeriousFindings === true) {
+    return (
+      <p className="text-h3 font-bold">
+        Há problemas graves de verificações antigas sem instruções de correção disponíveis.
+        Verifique de novo.
+      </p>
+    );
+  }
+  return describeAnalysis(analysis).status === "secure" ? (
+    <AllClearMessage appAddress={analysis.appAddress} />
+  ) : (
+    <p className="text-h3 font-bold">{summarizeFindings(analysis.findings.length)}</p>
+  );
+}
+
+function ResultActions({
+  analysis,
+  onCheckAgain,
+  isCheckingAgain = false,
+}: AnalysisResultProps): ReactElement {
+  const firstFinding = sortBySeverity(analysis.findings)[0];
+  return (
+    <div className="flex flex-wrap gap-3">
+      {describeAnalysis(analysis).status === "secure" ? (
+        <Button disabled>Pegar o selo de verificado (em breve)</Button>
+      ) : (
+        firstFinding && (
+          <Button asChild>
+            <Link href={findingPath(analysis.id, firstFinding.id)}>Começar pelo primeiro</Link>
+          </Button>
+        )
+      )}
+      <Button variant="secondary" disabled={isCheckingAgain} onClick={onCheckAgain}>
+        {isCheckingAgain ? "Começando…" : "Verificar de novo"}
+      </Button>
+    </div>
   );
 }
 
@@ -93,7 +109,7 @@ function InconclusiveChecks({
 
 function ScoreSummary({ analysis }: { readonly analysis: Analysis }): ReactElement {
   const score = scoreOf(analysis);
-  const verdict = describeScore(score);
+  const verdict = describeAnalysis(analysis);
 
   return (
     <>

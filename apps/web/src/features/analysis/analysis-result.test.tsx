@@ -72,6 +72,22 @@ describe("AnalysisResult without serious problems", () => {
   });
 });
 
+describe("AnalysisResult incomplete", () => {
+  it("never announces all clear if checks remain inconclusive", () => {
+    render(
+      <AnalysisResult
+        analysis={{ ...SECURE_EXAMPLE_ANALYSIS, inconclusiveChecks: ["Banco de dados"] }}
+        onCheckAgain={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Verificação incompleta")).toBeTruthy();
+    expect(screen.queryByText(/Nenhum problema grave/)).toBeNull();
+    expect(
+      screen.getByText("Isso não conta como aprovado. Verifique de novo mais tarde."),
+    ).toBeTruthy();
+  });
+});
+
 describe("AnalysisResult with many light problems", () => {
   it("never calls a low score all clear", () => {
     const [lightFinding] = SECURE_EXAMPLE_ANALYSIS.findings;
