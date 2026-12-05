@@ -8,7 +8,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/shared/supabase/server-client", () => ({
   createSupabaseServerClient: vi.fn(() => Promise.resolve({})),
 }));
-vi.mock("@leakd/dados", () => ({ createAppStore: vi.fn(), createAnalysisStore: vi.fn() }));
+vi.mock("@leakd/dados", () => ({
+  createAppStore: vi.fn(),
+  createAnalysisStore: vi.fn(),
+  STALE_ANALYSIS_MINUTES: 10,
+}));
 
 const NOW = new Date("2026-12-01T12:00:00Z");
 const APP: MonitoredApp = {

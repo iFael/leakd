@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   describeScore,
+  describeAnalysis,
   hasSeriousFindings,
   scoreOf,
   sortBySeverity,
@@ -20,6 +21,18 @@ describe("describeScore", () => {
     [100, "secure", "Bem protegido"],
   ])("describes %i as %s", (score, status, label) => {
     expect(describeScore(score)).toEqual({ status, label });
+  });
+});
+
+describe("describeAnalysis", () => {
+  it("does not approve an incomplete analysis with a high score", () => {
+    expect(
+      describeAnalysis({ ...SECURE_EXAMPLE_ANALYSIS, inconclusiveChecks: ["Banco de dados"] }),
+    ).toEqual({ status: "warning", label: "Verificação incompleta" });
+  });
+  it("uses the stored score and prioritizes serious findings", () => {
+    expect(scoreOf({ ...EXAMPLE_ANALYSIS, score: 91 })).toBe(91);
+    expect(describeAnalysis({ ...EXAMPLE_ANALYSIS, score: 91 }).status).toBe("danger");
   });
 });
 

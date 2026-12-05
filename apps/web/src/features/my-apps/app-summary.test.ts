@@ -1,4 +1,4 @@
-import type { MonitoredApp, StoredAnalysis } from "@leakd/dados";
+import type { MonitoredApp, AnalysisDetails } from "@leakd/dados";
 import { describe, expect, it } from "vitest";
 
 import { summarizeApps, toAppSummary } from "./app-summary";
@@ -15,12 +15,15 @@ const APP: MonitoredApp = {
   ownership: { token: `lkd-${"0".repeat(32)}`, method: null, verifiedAt: null },
 };
 
-function analysis(change: Partial<StoredAnalysis>): StoredAnalysis {
+function analysis(change: Partial<AnalysisDetails>): AnalysisDetails {
   return {
     id: "analise-1",
     appId: "app-1",
     status: "completed",
     score: 96,
+    findings: [],
+    reports: [{ checkId: "secure-connection", status: "passed" }],
+    unreachableReason: null,
     startedAt: new Date("2026-12-01T11:50:00Z"),
     finishedAt: new Date("2026-12-01T11:58:00Z"),
     ...change,
@@ -35,7 +38,7 @@ describe("toAppSummary", () => {
       source: "link · loja-da-ana.com.br",
       score: null,
       status: "idle",
-      statusLabel: null,
+      statusLabel: "Ainda não verificado",
       lastCheck: "nunca verificado",
       analysisId: null,
       isProven: false,
@@ -55,7 +58,7 @@ describe("toAppSummary details", () => {
     expect(toAppSummary(proven, null, NOW)).toMatchObject({
       isProven: true,
       isMonitored: true,
-      statusLabel: "Vigiado",
+      statusLabel: "Ainda não verificado",
     });
   });
 
@@ -80,8 +83,32 @@ describe("toAppSummary details", () => {
       analysisId: "analise-1",
     });
     expect(toAppSummary(APP, unreachable, NOW)).toMatchObject({
-      status: "idle",
+      status: "warning",
       statusLabel: "Não abriu",
+    });
+  });
+});
+
+describe("toAppSummary security verdict", () => {
+  it("does not mark an incomplete analysis secure", () => {
+    const latest = analysis({
+      score: 100,
+      reports: [{ checkId: "secure-connection", status: "inconclusive" }],
+    });
+    expect(toAppSummary(APP, latest, NOW)).toMatchObject({
+      status: "warning",
+      statusLabel: "Verificação incompleta",
+    });
+    expect(toAppSummary(APP, analysis({ reports: [] }), NOW).status).toBe("warning");
+  });
+  it("prioritizes severe findings over the numeric score", () => {
+    const latest = analysis({
+      score: 96,
+      findings: [{ checkId: "test", problemId: "test", title: "Problema", severity: "high" }],
+    });
+    expect(toAppSummary(APP, latest, NOW)).toMatchObject({
+      status: "danger",
+      statusLabel: "Precisa de atenção",
     });
   });
 });
@@ -93,9 +120,9 @@ describe("summarizeApps", () => {
       throw new Error("Faltam exemplos.");
     }
 
-    expect(summarizeApps(EXAMPLE_SUMMARIES)).toBe("3 apps · 1 precisa de atenção agora");
+    expect(summarizeApps(EXAMPLE_SUMMARIES)).toBe("3 apps · 3 precisam de atenção agora");
     expect(summarizeApps([dangerApp, dangerApp])).toBe("2 apps · 2 precisam de atenção agora");
-    expect(summarizeApps([warningApp])).toBe("1 app · nenhum precisa de atenção agora");
-    expect(summarizeApps([])).toBe("Nenhum app vigiado ainda");
+    expect(summarizeApps([warningApp])).toBe("1 app · 1 precisa de atenção agora");
+    expect(summarizeApps([])).toBe("Nenhum app cadastrado ainda");
   });
 });

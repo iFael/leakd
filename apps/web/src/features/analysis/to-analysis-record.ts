@@ -5,7 +5,7 @@ import type { Check, Finding } from "@leakd/motor";
 
 import { describeLastCheck } from "@/features/my-apps/last-check";
 
-import type { AnalysisFinding, AnalysisRecord } from "./analysis";
+import type { Analysis, AnalysisFinding, AnalysisRecord } from "./analysis";
 
 const CHECKS_BY_ID: ReadonlyMap<string, Check> = new Map(
   listAllChecks().map((check) => [check.id, check]),
@@ -44,17 +44,34 @@ export function toAnalysisRecord(
       ...(details.unreachableReason && { reason: details.unreachableReason }),
     };
   }
+  return { ...base, ...completedFields(details) };
+}
+
+function completedFields(
+  details: AnalysisDetails,
+): Omit<Analysis, "id" | "appId" | "appAddress" | "checkedAt"> {
   const titlesWith = (status: "passed" | "inconclusive"): string[] =>
     details.reports.flatMap((report) => {
-      const title = report.status === status ? CHECKS_BY_ID.get(report.checkId)?.title : undefined;
+      const title =
+        report.status === status
+          ? (CHECKS_BY_ID.get(report.checkId)?.title ?? report.checkId)
+          : undefined;
       return title === undefined ? [] : [title];
     });
   return {
-    ...base,
     status: "completed",
+    ...(details.score === null ? {} : { score: details.score }),
+    hasUnlistedSeriousFindings: details.findings.some(
+      (finding) =>
+        !CHECKS_BY_ID.has(finding.checkId) &&
+        (finding.severity === "high" || finding.severity === "critical"),
+    ),
     findings: withGuides(details.findings),
     passedChecks: titlesWith("passed"),
-    inconclusiveChecks: titlesWith("inconclusive"),
+    inconclusiveChecks: [
+      ...titlesWith("inconclusive"),
+      ...(details.reports.length === 0 ? ["Nenhum relatório de verificação disponível"] : []),
+    ],
   };
 }
 

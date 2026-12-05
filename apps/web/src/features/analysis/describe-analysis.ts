@@ -13,9 +13,16 @@ export interface ScoreVerdict {
 }
 
 /** Traduz a nota numa frase curta e numa cor do guia. */
-export function describeScore(score: number): ScoreVerdict {
-  if (score < ATTENTION_THRESHOLD) {
+export function describeScore(
+  score: number,
+  hasSeriousProblems = false,
+  hasInconclusiveChecks = false,
+): ScoreVerdict {
+  if (hasSeriousProblems || score < ATTENTION_THRESHOLD) {
     return { status: "danger", label: "Precisa de atenção" };
+  }
+  if (hasInconclusiveChecks) {
+    return { status: "warning", label: "Verificação incompleta" };
   }
   if (score < PROTECTED_THRESHOLD) {
     return { status: "warning", label: "Pode melhorar" };
@@ -31,14 +38,24 @@ export function sortBySeverity(findings: readonly AnalysisFinding[]): AnalysisFi
 }
 
 export function scoreOf(analysis: Analysis): number {
-  return calculateScore(analysis.findings);
+  return analysis.score ?? calculateScore(analysis.findings);
 }
 
 const SERIOUS_SEVERITIES: ReadonlySet<Severity> = new Set(["critical", "high"]);
 
-/** Tem algum problema crítico ou grave? Sem nenhum, o app está "tudo certo". */
-export function hasSeriousFindings(findings: readonly AnalysisFinding[]): boolean {
+/** Tem algum problema crítico ou grave? */
+export function hasSeriousFindings(
+  findings: readonly Pick<AnalysisFinding, "severity">[],
+): boolean {
   return findings.some((finding) => SERIOUS_SEVERITIES.has(finding.severity));
+}
+
+export function describeAnalysis(analysis: Analysis): ScoreVerdict {
+  return describeScore(
+    scoreOf(analysis),
+    analysis.hasUnlistedSeriousFindings === true || hasSeriousFindings(analysis.findings),
+    (analysis.inconclusiveChecks?.length ?? 0) > 0,
+  );
 }
 
 export function summarizeFindings(count: number): string {
